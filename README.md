@@ -19,6 +19,8 @@ Add `?debug` to the address to reach the running game as `window.skiparazzi` in 
 
 Upload the folder to any static host, served over HTTPS. Sharing the photo as a file needs HTTPS. The address printed on the Polaroid is set in `js/share.js` (`HOME`), and in the `og:image` tag in `index.html`.
 
+For every release, raise the version in both `package.json` and `js/version.js`. Players on an older copy then get an update button.
+
 ## How it fits together
 
 | File | What it does |
@@ -30,6 +32,7 @@ Upload the folder to any static host, served over HTTPS. Sharing the photo as a 
 | `js/share.js` | Polaroid, share text and challenge links. |
 | `js/daily.js` | Day number, attempts, best score and streak. |
 | `js/sound.js` | Synthesised sound effects. |
+| `js/version.js` | The version shown on screen, and the update button. |
 | `js/main.js` | Touch input, game loop and screens. |
 
 Course #1 is 22 December 2026, and the course changes at local midnight.

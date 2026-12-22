@@ -60,3 +60,8 @@ test('a photographer misses when she is outside his circle', () => {
   assert.equal(shot(LURK.range - 60), 'flash');
   assert.equal(shot(LURK.range + 5), '');
 });
+
+test('the version on screen matches package.json', async () => {
+  const { readFile } = await import('node:fs/promises'), { VERSION } = await import('../js/version.js');
+  assert.equal(VERSION, JSON.parse(await readFile(new URL('../package.json', import.meta.url))).version);
+});

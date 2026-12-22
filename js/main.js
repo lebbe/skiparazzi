@@ -3,6 +3,7 @@ import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD } from './sim.j
 import { drawScene, Effects } from './scene.js';
 import { dayNumber, msToNext, load, save, today, record } from './daily.js';
 import * as sound from './sound.js';
+import { VERSION, newer, update } from './version.js';
 import { polaroid, share, text, link, challenge } from './share.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), cv = $('view'), ctx = cv.getContext('2d');
@@ -49,7 +50,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.key] = 0; if (e.key.startsWith('Arrow') && !keys.ArrowLeft && !keys.ArrowRight) input.aim = 0; });
 
-function begin() { reset(); store.tries++; save(store); state = 'run'; last = 0; $('start').hidden = true; $('end').hidden = true; $('hud').hidden = false; }
+function begin() { reset(); store.tries++; save(store); state = 'run'; last = 0; $('start').hidden = true; $('end').hidden = true; $('hud').hidden = false; $('version').hidden = $('update').hidden = true; }
 function again() { if (performance.now() - endAt < 450) return; begin(); }
 
 const buzz = p => { if (!calm && !store.muted) navigator.vibrate?.(p); };
@@ -71,7 +72,7 @@ async function finish() {
   $('photo').src = c.toDataURL('image/jpeg', .9); $('photo').alt = `Polaroid of the skier. ${num(score)} points, ${num(metres(run))} metres, try ${tries}.`;
   const dare = challenge(), v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
   v.children[1].textContent = dare && score <= dare ? `Friend: ${num(dare)}. Your best: ${num(store.best)}.` : best && old ? `Up from ${num(old)}` : `Best today: ${num(store.best)} on try ${store.bestTry}`;
-  setTimeout(() => { if (s !== run) return; state = 'end'; endAt = performance.now(); $('share').textContent = 'Share photo'; $('end').hidden = false; clock(); }, 1300);
+  setTimeout(() => { if (s !== run) return; state = 'end'; endAt = performance.now(); $('share').textContent = 'Share photo'; $('end').hidden = false; $('version').hidden = false; clock(); check(); }, 1300);
 }
 function clock() { if (state !== 'end') return; const m = msToNext(), p = n => String(Math.floor(n)).padStart(2, '0'); $('next').textContent = `Course #${day}${store.streak > 1 ? `, day ${store.streak} in a row` : ''}. Next one in ${p(m / 36e5)}:${p(m / 6e4 % 60)}:${p(m / 1e3 % 60)}`; }
 setInterval(clock, 1000);
@@ -109,7 +110,12 @@ function frame(now) {
   paint(state === 'run' ? acc / DT : 1);
 }
 
-reset(); speaker(); sound.mute(!!store.muted);
+// say which version is running, and offer the new one when there is one
+$('version').textContent = `v${VERSION}`;
+async function check() { const v = await newer(); if (v && (state === 'start' || state === 'end')) { $('update').textContent = `Update to v${v}`; $('update').hidden = false; } }
+$('update').onclick = e => { e.currentTarget.textContent = 'Updating'; update(); };
+
+reset(); speaker(); check(); sound.mute(!!store.muted);
 $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
 { const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }
 new ResizeObserver(resize).observe(stage); resize(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
