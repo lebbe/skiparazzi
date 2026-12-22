@@ -3,7 +3,7 @@ import { metres } from './sim.js';
 import { dayNumber } from './daily.js';
 
 const HOME = 'https://skiparazzi.blurt.trade/';
-const onSite = /(^|\.)blurt\.trade$/.test(location.hostname);
+const onSite = /(^|\.)(blurt\.trade|github\.io)$/.test(location.hostname); // elsewhere, links point to HOME
 export const siteURL = () => onSite ? location.origin + location.pathname : HOME;
 export const niceURL = () => siteURL().replace(/^https:\/\/|\/$/g, '');
 const num = n => Math.floor(n).toLocaleString('en-US');
