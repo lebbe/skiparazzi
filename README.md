@@ -42,7 +42,7 @@ Course #1 is 22 December 2026, and the course changes at local midnight.
 - There is always a crash-free route to the finish.
 - A ramp never lands you on a tree or a rock.
 - Every crevasse can be hopped at 80 % of full speed.
-- A photographer always warns 0.6 seconds before the flash, and one jump beats him.
+- A photographer always warns 0.6 seconds before the flash, and his range is drawn on the snow. A jump or getting out of the circle beats him.
 - Flashes are at least 2.5 seconds apart, for players with photosensitive epilepsy.
 
 ## Known limits

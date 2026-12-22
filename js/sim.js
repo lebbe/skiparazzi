@@ -2,7 +2,8 @@
 export const DT = 1 / 60, FINISH = 20000, EDGE = 300;
 export const HOP = .72, AIR = 1.15, POP = 1.35;
 export const START_LEAD = 620, MAX_LEAD = 760;
-export const LURK = { reach: 175, lead: .95, flash: .6, gap: 2.5 };
+// reach: how close sideways she must pass for him to pop out. range: how close she must be, in any direction, when he shoots
+export const LURK = { reach: 175, range: 140, lead: .95, flash: .6, gap: 2.5 };
 
 export const speedAt = y => 290 + 180 * Math.min(1, Math.max(0, y) / FINISH);
 export const hopLength = y => speedAt(y) * HOP;
@@ -105,7 +106,7 @@ export function step(s, input) {
     if (was < LURK.flash && l.t >= LURK.flash) {
       s.lastFlash = s.time; s.events.push({ type: 'flash', x: l.o.x, y: l.o.y });
       if (s.mode === 'air') award(s, 'blur', 250, 'BLURRED!');
-      else if (s.mode !== 'fall' && Math.abs(l.o.x - s.x) < LURK.reach) return caught(s, 'flash');
+      else if (s.mode !== 'fall') { if (Math.hypot(l.o.x - s.x, l.o.y - s.y) < LURK.range) return caught(s, 'flash'); award(s, 'far', 100, 'OUT OF RANGE'); }
     }
     if (l.t > 1.3) s.lurker = null;
   }

@@ -91,6 +91,12 @@ export function drawScene(c, s, view, opt = {}) {
   const g = s.course.gaps; for (const q of g) if (q.y < B + 80 && q.y + q.len > T) { drawGap(c, q, L - 20, R + 20, th); for (const d of [-1, 1]) drawSign(c, q.x + d * 96, q.y - 26); }
   for (const r of s.course.ramps) if (r.y > T - 30 && r.y < B + 60) drawRamp(c, r, th);
 
+  // how far the camera reaches, shown while he aims
+  if (s.lurker && s.lurker.t < LURK.flash + .12 && !big) {
+    const q = s.lurker, r = LURK.range * Math.min(1, q.t * 9); c.beginPath(); c.arc(q.o.x, q.o.y, r, 0, 7); c.fillStyle = 'rgba(255,205,40,.3)'; c.fill();
+    c.lineWidth = 4; c.strokeStyle = '#ee1c36'; c.setLineDash([12, 11]); c.stroke(); c.setLineDash([]);
+  }
+
   // everything that stands up, back to front
   const list = [], add = (y, f) => list.push({ y, f });
   const th0 = s.course.things; let lo = 0, hi = th0.length; while (lo < hi) { const m = (lo + hi) >> 1; th0[m].y < T - 8 ? lo = m + 1 : hi = m; }

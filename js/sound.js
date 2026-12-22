@@ -19,7 +19,7 @@ const FX = {
   hop: () => tone(240, 520, .14, .16), land: e => hiss(e.big ? 700 : 1200, e.big ? .3 : .14, e.big ? .5 : .25),
   star: () => { run = ac.currentTime - runT < .6 ? Math.min(12, run + 1) : 0; runT = ac.currentTime; const f = 660 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][run] / 12); tone(f, f, .16, .13, 'square'); },
   near: () => hiss(3500, .16, .25, 'highpass'), over: () => tone(520, 780, .16, .14), ramp: () => { tone(200, 900, .4, .2); }, pop: () => { tone(200, 1200, .4, .22); tone(900, 1350, .25, .12, 'square', .12); },
-  gap: () => tone(330, 660, .22, .16), blur: () => { tone(900, 300, .3, .18, 'sine'); tone(300, 900, .2, .1, 'sine', .2); },
+  gap: () => tone(330, 660, .22, .16), far: () => tone(500, 750, .2, .13), blur: () => { tone(900, 300, .3, .18, 'sine'); tone(300, 900, .2, .1, 'sine', .2); },
   spot: () => { tone(1250, 1250, .07, .1, 'square'); tone(1250, 1250, .07, .1, 'square', .13); }, flash: () => { hiss(5000, .05, .5, 'highpass'); hiss(2500, .07, .4, 'bandpass', .09); },
   crash: () => { hiss(500, .5, .8); tone(180, 50, .35, .35); }, fall: () => tone(1100, 110, .9, .2, 'sine'), finish: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .25, .15, 'square', i * .1)),
   caught: e => { if (e.by !== 'flash') FX.flash(); [392, 370, 349, 262].forEach((f, i) => tone(f, f, i > 2 ? .6 : .2, .16, 'sawtooth', .25 + i * .2)); }

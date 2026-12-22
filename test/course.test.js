@@ -53,3 +53,10 @@ test('nothing stands in front of a photographer', () => {
   for (const d of DAYS) { const c = courseFor(d); for (const l of c.lurkers) for (const o of c.things)
     if (o.kind !== 'star' && o.lurker === undefined) assert.ok(!(o.y > l.y && o.y < l.y + 110 && Math.abs(o.x - l.x) < 50), `day ${d}, photographer at ${l.y}`); }
 });
+
+test('a photographer misses when she is outside his circle', () => {
+  const o = { kind: 'tree', x: 0, y: 500, r: 10, tall: 44, lurker: 0 };
+  const shot = x => { const s = create({ things: [], ramps: [], gaps: [], lurkers: [] }); s.x = x; s.y = 440; s.lurker = { o, t: LURK.flash - .001 }; step(s, { aim: 0 }); return s.by; };
+  assert.equal(shot(LURK.range - 60), 'flash');
+  assert.equal(shot(LURK.range + 5), '');
+});
