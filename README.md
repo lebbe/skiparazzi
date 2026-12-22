@@ -30,6 +30,7 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/scene.js` | Draws the mountain, for the game and for the Polaroid. |
 | `js/skier.js`, `js/paparazzo.js` | The two characters: poseable rigs that render to canvas or SVG. |
 | `js/snowwoman.js` | What she looks like after a crash. |
+| `js/endings.js` | The staged last pictures, and how one is chosen. |
 | `js/share.js` | Polaroid, share text and challenge links. |
 | `js/daily.js` | Day number, attempts, best score and streak. |
 | `js/sound.js` | Synthesised sound effects. |
@@ -46,8 +47,8 @@ Course #1 is 22 December 2026, and the course changes at local midnight.
 - There is always a crash-free route to the finish.
 - A ramp never lands you on a tree or a rock.
 - Every crevasse can be hopped at 80 % of full speed.
-- A photographer always warns 0.6 seconds before the flash, and his range is drawn on the snow. A jump or getting out of the circle beats him.
-- Flashes are at least 2.5 seconds apart, for players with photosensitive epilepsy.
+- A photographer always warns at least 0.5 seconds before the flash. A closing ring shows when he shoots, and a dashed circle how far he reaches.
+- Flashes are at least 1.4 seconds apart, well below three a second, for players with photosensitive epilepsy.
 
 ## Known limits
 

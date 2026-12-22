@@ -94,9 +94,10 @@ export function drawScene(c, s, view, opt = {}) {
 
   if (opt.under) opt.under(c, th);
   // how far the camera reaches, shown while he aims
-  if (s.lurker && s.lurker.t < LURK.flash + .12 && !big) {
+  if (s.lurker && s.lurker.t < s.lurker.d + .12 && !big) {
     const q = s.lurker, r = LURK.range * Math.min(1, q.t * 9); c.beginPath(); c.arc(q.o.x, q.o.y, r, 0, 7); c.fillStyle = 'rgba(255,205,40,.3)'; c.fill();
     c.lineWidth = 4; c.strokeStyle = '#ee1c36'; c.setLineDash([12, 11]); c.stroke(); c.setLineDash([]);
+    const left = Math.max(0, 1 - q.t / q.d); c.lineWidth = 7; c.strokeStyle = INK; c.beginPath(); c.arc(q.o.x, q.o.y, 16 + (LURK.range - 16) * left, 0, 7); c.stroke(); c.lineWidth = 3.4; c.strokeStyle = '#fff'; c.stroke(); // he shoots when this ring closes
   }
 
   // everything that stands up, back to front
@@ -108,13 +109,13 @@ export function drawScene(c, s, view, opt = {}) {
     if (o.x < L - 50 || o.x > R + 50) continue;
     if (big && o.y > s.y && o.y - s.y < 120 && Math.abs(o.x - s.x) < 58) continue; // nothing blocks the photo
     if (o.lurker !== undefined) {
-      const mine = s.lurker && s.lurker.o.id === o.lurker, won = mine && s.mode === 'caught' && s.by === 'flash', act = mine ? s.lurker.t + (won ? Math.min(.35, opt.caughtT || 0) : 0) : -1, gone = s['l' + o.lurker] && act < 0, side = px.x > o.x ? 1 : -1;
+      const mine = s.lurker && s.lurker.o.id === o.lurker, won = mine && s.mode === 'caught' && s.by === 'flash', D = mine ? s.lurker.d : 1, act = mine ? s.lurker.t + (won ? Math.min(.35, opt.caughtT || 0) : 0) : -1, gone = s['l' + o.lurker] && act < 0, side = px.x > o.x ? 1 : -1;
       const pap = () => {
-        const e = act < 0 ? 0 : Math.min(1, act * 5) * (1 - Math.max(0, Math.min(1, (act - 1) * 4))), q = won && opt.caughtT > .75 ? { ...Paparazzo.POSES.gotcha } : s['p' + o.lurker] ? { ...Paparazzo.POSES.pants, hatUp: 22 + Math.sin(now * 14) * 5, handLy: -88 + Math.sin(now * 18) * 8, handRy: -86 - Math.sin(now * 18) * 8 } : Paparazzo.mix(Paparazzo.POSES.lurk, Paparazzo.POSES.snap, e), f = act - LURK.flash;
+        const e = act < 0 ? 0 : Math.min(1, act * 5) * (1 - Math.max(0, Math.min(1, (act - D - .4) * 4))), q = won && opt.caughtT > .75 ? { ...Paparazzo.POSES.gotcha } : s['p' + o.lurker] ? { ...Paparazzo.POSES.pants, hatUp: 22 + Math.sin(now * 14) * 5, handLy: -88 + Math.sin(now * 18) * 8, handRy: -86 - Math.sin(now * 18) * 8 } : Paparazzo.mix(Paparazzo.POSES.lurk, Paparazzo.POSES.snap, e), f = act - D;
         q.flash = f >= 0 && f < .18 ? 1 - f * 2 : 0; q.glint = act < 0 && !gone ? Math.max(0, Math.sin(now * 5 + o.x)) : 0; q.mouth = e > .5 ? 'grin' : 'shut';
         const out = s['p' + o.lurker] ? 1 : e; if (out > e) { q.flash = q.glint = 0; }
         c.save(); c.translate(o.x + side * (13 + 17 * out) + side * (out > e ? 6 : 0), o.y - 2 - Math.sin(Math.PI * e) * 10); c.scale(side, 1); Paparazzo.draw(c, q, 0, 0, K, big ? {} : undefined); c.restore();
-        if (act >= 0 && act < LURK.flash) { c.save(); c.translate(o.x + side * 30, o.y - 92); c.font = '34px "Lilita One",sans-serif'; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = INK; c.strokeText('!', 0, 0); c.fillStyle = '#ffe14d'; c.fillText('!', 0, 0); c.restore(); }
+        if (act >= 0 && act < D) { c.save(); c.translate(o.x + side * 30, o.y - 92); c.font = '34px "Lilita One",sans-serif'; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = INK; c.strokeText('!', 0, 0); c.fillStyle = '#ffe14d'; c.fillText('!', 0, 0); c.restore(); }
       };
       if (big && mine) { add(o.y, () => drawTree(c, o, th)); continue; } // he is behind the camera now
       const front = act >= .1 || s['p' + o.lurker]; if (!front) add(o.y - .1, pap); add(o.y, () => drawTree(c, o, th, s.shed.includes(o))); if (front) add(o.y + .1, pap); continue;
@@ -140,6 +141,7 @@ export function drawScene(c, s, view, opt = {}) {
 
   // the star of the show
   add(px.y + .5, () => {
+    if (s.by === 'gap' || opt.noHer) return;
     if (s.mode === 'fall') { const t = Math.min(1, (1.05 - s.hold) / .7); if (t >= 1) return; c.save(); c.translate(px.x, px.y + t * 34); c.rotate(t * 2); Skier.draw(c, { ...Skier.POSES.jump, mouth: 'oh' }, 0, 0, SIZE * (1 - t)); c.restore(); return; }
     if (s.snowed) { const left = s.mode === 'caught' ? 1 : s.hold, wob = Math.sin(now * (left < .35 ? 48 : 9)) * (left < .35 ? 9 : 4); blob(c, px.x, px.y + 2, 24, 6, th.shade); Skier.paint(c, snowwoman(big ? { wob: 5 } : { wob, line: 5.6, small: true }), px.x, px.y, K * 1.05); return; }
     if (s.safe > 0 && s.mode === 'ski' && Math.floor(s.safe * 12) % 2 && !big) c.globalAlpha = .45;

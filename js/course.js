@@ -1,5 +1,5 @@
 // Today's mountain. The route is laid first and everything else is placed around it, then a bot skis it before you do.
-import { FINISH, AIR, POP, LURK, hopLength, speedAt, create, step } from './sim.js';
+import { FINISH, AIR, POP, hopLength, speedAt, create, step } from './sim.js';
 
 export const END = FINISH + 15000;
 function rng(seed) { // mulberry32
@@ -13,14 +13,14 @@ export function generate(day, salt = 0) {
   const ramps = [], gaps = [], lurkers = [], things = [], zones = [], straights = [], keep = [];
 
   // 1. what happens where
-  let y = 900, last = '';
+  let y = 900, last = '', since = 0;
   while (y < END - 1500) {
     const hard = Math.min(1, y / FINISH);
-    let kind; do kind = pick(['ramp', 'ramp', 'gap', 'lurk', 'lurk', 'forest', 'rocks', 'stars']); while (kind === last || (kind === 'gap' && y < 2200) || (kind === 'lurk' && y < 1600));
-    last = kind; let len = 0;
+    let kind; do kind = since > 2 && y > 1600 && last !== 'lurk' ? 'lurk' : pick(['ramp', 'ramp', 'gap', 'gap', 'lurk', 'lurk', 'forest', 'rocks', 'stars']); while (kind === last || (kind === 'gap' && y < 2200) || (kind === 'lurk' && y < 1600));
+    last = kind; since = kind === 'lurk' ? 0 : since + 1; let len = 0;
     if (kind === 'ramp') { len = 150 + speedAt(y) * POP + 160; straights.push([y, y + len]); ramps.push({ y: y + 150 }); }
-    if (kind === 'gap') { const w = hopLength(y) * R(.4, .53); len = 190 + w + 210; straights.push([y, y + len]); gaps.push({ y: y + 190, len: w, wob: R(0, 9) }); keep.push([y + 10, y + len]); }
-    if (kind === 'lurk') { len = 420; lurkers.push({ y: y + 260, side: rand() < .5 ? -1 : 1, off: R(68, 112), id: lurkers.length }); }
+    if (kind === 'gap') { const w = hopLength(y) * R(.42, .56 + .04 * hard); len = 190 + w + 210; straights.push([y, y + len]); gaps.push({ y: y + 190, len: w, wob: R(0, 9) }); keep.push([y + 10, y + len]); }
+    if (kind === 'lurk') { len = 560; const aim = R(.5, Math.min(1.02, 455 / speedAt(y))); lurkers.push({ y: y + 420, aim, early: Math.min(60, 415 - speedAt(y) * aim), side: rand() < .5 ? -1 : 1, off: R(68, 112), id: lurkers.length }); }
     if (kind === 'forest' || kind === 'rocks') { len = R(550, 850); zones.push({ kind, a: y, b: y + len }); }
     if (kind === 'stars') { len = 460; zones.push({ kind, a: y, b: y + len, amp: R(-38, 38) }); }
     y += len + R(150, 380) * (1.25 - hard * .5);
@@ -87,7 +87,7 @@ export function bot(course) {
   while (s.y < FINISH + 3000 && s.mode !== 'caught' && !s.crashes && s.tick < 12000) {
     const ahead = 62, dx = course.path(s.y + ahead) - s.x, g = course.gaps[s.nextGap];
     aim.aim = Math.max(-1, Math.min(1, Math.atan2(dx, ahead) / 1.15));
-    aim.jump = s.mode === 'ski' && ((!!g && g.y - s.y < 9 && g.y - s.y > -8) || (!!s.lurker && s.lurker.t > .3 && s.lurker.t < LURK.flash));
+    aim.jump = s.mode === 'ski' && ((!!g && g.y - s.y < 9 && g.y - s.y > -8) || (!!s.lurker && s.lurker.t > s.lurker.d - .3 && s.lurker.t < s.lurker.d));
     step(s, aim);
   }
   return s;

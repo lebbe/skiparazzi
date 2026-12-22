@@ -1,7 +1,8 @@
+globalThis.Path2D ||= class {};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { courseFor, generate, bot, END } from '../js/course.js';
-import { FINISH, AIR, POP, HOP, LURK, speedAt, hopLength, create, step, START_LEAD } from '../js/sim.js';
+import { FINISH, AIR, POP, LURK, speedAt, hopLength, create, step, START_LEAD } from '../js/sim.js';
 
 const DAYS = Array.from({ length: 200 }, (_, i) => i + 1);
 
@@ -43,7 +44,7 @@ test('flashes are never closer than the safe interval', () => {
 test('a flash ends the run on the ground, and is blurred by a jump', () => {
   const run = hop => { const s = create(courseFor(3)), c = s.course; let blurred = false;
     while (s.mode !== 'caught' && !blurred && s.tick < 6000) { const g = c.gaps[s.nextGap], near = !!g && g.y - s.y < 9 && g.y - s.y > -8;
-      step(s, { aim: Math.atan2(c.path(s.y + 62) - s.x, 62) / 1.15, jump: near || (hop && !!s.lurker && s.lurker.t > .3) }); blurred = s.events.some(e => e.type === 'blur'); }
+      step(s, { aim: Math.atan2(c.path(s.y + 62) - s.x, 62) / 1.15, jump: near || (hop && !!s.lurker && s.lurker.t > s.lurker.d - .3) }); blurred = s.events.some(e => e.type === 'blur'); }
     return { by: s.by, blurred }; };
   assert.deepEqual(run(true), { by: '', blurred: true });
   assert.equal(run(false).by, 'flash');
@@ -56,7 +57,7 @@ test('nothing stands in front of a photographer', () => {
 
 test('a photographer misses when she is outside his circle', () => {
   const o = { kind: 'tree', x: 0, y: 500, r: 10, tall: 44, lurker: 0 };
-  const shot = x => { const s = create({ things: [], ramps: [], gaps: [], lurkers: [] }); s.x = x; s.y = 440; s.lurker = { o, t: LURK.flash - .001 }; step(s, { aim: 0 }); return s.by; };
+  const shot = x => { const s = create({ things: [], ramps: [], gaps: [], lurkers: [] }); s.x = x; s.y = 440; s.lurker = { o, t: .6 - .001, d: .6 }; step(s, { aim: 0 }); return s.by; };
   assert.equal(shot(LURK.range - 60), 'flash');
   assert.equal(shot(LURK.range + 5), '');
 });
@@ -76,6 +77,21 @@ test('a crash covers her in snow and she gets up again', () => {
 test('the photographer loses his trousers when she jumps clear of the flash', () => {
   const c = courseFor(3), s = create(c); let done = false;
   while (!done && s.mode !== 'caught' && s.tick < 6000) { const g = c.gaps[s.nextGap];
-    step(s, { aim: Math.atan2(c.path(s.y + 62) - s.x, 62) / 1.15, jump: (!!g && g.y - s.y < 9 && g.y - s.y > -8) || (!!s.lurker && s.lurker.t > .3) }); done = s.events.some(e => e.type === 'pants'); }
+    step(s, { aim: Math.atan2(c.path(s.y + 62) - s.x, 62) / 1.15, jump: (!!g && g.y - s.y < 9 && g.y - s.y > -8) || (!!s.lurker && s.lurker.t > s.lurker.d - .3) }); done = s.events.some(e => e.type === 'pants'); }
   assert.ok(done); assert.equal(s['p' + s.lurker.o.id], 1);
+});
+
+test('a crevasse ends the run', () => {
+  const s = create({ things: [], ramps: [], gaps: [{ y: 80, len: 100 }], lurkers: [] }); while (s.mode !== 'caught' && s.tick < 400) step(s, { aim: 0 });
+  assert.equal(s.by, 'gap');
+});
+
+test('every course has at least five photographers, all aiming on screen', () => {
+  for (const d of DAYS) { const l = courseFor(d).lurkers.filter(q => q.y < FINISH); assert.ok(l.length >= 5, `day ${d}: ${l.length}`); for (const q of l) assert.ok(speedAt(q.y) * q.aim + q.early <= 420 && q.aim >= .5); }
+});
+
+test('endings fit the way the run ended, and the rare one is rare', async () => {
+  const { pick, ENDINGS } = await import('../js/endings.js'); let n = 0, ufo = 0; const seen = new Set();
+  for (let i = 0; i < 20000; i++) { const g = pick({ by: 'gap' }), f = pick({ by: 'flash' }); assert.ok(g.gap); assert.ok(!f?.gap); n++; ufo += !!f?.rare; seen.add(g.id); if (f) seen.add(f.id); }
+  assert.equal(seen.size, ENDINGS.length); assert.ok(ufo / n > .018 && ufo / n < .032);
 });

@@ -2,6 +2,7 @@ import { courseFor } from './course.js';
 import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD } from './sim.js';
 import { drawScene, Effects } from './scene.js';
 import { dayNumber, msToNext, load, save, today, record } from './daily.js';
+import { pick, nameOf, idOf, TOTAL } from './endings.js';
 import * as sound from './sound.js';
 import { VERSION, newer, update } from './version.js';
 import { polaroid, share, text, link, challenge } from './share.js';
@@ -10,7 +11,7 @@ const $ = id => document.getElementById(id), stage = $('stage'), cv = $('view'),
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, num = n => Math.floor(n).toLocaleString('en-US');
 const AHEAD = 455, WIDE = 390; // world units: everyone sees equally far down the hill
 let day, course, store = load(), s, fx = new Effects(), state = 'start', W = 1, H = 1, scale = 1, cx = 0, cy = 0;
-let last = 0, acc = 0, caughtT = 0, shake = 0, glare = 0, camX = 0, photo = null, endAt = 0;
+let last = 0, acc = 0, forced = null, caughtT = 0, shake = 0, glare = 0, camX = 0, photo = null, endAt = 0;
 const input = { aim: 0, jump: false };
 
 function newDay() { const d = dayNumber(); if (d !== day) { day = d; course = courseFor(d); } today(store, d); }
@@ -65,13 +66,15 @@ function react(e) {
   if (e.type === 'crash') { fx.snow(e.x, e.y, 18, 170); fx.gear(e.x, e.y); shake = 1; buzz(60); }
   if (e.type === 'fall') { buzz(40); fx.word('OOPS!', 0, 0, '#ff8d92', 25); }
   if (e.type === 'flash') glare = calm ? .25 : .7;
-  if (e.type === 'caught') { if (e.by === 'flash') fx.word('CAUGHT ON CAMERA!', 0, 0, '#ff8d92', 25); state = 'caught'; caughtT = 0; glare = calm ? .3 : .9; $('hud').hidden = true; finger = null; buzz([30, 50, 90]); finish(); }
+  if (e.type === 'caught') { if (e.by === 'gap') fx.w.length = 0; if (e.by === 'flash') fx.word('CAUGHT ON CAMERA!', 0, 0, '#ff8d92', 25); state = 'caught'; caughtT = 0; glare = e.by === 'gap' ? .3 : calm ? .3 : .9; $('hud').hidden = true; finger = null; buzz([30, 50, 90]); finish(); }
 }
 async function finish() {
   const run = s, tries = store.tries, old = store.best, score = Math.floor(run.score), best = record(store, score);
-  const c = await polaroid(run, day, tries); if (s !== run) return;
-  photo = c; photo.words = text(run, day, tries); photo.url = link(day, score); c.toBlob(b => { c.blob = b; }, 'image/png');
-  $('photo').src = c.toDataURL('image/jpeg', .9); $('photo').alt = `Polaroid of the skier. ${num(score)} points, ${num(metres(run))} metres, try ${tries}.`;
+  const found = store.found ||= [], ending = forced || pick(run, found, store.lastPhoto), id = idOf(ending, run), fresh = !found.includes(id);
+  if (fresh) found.push(id); store.lastPhoto = id; save(store);
+  const c = await polaroid(run, day, tries, ending); if (s !== run) return;
+  photo = c; photo.words = text(run, day, tries, ending); photo.url = link(day, score); c.toBlob(b => { c.blob = b; }, 'image/png');
+  $('photo').src = c.toDataURL('image/jpeg', .9); $('album').textContent = `${ending?.rare ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${nameOf(ending, run)}. ${found.length} of ${TOTAL} found`; $('photo').alt = `Polaroid of the skier: ${nameOf(ending, run)}. ${num(score)} points, ${num(metres(run))} metres, try ${tries}.`;
   const dare = challenge(), v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
   v.children[1].textContent = dare && score <= dare ? `Friend: ${num(dare)}. Your best: ${num(store.best)}.` : best && old ? `Up from ${num(old)}` : `Best today: ${num(store.best)} on try ${store.bestTry}`;
   setTimeout(() => { if (s !== run) return; state = 'end'; endAt = performance.now(); $('share').textContent = 'Share photo'; $('end').hidden = false; $('version').hidden = false; clock(); check(); }, 1300);
@@ -121,4 +124,4 @@ reset(); speaker(); check(); sound.mute(!!store.muted);
 $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
 { const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }
 new ResizeObserver(resize).observe(stage); resize(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
-if (new URLSearchParams(location.search).has('debug')) window.skiparazzi = { get s() { return s; }, input, get state() { return state; } };
+if (new URLSearchParams(location.search).has('debug')) window.skiparazzi = { set ending(e) { forced = e; }, get s() { return s; }, input, get state() { return state; } };

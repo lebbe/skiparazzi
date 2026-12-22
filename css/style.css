@@ -35,8 +35,9 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 #go{font:400 23px "Lilita One",sans-serif;margin:14px 0 0;-webkit-text-stroke:7px #fff;paint-order:stroke fill}
 
 #end{position:absolute;inset:0;background:var(--teal);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));touch-action:manipulation;overflow:auto}
-#photo{display:block;width:auto;max-width:min(100%,430px);height:auto;max-height:calc(100dvh - 232px);background:#fffdf8;box-shadow:0 10px 0 -2px #0b8f97;transform:rotate(-2deg);animation:drop .45s cubic-bezier(.2,1.5,.5,1);-webkit-touch-callout:default}
+#photo{display:block;width:auto;max-width:min(100%,430px);height:auto;max-height:calc(100dvh - 268px);background:#fffdf8;box-shadow:0 10px 0 -2px #0b8f97;transform:rotate(-2deg);animation:drop .45s cubic-bezier(.2,1.5,.5,1);-webkit-touch-callout:default}
 @keyframes drop{from{transform:translateY(-60px) rotate(9deg) scale(1.15);opacity:0}}
+#album{margin:4px 0 -6px;background:var(--ink);color:#fff;border-radius:99px;padding:4px 14px;font-size:14px}
 #verdict{text-align:center;margin:0}
 #verdict b{display:block;font:400 25px/1.15 "Lilita One",sans-serif}
 #acts{display:flex;gap:12px;width:min(100%,430px)}

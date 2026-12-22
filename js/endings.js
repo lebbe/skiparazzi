@@ -1,0 +1,145 @@
+// The last picture. Ten staged endings on top of the ordinary snapshot; one of them is rare.
+import Skier from './skier.js';
+import Paparazzo from './paparazzo.js';
+
+const INK = '#1c1235', R = Math.PI / 180;
+// Everything here is drawn on a 1000 x 1000 picture.
+const P = d => new Path2D(d);
+const shape = (c, d, f, w = 12) => { const p = typeof d === 'string' ? P(d) : d; if (w) { c.lineWidth = w; c.strokeStyle = INK; c.stroke(p); } if (f) { c.fillStyle = f; c.fill(p); } };
+const flat = (c, d, f) => shape(c, d, f, 0);
+const line = (c, d, s, w) => { c.lineWidth = w; c.strokeStyle = s; c.stroke(P(d)); };
+const oval = (c, x, y, rx, ry, f, w = 12, a = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, 7); if (w) { c.lineWidth = w; c.strokeStyle = INK; c.stroke(); } if (f) { c.fillStyle = f; c.fill(); } };
+const put = (c, x, y, k, a, fn, flip = 1) => { c.save(); c.translate(x, y); c.rotate(a * R); c.scale(k * flip, k); fn(); c.restore(); };
+const limb = (c, pts, f, w = 12, o = 10) => { const d = 'M' + pts.map(q => q.join(' ')).join('L'); line(c, d, INK, w + o); line(c, d, f, w); };
+const words = (c, t, x, y, size, f = '#fff', font = '"Lilita One",sans-serif', max = 900) => { do c.font = `${size}px ${font}`; while (c.measureText(t).width > max && --size > 12); c.lineWidth = size * .22; c.strokeStyle = INK; c.strokeText(t, x, y); c.fillStyle = f; c.fillText(t, x, y); };
+const her = (c, pose, x, y, h, a = 0) => put(c, x, y, 1, a, () => Skier.draw(c, { ...Skier.POSES.pose, ...pose }, 0, 0, h, { line: 4.4 }));
+const him = (c, pose, x, y, k, flip = 1) => put(c, x, y, 1, 0, () => Paparazzo.draw(c, { ...Paparazzo.POSES.stand, ...pose }, 0, 0, k, { line: 4.4 }), flip);
+
+// ---- the bottom of a crevasse ----
+function cave(c, { floor = 800, wall = '#2c2f86', deep = '#1a1b58', glow = '#5f7fe0', ground = '#c9dcff' } = {}) {
+  c.fillStyle = deep; c.fillRect(0, 0, 1000, 1000); oval(c, 500, 480, 470, 430, wall, 0); oval(c, 500, 500, 330, 330, glow, 0);
+  c.globalAlpha = .4; flat(c, `M430 0H570L740 ${floor}H260Z`, '#dff1ff'); c.globalAlpha = 1;
+  flat(c, `M0 ${floor}Q240 ${floor - 46} 500 ${floor}T1000 ${floor - 10}V1000H0Z`, ground); flat(c, `M0 ${floor + 80}Q300 ${floor + 30} 620 ${floor + 90}T1000 ${floor + 60}V1000H0Z`, '#aec6f5');
+  for (const [x, w, h] of [[40, 90, 260], [150, 70, 150], [250, 50, 90], [760, 60, 110], [860, 80, 190], [965, 90, 290]]) { shape(c, `M${x - w} -20L${x} ${h}L${x + w} -20Z`, '#8fc7f2', 10); flat(c, `M${x - w * .5} -20L${x - 4} ${h * .8}L${x - 6} -20Z`, '#dff4ff'); }
+}
+const beanie = (c, f, y = 0) => { shape(c, `M-46 ${y}C-48 ${y - 62} 48 ${y - 62} 46 ${y}Z`, f, 10); shape(c, `M-52 ${y - 8}H52V${y + 12}H-52Z`, '#fff', 9); oval(c, 0, y - 56, 15, 15, '#fff', 9); };
+
+function skeleton(c, { hat = '#ee1c36', swim = '#12c4c9', bikini = 0, arms = [[-92, -170], [96, -300]], hair = 0, ski = '#ffd84a', glasses = 0 }) {
+  const B = '#fff8e6';
+  for (const s of [-1, 1]) { put(c, s * 42, -6, 1, s * 5, () => { limb(c, [[-88, 4], [96, 4]], ski, 15, 11); }); limb(c, [[s * 20, -168], [s * 46, -92], [s * 40, -16]], B, 13); oval(c, s * 46, -92, 13, 12, B, 7); }
+  limb(c, [[0, -320], [0, -180]], B, 15);
+  for (const y of [-292, -264, -238]) line(c, `M${-50 + (y + 292) * .3} ${y}Q0 ${y + 26} ${50 - (y + 292) * .3} ${y}`, INK, 20), line(c, `M${-50 + (y + 292) * .3} ${y}Q0 ${y + 26} ${50 - (y + 292) * .3} ${y}`, B, 10);
+  if (bikini) { for (const s of [-1, 1]) shape(c, `M${s * 4} -262L${s * 24} -304L${s * 52} -262Q${s * 28} -246 ${s * 4} -262Z`, swim, 8); shape(c, 'M-46 -188H46L10 -148H-10Z', swim, 9); }
+  else { shape(c, 'M-44 -196H44L52 -132H8L0 -158L-8 -132H-52Z', swim, 9); flat(c, 'M-26 -190h12l-4 50h-14zM20 -190h12l8 50h-14z', '#ffffff88'); }
+  arms.forEach(([x, y], i) => { const s = i ? 1 : -1; limb(c, [[s * 46, -300], [(s * 46 + x) / 2 + s * 26, (y - 300) / 2 + 20], [x, y]], B, 12); oval(c, x, y, 13, 13, B, 8); });
+  put(c, 0, -376, 1, 0, () => {
+    if (hair) shape(c, 'M-44 -20C-86 6 -80 60 -92 84C-66 82 -52 60 -48 20ZM44 -20C86 6 80 60 92 84C66 82 52 60 48 20Z', '#ffd84a', 9);
+    shape(c, 'M-46 -8C-50 -62 50 -62 46 -8C46 14 32 18 28 26V46H-28V26C-32 18 -46 14 -46 -8Z', B, 11);
+    if (glasses) { shape(c, 'M-44 -20H44Q46 8 18 8Q6 8 0 -4Q-6 8 -18 8Q-46 8 -44 -20Z', '#ff8a1f', 8); line(c, 'M-26 0L-18 -14', '#fff', 6); } else for (const s of [-1, 1]) { oval(c, s * 19, -4, 13, 15, INK, 0); oval(c, s * 19 + 3, -6, 4, 4, '#fff', 0); }
+    flat(c, 'M0 10L7 22H-7Z', INK); line(c, 'M-24 33H24M-12 26V44M0 26V44M12 26V44', INK, 4); beanie(c, hat, -36);
+  });
+}
+function bat(c, x, y, k, { hang = 1, mood = 0 } = {}) {
+  put(c, x, y, k, 0, () => {
+    if (hang) {
+      line(c, 'M-12 0V-22M12 0V-22', INK, 10);
+      shape(c, 'M0 -6C52 -4 58 70 34 128C20 108 8 116 0 132C-8 116 -20 108 -34 128C-58 70 -52 -4 0 -6Z', '#6a4a92', 10); line(c, 'M0 6V112', INK, 5);
+      shape(c, 'M-28 170L-34 206L-6 188ZM28 170L34 206L6 188Z', '#6a4a92', 9); oval(c, 0, 152, 38, 36, '#8a66b8', 10);
+      for (const s of [-1, 1]) { if (mood) line(c, `M${s * 22} 152q${-s * 8} -8 ${-s * 15} 0`, INK, 6); else { oval(c, s * 14, 154, 11, 12, '#fff', 5); oval(c, s * 11, 156, 4.5, 5.5, INK, 0); } } line(c, 'M-11 134q11 -9 22 0', INK, 5); flat(c, 'M-8 131l4 -10 4 9zM8 131l-4 -10 -4 9z', '#fff');
+    } else {
+      shape(c, 'M0 0C-40 -46 -84 -46 -120 -14C-96 -16 -88 -2 -86 16C-70 4 -56 8 -50 26C-38 12 -20 14 0 34C20 14 38 12 50 26C56 8 70 4 86 16C88 -2 96 -16 120 -14C84 -46 40 -46 0 0Z', '#6a4a92', 10); shape(c, 'M-20 -14L-24 -44L-4 -26ZM20 -14L24 -44L4 -26Z', '#6a4a92', 8); oval(c, 0, 0, 27, 27, '#8a66b8', 9); for (const s of [-1, 1]) { oval(c, s * 10, -3, 7, 8, '#fff', 4); oval(c, s * 9, -2, 3, 4, INK, 0); } line(c, 'M-8 12q8 7 16 0', INK, 4);
+    }
+  });
+}
+function nisse(c, x, y, k, i) { // a small cave dweller with a hat over his eyes
+  const coat = ['#2f8f83', '#4b57c4', '#b5743c', '#7a4fb0', '#c94f6d', '#4d8a3d', '#5c6b8a'][i], tall = [150, 190, 120, 170, 210, 135, 160][i], wide = [1, .9, 1.15, 1, .85, 1.2, .95][i], lean = [-14, 10, 4, -8, 14, -4, 18][i], up = i % 3 !== 1;
+  put(c, x, y, k, 0, () => {
+    c.scale(wide, 1); for (const s of [-1, 1]) oval(c, s * 28, -10, 30, 15, '#5b3a2a', 9);
+    shape(c, 'M-52 -14C-62 -96 -34 -122 0 -122C34 -122 62 -96 52 -14Z', coat, 11);
+    for (const s of [-1, 1]) { const u = up || s > 0; limb(c, [[s * 42, -92], [s * 74, u ? -112 : -66], [s * (u ? 82 : 58), u ? -164 : -34]], coat, 21, 11); oval(c, s * (u ? 82 : 58), u ? -174 : -28, 15, 15, '#ffe14d', 9); }
+    shape(c, `M-46 -126C-54 -60 -26 -${i % 2 ? 26 : 44} 0 -${i % 2 ? 14 : 34}C26 -${i % 2 ? 26 : 44} 54 -60 46 -126Z`, ['#ffffff', '#e9e2d2', '#d9a35f', '#ffffff', '#cfd6e6', '#ffffff', '#b98a5a'][i], 10);
+    flat(c, 'M-15 -92Q0 -72 15 -92Q0 -84 -15 -92Z', '#7a1230');
+    shape(c, `M-58 -124C-50 -150 -34 -${100 + tall * .6} ${lean} -${126 + tall}C${lean + 24} -${100 + tall * .7} 52 -150 58 -124Q0 -104 -58 -124Z`, '#d8232f', 11); line(c, 'M-55 -122Q0 -102 55 -122', '#fff3df', 9);
+    oval(c, 0, -112, 17, 15, '#f2a27e', 9);
+  });
+}
+function troll(c) {
+  shape(c, 'M-250 330C-280 60 -210 -60 0 -70C210 -60 280 60 250 330Z', '#7fa05b', 14);
+  for (const s of [-1, 1]) { shape(c, `M${s * 170} -150C${s * 260} -200 ${s * 300} -150 ${s * 250} -90C${s * 220} -60 ${s * 180} -80 ${s * 165} -100Z`, '#7fa05b', 13); limb(c, [[s * 215, 60], [s * 320, 130], [s * 380, 70]], '#7fa05b', 62, 26); }
+  shape(c, 'M-180 -130C-190 -300 190 -300 180 -130C190 0 110 40 0 40C-110 40 -190 0 -180 -130Z', '#93b56b', 14);
+  shape(c, 'M-120 -240C-150 -330 -90 -300 -80 -350C-50 -300 -20 -370 0 -330C30 -390 50 -300 90 -340C90 -290 150 -310 120 -240Q0 -290 -120 -240Z', '#4a6b2f', 12);
+  put(c, 66, -318, .62, 8, () => { shape(c, 'M-7 0h14v-16h-14z', '#7a3b2e', 9); shape(c, 'M0 -112L30 -62H18L40 -12H-40L-18 -62H-30Z', '#17a08c', 10); });
+  for (const s of [-1, 1]) { oval(c, s * 62, -142, 32, 30, '#fff', 10); oval(c, s * 56, -138, 11, 13, INK, 0); line(c, `M${s * 26} -188Q${s * 66} -204 ${s * 104} -176`, '#4a6b2f', 18); }
+  oval(c, 0, -76, 58, 48, '#7fa05b', 13); oval(c, -16, -92, 14, 10, '#b4d08c', 0); line(c, 'M-92 -18Q0 26 92 -18', INK, 11); shape(c, 'M34 0L42 -34L62 -8Z', '#fffbe8', 8); shape(c, 'M-52 -4L-46 -28L-30 4Z', '#fffbe8', 8);
+}
+const steam = c => { c.globalAlpha = .5; for (const [x, y] of [[170, 470], [380, 380], [610, 400], [850, 450]]) line(c, `M${x} ${y}q34 -40 0 -80t0 -80`, '#fff', 20); c.globalAlpha = 1; };
+
+// ---- up on the slope, over a picture of the real place ----
+function moose(c) {
+  for (const s of [-1, 1]) shape(c, `M${s * 80} -330C${s * 130} -400 ${s * 150} -420 ${s * 190} -420C${s * 180} -470 ${s * 196} -520 ${s * 224} -528C${s * 232} -490 ${s * 240} -470 ${s * 262} -470C${s * 270} -510 ${s * 300} -540 ${s * 330} -536C${s * 322} -500 ${s * 330} -470 ${s * 350} -456C${s * 370} -480 ${s * 400} -480 ${s * 412} -462C${s * 392} -380 ${s * 300} -320 ${s * 200} -330C${s * 160} -334 ${s * 130} -320 ${s * 110} -290Z`, '#e3c08a', 14);
+  for (const s of [-1, 1]) { shape(c, `M${s * 120} -270C${s * 190} -330 ${s * 250} -310 ${s * 262} -280C${s * 230} -240 ${s * 170} -220 ${s * 122} -226Z`, '#7b4c31', 13); }
+  shape(c, 'M-128 -260C-120 -370 120 -370 128 -260C136 -160 120 -120 150 -20C170 80 90 130 0 130C-90 130 -170 80 -150 -20C-120 -120 -136 -160 -128 -260Z', '#8f5a3a', 15);
+  shape(c, 'M-148 -10C-150 -80 150 -80 148 -10C170 86 90 126 0 126C-90 126 -170 86 -148 -10Z', '#c48f66', 0);
+  for (const s of [-1, 1]) { oval(c, s * 62, -238, 38, 42, '#fff', 11); oval(c, s * 48, s < 0 ? -226 : -250, 14, 16, INK, 0); oval(c, s * 66, 0, 22, 28, '#4d2b1c', 0, s * .3); }
+  line(c, 'M-106 62Q0 104 106 62', INK, 12); shape(c, 'M10 84C6 150 26 190 58 186C92 180 88 120 74 76Z', '#ff6f86', 12); line(c, 'M44 92L52 146', '#d13a58', 8); shape(c, 'M-30 -350C-50 -400 -10 -390 -8 -420C10 -390 40 -410 34 -350Z', '#5b3522', 11);
+}
+function ufo(c, x, y) {
+  put(c, x, y, 1, -5, () => {
+    shape(c, 'M-110 -30C-110 -150 110 -150 110 -30Z', '#bdf0ff', 13); flat(c, 'M-76 -46C-74 -96 -50 -112 -30 -116C-50 -92 -54 -70 -54 -44Z', '#fff');
+    shape(c, 'M-26 -34C-60 -100 60 -100 26 -34Z', '#7fd35a', 9); for (const s of [-1, 1]) oval(c, s * 15, -64, 9, 13, INK, 0, s * .4); shape(c, 'M18 -46h40v28h-40z', '#3b3a55', 8); oval(c, 38, -32, 9, 9, '#bdf0ff', 5);
+    shape(c, 'M-240 10C-220 -50 220 -50 240 10C220 62 -220 62 -240 10Z', '#c5cbe0', 14); flat(c, 'M-236 14C-160 40 160 40 236 14C216 60 -216 60 -236 14Z', '#8b92b5'); for (let i = -2; i <= 2; i++) oval(c, i * 84, 16 - Math.abs(i) * 5, 17, 14, ['#ffe14d', '#ee1c36', '#12c4c9', '#ee1c36', '#ffe14d'][i + 2], 8);
+  });
+}
+
+// id, name, where it can happen, headlines, draw(c, scene): scene() paints the real place without her
+export const ENDINGS = [
+  { id: 'bones', name: 'The old hands', gap: 1, heads: ['New arrival! Only the 4th this century', 'Previous players say hi'], draw(c) {
+    cave(c); line(c, 'M120 330H300M130 300V360M160 300V360M190 300V360M220 300V360M110 375L240 285M262 300V360', '#dfe9ff', 9);
+    put(c, 190, 850, 1.03, -4, () => skeleton(c, { hat: '#ee1c36', arms: [[-104, -330], [70, -214]] })); put(c, 830, 838, 1, 4, () => skeleton(c, { hat: '#12c4c9', swim: '#ee1c36', bikini: 1, hair: 1, glasses: 1, ski: '#ff8ac4', arms: [[-94, -250], [98, -350]] })); put(c, 640, 770, .74, 2, () => skeleton(c, { hat: '#ffd21f', swim: '#7a4fb0', ski: '#a9fff2', arms: [[-100, -360], [100, -360]] }));
+    her(c, { ...Skier.POSES.crash, gear: 0, stars: 1 }, 470, 900, 600); } },
+  { id: 'bats', name: 'Hanging out', gap: 1, heads: ['Hanging with the locals', 'Upside down in bat town'], draw(c) {
+    cave(c, { floor: 900, wall: '#3b2a76', deep: '#1c1446', glow: '#7a5fd0', ground: '#b9b2ee' }); shape(c, 'M-20 -20H1020V92Q900 140 780 104T520 118T240 104T-20 124Z', '#5b4aa0', 12);
+    bat(c, 120, 128, 1.5, { mood: 1 }); bat(c, 268, 116, 1.15); bat(c, 730, 116, 1.25); bat(c, 890, 126, 1.6, { mood: 1 }); bat(c, 170, 610, 1.05, { hang: 0 }); bat(c, 830, 680, 1.3, { hang: 0 }); bat(c, 700, 480, .7, { hang: 0 });
+    const h = 760, k = h / 237, o = { ...Skier.POSES.glide, gear: 0, hip: 104, rot: 180, handLx: 9, handLy: -46, handRx: -9, handRy: -40, hairUp: 104, hairX: 0, mouth: 'smile', stance: 12 }; her(c, o, 500, 118 + 208 * k - 2 * k, h); } },
+  { id: 'nisser', name: 'Seven new friends', gap: 1, heads: ['Seven fans. No signal.', 'Finally, a decent audience'], draw(c) {
+    cave(c, { floor: 780, wall: '#5a3b7a', deep: '#2b1b4d', glow: '#ffb95e', ground: '#e8d6ff' });
+    for (const [x, y, k, i] of [[250, 730, .95, 4], [760, 735, 1, 1], [110, 800, 1.1, 0], [895, 805, 1.1, 3]]) nisse(c, x, y, k, i);
+    her(c, { ...Skier.POSES.pose, gear: 0, heading: 0, handLx: -76, handLy: -92, handRx: 62, handRy: -118 }, 500, 880, 690);
+    for (const [x, y, k, i] of [[215, 940, 1.2, 5], [800, 945, 1.2, 6], [505, 985, .95, 2]]) nisse(c, x, y, k, i); } },
+  { id: 'spa', name: 'The troll spa', gap: 1, heads: ['Star spotted at exclusive spa', 'Five stars. One troll.'], draw(c) {
+    cave(c, { floor: 640, wall: '#2f6f7d', deep: '#143a4a', glow: '#7fe0c8', ground: '#d5f5ee' }); put(c, 640, 560, 1.02, 0, () => troll(c)); her(c, { ...Skier.POSES.glide, gear: 0, handLx: -70, handLy: -60, handRx: 62, handRy: -62, head: 6, hairUp: 10 }, 265, 1090, 760);
+    shape(c, 'M-40 720Q120 676 300 704T660 700T1040 712V1040H-40Z', '#35b7c9', 14); flat(c, 'M0 790Q200 750 420 786T1000 776V1000H0Z', '#2797b0'); for (const [x, y, w] of [[90, 760, 90], [430, 744, 120], [780, 770, 130], [230, 880, 120], [640, 900, 150]]) line(c, `M${x} ${y}q${w / 4} -16 ${w / 2} 0t${w / 2} 0`, '#a9f0f5', 9);
+    put(c, 500, 820, 1.25, -6, () => { shape(c, 'M-60 0C-84 -34 -60 -52 -40 -34C-20 -24 0 -30 6 -44C-6 -90 60 -96 56 -50C84 -30 70 22 10 24C-30 26 -52 18 -60 0Z', '#ffe14d', 10); shape(c, 'M54 -62L88 -56L56 -44Z', '#ff8c2b', 8); oval(c, 36, -66, 6, 7, INK, 0); line(c, 'M-26 -10q18 18 38 0', '#d9a800', 7); }); steam(c); } },
+  { id: 'roommate', name: 'He got here first', gap: 1, heads: ['He has been down here since Tuesday', 'Awkward silence, day 1'], draw(c) {
+    cave(c); for (let i = 0; i < 4; i++) line(c, `M${640 + i * 70} 250v64m14 -64v64m14 -64v64m14 -64v64M${630 + i * 70} 306l64 -48`, '#e6efff', 7);
+    c.textAlign = 'center'; words(c, 'HELP', 740, 205, 92, '#e6efff', '"Permanent Marker",cursive'); him(c, { ...Paparazzo.POSES.pants, hatUp: 0, hatRot: -14, handRx: 40, handRy: -30, handLx: -50, handLy: -96, mouth: 'grin' }, 735, 905, 2.75, -1);
+    her(c, { ...Skier.POSES.glide, gear: 0, look: -1, head: -8, twist: -.4, handLx: -30, handLy: -10, handRx: 30, handRy: -10, mouth: 'grit', hipX: -5 }, 310, 915, 680); } },
+
+  { id: 'moose', name: 'Photobombed', heads: ['Local steals the show', 'Who invited him?'], draw(c, scene) { scene(); her(c, { ...Skier.POSES.glide, mouth: 'oh', look: .8 }, 215, 900, 700); put(c, 735, 905, .98, -6, () => moose(c)); } },
+  { id: 'selfie', name: 'The selfie', heads: ['Just one for my mum', 'He said it was for work'], draw(c, scene) {
+    scene(); her(c, { ...Skier.POSES.glide, gear: 0, mouth: 'grit', head: -9, look: -.9, hairUp: 12, handLx: -40, handLy: -20 }, 330, 1390, 1200); him(c, { ...Paparazzo.POSES.stand, camY: -20, mouth: 'grin', head: -9, handRx: 60, handRy: -70, handLx: -46, handLy: -20, hatRot: -14 }, 730, 1240, 5);
+    limb(c, [[900, 830], [985, 720], [1010, 520]], '#cfae7c', 110, 26); } },
+  { id: 'cover', name: 'Cover girl', heads: ['Out now, wherever snow is sold', 'She made the front page'], draw(c) {
+    c.fillStyle = '#ff5f8f'; c.fillRect(0, 0, 1000, 1000); oval(c, 520, 560, 430, 430, '#ffd84a', 0); for (let i = 0; i < 24; i++) put(c, 520, 560, 1, i * 15, () => { c.fillStyle = '#ffffff55'; c.fillRect(-9, -900, 18, 440); });
+    c.textAlign = 'center'; words(c, 'PISTE', 500, 262, 300, '#fff'); her(c, { ...Skier.POSES.pose, handRx: 66, handRy: -112 }, 560, 1080, 880);
+    c.textAlign = 'left'; words(c, 'SHE RAN.', 42, 430, 74, '#ffe14d', undefined, 330); words(c, 'AGAIN.', 42, 506, 74, '#ffe14d', undefined, 330); words(c, '10 trees', 42, 690, 52, '#fff', undefined, 300); words(c, 'to avoid', 42, 744, 52, '#fff', undefined, 300); c.textAlign = 'right'; words(c, 'Crash', 962, 610, 60, '#fff', undefined, 280); words(c, 'in style', 962, 672, 60, '#fff', undefined, 280);
+    c.fillStyle = '#fff'; c.fillRect(42, 850, 170, 108); c.fillStyle = INK; for (let i = 0; i < 24; i++) if (i % 3) c.fillRect(54 + i * 6.200, 862, i % 4 ? 3 : 5, 84); } },
+  { id: 'thumb', name: 'His finest work', heads: ['His finest work yet', 'Fired by Monday'], draw(c, scene) {
+    scene(); her(c, { ...Skier.POSES.pose }, 560, 950, 800); c.save(); c.translate(120, 1010); c.rotate(24 * R);
+    shape(c, 'M-240 260C-260 -160 -250 -520 -20 -540C200 -530 230 -200 210 260Z', '#f0b48c', 16); flat(c, 'M120 -470C200 -380 226 -160 206 260H110C140 0 160 -260 120 -470Z', '#d98d6a'); shape(c, 'M-150 -330C-150 -500 100 -500 104 -330C106 -230 60 -200 -24 -200C-110 -200 -150 -230 -150 -330Z', '#ffd9c2', 11); line(c, 'M-110 -350C-104 -430 -60 -450 -20 -452', '#fff', 17); line(c, 'M-150 -90Q-20 -40 120 -90M-140 -40Q-20 10 116 -40', '#d98d6a', 11); c.restore(); } },
+  { id: 'ufo', name: 'Close encounter', rare: 1, heads: ['Out of this world exclusive!', 'She finally lost him'], draw(c, scene) {
+    scene(); c.globalAlpha = .66; c.fillStyle = '#140f45'; c.fillRect(0, 0, 1000, 1000); c.globalAlpha = 1; for (let i = 0; i < 40; i++) oval(c, (i * 397) % 1000, (i * i * 53 + i * 91) % 540, 2 + i % 4, 2 + i % 4, '#fff', 0);
+    c.globalAlpha = .5; flat(c, 'M360 190H640L860 960H140Z', '#c8ffb0'); c.globalAlpha = .45; flat(c, 'M430 190H570L700 960H300Z', '#f4ffd9'); c.globalAlpha = 1; oval(c, 500, 950, 330, 34, '#e9ffd0', 0);
+    her(c, { ...Skier.POSES.trick, mouth: 'oh', hairUp: 88 }, 490, 850, 500, -9); ufo(c, 500, 175); him(c, { ...Paparazzo.POSES.pants, bare: 0, hip: 26, hatUp: 60, camY: -34, mouth: 'open' }, 865, 985, 1.7, -1); } }
+];
+const byId = Object.fromEntries(ENDINGS.map(e => [e.id, e]));
+export const TOTAL = ENDINGS.length + 2; // plus the plain snapshot and the snowwoman
+
+// Which picture does this run get? Unseen ones are twice as likely, and never the same staged one twice in a row.
+export function pick(s, found = [], last = '', rand = Math.random) {
+  if (s.by !== 'gap') { if (rand() < 1 / 40) return byId.ufo; if (s.snowed || rand() < .42) return null; }
+  const pool = ENDINGS.filter(e => !e.rare && !!e.gap === (s.by === 'gap') && e.id !== last), w = pool.map(e => found.includes(e.id) ? 1 : 2);
+  let r = rand() * w.reduce((a, b) => a + b); return pool.find((e, i) => (r -= w[i]) < 0) || pool[0];
+}
+export const nameOf = (e, s) => e ? e.name : s.snowed ? 'The snowwoman' : 'Caught in the act';
+export const idOf = (e, s) => e ? e.id : s.snowed ? 'snow' : 'plain';
