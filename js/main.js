@@ -10,17 +10,17 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, num = n => M
 const AHEAD = 455, WIDE = 390; // world units: everyone sees equally far down the hill
 let day, course, store = load(), s, fx = new Effects(), state = 'start', W = 1, H = 1, scale = 1, cx = 0, cy = 0;
 let last = 0, acc = 0, caughtT = 0, shake = 0, glare = 0, camX = 0, photo = null, endAt = 0;
-const input = { aim: 0, jump: false, tap: false };
+const input = { aim: 0, jump: false };
 
 function newDay() { const d = dayNumber(); if (d !== day) { day = d; course = courseFor(d); } today(store, d); }
-function reset() { newDay(); s = create(course); fx = new Effects(); caughtT = shake = glare = 0; camX = 0; acc = 0; input.aim = 0; input.jump = input.tap = false; }
+function reset() { newDay(); s = create(course); fx = new Effects(); caughtT = shake = glare = 0; camX = 0; acc = 0; input.aim = 0; input.jump = false; }
 
 function resize() {
   const d = Math.min(devicePixelRatio || 1, 2); W = stage.clientWidth; H = stage.clientHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d);
   scale = Math.min(W / WIDE, H / 660) * d; cx = cv.width / 2; cy = Math.max(cv.height * .3, cv.height - AHEAD * scale); paint(1);
 }
 
-// ---- thumb: hold and drag to steer, let go to jump, short tap in the air to flip ----
+// ---- thumb: hold and drag to steer, let go to jump ----
 let finger = null;
 const px2aim = () => 1 / (92 * Math.max(.85, W / WIDE));
 stage.addEventListener('pointerdown', e => {
@@ -29,15 +29,15 @@ stage.addEventListener('pointerdown', e => {
   if (state === 'pause') { $('pause').hidden = true; sound.rest(false); state = 'run'; last = 0; }
   if (state === 'start') begin();
   try { stage.setPointerCapture(e.pointerId); } catch { /* old browsers */ }
-  finger = { id: e.pointerId, x: e.clientX, aim: s.mode === 'air' ? s.steer : input.aim, t: performance.now(), far: 0, air: s.mode === 'air' };
+  finger = { id: e.pointerId, x: e.clientX, aim: s.mode === 'air' ? s.steer : input.aim };
 });
 stage.addEventListener('pointermove', e => {
-  if (!finger || e.pointerId !== finger.id) return; const raw = finger.aim + (e.clientX - finger.x) * px2aim(); finger.far = Math.max(finger.far, Math.abs(e.clientX - finger.x));
+  if (!finger || e.pointerId !== finger.id) return; const raw = finger.aim + (e.clientX - finger.x) * px2aim();
   input.aim = Math.max(-1, Math.min(1, raw)); if (raw !== input.aim) { finger.x = e.clientX; finger.aim = input.aim; } // turning back answers at once
 });
 const lift = (e, act) => {
-  if (!finger || e.pointerId !== finger.id) return; const quick = performance.now() - finger.t < 220 && finger.far < 14;
-  if (act && state === 'run') { if (finger.air) { if (quick && s.mode === 'air') input.tap = true; else if (s.mode === 'ski' && !quick) input.jump = true; } else input.jump = true; } finger = null;
+  if (!finger || e.pointerId !== finger.id) return;
+  if (act && state === 'run' && s.mode === 'ski') input.jump = true; finger = null;
 };
 stage.addEventListener('pointerup', e => lift(e, true)); stage.addEventListener('pointercancel', e => lift(e, false));
 stage.addEventListener('contextmenu', e => { if (e.target.id !== 'photo') e.preventDefault(); });
@@ -45,7 +45,7 @@ const keys = {};
 addEventListener('keydown', e => {
   if (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' '].includes(e.key)) e.preventDefault(); if (e.repeat) return; keys[e.key] = 1;
-  if (e.key === ' ' || e.key === 'ArrowUp') { sound.unlock(); if (state === 'start') begin(); else if (state === 'end') again(); else if (state === 'pause') { $('pause').hidden = true; state = 'run'; last = 0; } else if (s.mode === 'air') input.tap = true; else input.jump = true; }
+  if (e.key === ' ' || e.key === 'ArrowUp') { sound.unlock(); if (state === 'start') begin(); else if (state === 'end') again(); else if (state === 'pause') { $('pause').hidden = true; state = 'run'; last = 0; } else input.jump = true; }
 });
 addEventListener('keyup', e => { keys[e.key] = 0; if (e.key.startsWith('Arrow') && !keys.ArrowLeft && !keys.ArrowRight) input.aim = 0; });
 
@@ -55,15 +55,14 @@ function again() { if (performance.now() - endAt < 450) return; begin(); }
 const buzz = p => { if (!calm && !store.muted) navigator.vibrate?.(p); };
 function react(e) {
   sound.play(e);
-  const big = { ramp: 1, pop: 1, flip: 1, finish: 1, blur: 1 }[e.type];
+  const big = { ramp: 1, pop: 1, finish: 1, blur: 1 }[e.type];
   if (e.pts) { if (e.type === 'star') fx.sparks(e.x, e.y - e.z - 12); else fx.word(`${e.label} +${num(e.pts)}`, 0, 0, big ? '#ffe14d' : '#ffffff', big ? 25 : 20); }
   if (e.type === 'land') { fx.snow(e.x, e.y, e.big ? 16 : 7, e.big ? 130 : 80); if (e.big) shake = .5; }
   if (e.type === 'hop' || e.type === 'ramp' || e.type === 'pop') fx.snow(e.x, e.y, 6);
   if (e.type === 'crash') { fx.snow(e.x, e.y, 26, 170); shake = 1; buzz(60); }
   if (e.type === 'fall') { buzz(40); fx.word('OOPS!', 0, 0, '#ff8d92', 25); }
   if (e.type === 'flash') glare = calm ? .25 : .7;
-  if (e.type === 'photo') { fx.word('CAUGHT ON CAMERA', 0, 0, '#ff8d92', 22); buzz([20, 40, 20]); }
-  if (e.type === 'caught') { state = 'caught'; caughtT = 0; glare = calm ? .3 : .9; $('hud').hidden = true; finger = null; buzz([30, 50, 90]); finish(); }
+  if (e.type === 'caught') { if (e.by === 'flash') fx.word('CAUGHT ON CAMERA!', 0, 0, '#ff8d92', 25); state = 'caught'; caughtT = 0; glare = calm ? .3 : .9; $('hud').hidden = true; finger = null; buzz([30, 50, 90]); finish(); }
 }
 async function finish() {
   const run = s, tries = store.tries, old = store.best, score = Math.floor(run.score), best = record(store, score);
@@ -99,10 +98,10 @@ function frame(now) {
   if (state === 'run') {
     if (keys.ArrowLeft || keys.ArrowRight) input.aim += ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0) - input.aim) * Math.min(1, dt * 9);
     acc += dt; while (acc >= DT && state === 'run') {
-      acc -= DT; const mode = s.mode; step(s, input); input.jump = input.tap = false; if (s.mode === 'caught') s.lastMode = mode; for (const e of s.events) react(e);
+      acc -= DT; step(s, input); input.jump = false; for (const e of s.events) react(e);
       if (s.mode === 'ski' && Math.abs(s.steer) > .45 && s.tick % 3 === 0) fx.snow(s.x - s.steer * 14, s.y + 2, 1, 70, -s.steer * 90);
     }
-    sound.glide(s.sp / 380, s.steer, s.mode === 'ski'); hud();
+    sound.glide(s.sp / 470, s.steer, s.mode === 'ski'); hud();
   } else if (state === 'start') { s.time += dt; } else caughtT += dt;
   if (state !== 'run') sound.glide(0, 0, false);
   fx.step(dt); shake = Math.max(0, shake - dt * 3); if (glare > 0) { glare = Math.max(0, glare - dt * 2.2); $('glare').style.opacity = glare; }

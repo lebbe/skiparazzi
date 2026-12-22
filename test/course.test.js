@@ -39,3 +39,17 @@ test('flashes are never closer than the safe interval', () => {
   for (const d of DAYS.slice(0, 40)) { const s = create(courseFor(d)); let last = -99;
     while (s.mode !== 'caught' && s.tick < 9000) { step(s, { aim: Math.sin(s.time) * .4 }); if (s.events.some(e => e.type === 'flash')) { assert.ok(s.time - last >= LURK.gap); last = s.time; } } }
 });
+
+test('a flash ends the run on the ground, and is blurred by a jump', () => {
+  const run = hop => { const s = create(courseFor(3)), c = s.course; let blurred = false;
+    while (s.mode !== 'caught' && !blurred && s.tick < 6000) { const g = c.gaps[s.nextGap], near = !!g && g.y - s.y < 9 && g.y - s.y > -8;
+      step(s, { aim: Math.atan2(c.path(s.y + 62) - s.x, 62) / 1.15, jump: near || (hop && !!s.lurker && s.lurker.t > .3) }); blurred = s.events.some(e => e.type === 'blur'); }
+    return { by: s.by, blurred }; };
+  assert.deepEqual(run(true), { by: '', blurred: true });
+  assert.equal(run(false).by, 'flash');
+});
+
+test('nothing stands in front of a photographer', () => {
+  for (const d of DAYS) { const c = courseFor(d); for (const l of c.lurkers) for (const o of c.things)
+    if (o.kind !== 'star' && o.lurker === undefined) assert.ok(!(o.y > l.y && o.y < l.y + 110 && Math.abs(o.x - l.x) < 50), `day ${d}, photographer at ${l.y}`); }
+});

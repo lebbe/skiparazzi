@@ -66,8 +66,7 @@ function drawArch(c) {
 export function skierPose(s, v, extra = {}) {
   if (s.mode === 'crash' || (s.mode === 'caught' && (s.lastMode === 'crash' || s.lastMode === 'fall'))) { const o = { ...Skier.POSES.crash }; o.hip += Math.sin(s.time * 30) * Math.max(0, s.hold - .8) * 8; return o; }
   const o = Skier.live({ steer: s.steer, air: s.mode === 'air' ? Math.min(1, v.z / 26) : 0, time: s.time, sway: s.sway });
-  if (s.mode === 'air' && s.airT > .8 && s.flip < 0) { const t = Math.min(1, v.z / 70) * .8, q = Skier.mix(o, { ...Skier.POSES.trick, heading: o.heading }, t); q.mouth = 'open'; Object.assign(o, q); }
-  if (s.flip >= 0) { o.rot = (s.steer < 0 ? -360 : 360) * s.flip; o.mouth = 'open'; o.hip -= Math.sin(s.flip * Math.PI) * 18; }
+  if (s.mode === 'air' && s.airT > .8) { const t = Math.min(1, v.z / 70) * .8, q = Skier.mix(o, { ...Skier.POSES.trick, heading: o.heading }, t); q.mouth = 'open'; Object.assign(o, q); }
   return Object.assign(o, extra);
 }
 
@@ -100,13 +99,14 @@ export function drawScene(c, s, view, opt = {}) {
     if (o.kind === 'star') { if (!s['s' + i]) add(o.lift ? o.y + 200 : o.y, () => { const b = Math.sin(now * 5 + i) * 2, up = o.lift ? 74 : 12; if (!o.lift) blob(c, o.x, o.y + 3, 8, 2.6, th.shade); c.save(); c.translate(o.x, o.y - up + b); c.scale(1 - .22 * Math.abs(Math.sin(now * 3 + i)), 1); both(c, S.star, '#ffd21f', 5); c.restore(); }); continue; }
     if (o.x < L - 50 || o.x > R + 50) continue;
     if (o.lurker !== undefined) {
-      const act = s.lurker && s.lurker.o.id === o.lurker ? s.lurker.t : -1, gone = s['l' + o.lurker] && act < 0, side = px.x > o.x ? 1 : -1;
+      const mine = s.lurker && s.lurker.o.id === o.lurker, won = mine && s.mode === 'caught' && s.by === 'flash', act = mine ? s.lurker.t + (won ? Math.min(.35, opt.caughtT || 0) : 0) : -1, gone = s['l' + o.lurker] && act < 0, side = px.x > o.x ? 1 : -1;
       const pap = () => {
-        const e = act < 0 ? 0 : Math.min(1, act * 5) * (1 - Math.max(0, Math.min(1, (act - 1) * 4))), q = Paparazzo.mix(Paparazzo.POSES.lurk, Paparazzo.POSES.snap, e), f = act - LURK.flash;
+        const e = act < 0 ? 0 : Math.min(1, act * 5) * (1 - Math.max(0, Math.min(1, (act - 1) * 4))), q = won && opt.caughtT > .75 ? { ...Paparazzo.POSES.gotcha } : Paparazzo.mix(Paparazzo.POSES.lurk, Paparazzo.POSES.snap, e), f = act - LURK.flash;
         q.flash = f >= 0 && f < .18 ? 1 - f * 2 : 0; q.glint = act < 0 && !gone ? Math.max(0, Math.sin(now * 5 + o.x)) : 0; q.mouth = e > .5 ? 'grin' : 'shut';
         c.save(); c.translate(o.x + side * (13 + 17 * e), o.y - 2 - Math.sin(Math.PI * e) * 10); c.scale(side, 1); Paparazzo.draw(c, q, 0, 0, K, big ? {} : undefined); c.restore();
         if (act >= 0 && act < LURK.flash) { c.save(); c.translate(o.x + side * 30, o.y - 92); c.font = '34px "Lilita One",sans-serif'; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = INK; c.strokeText('!', 0, 0); c.fillStyle = '#ffe14d'; c.fillText('!', 0, 0); c.restore(); }
       };
+      if (big && mine) { add(o.y, () => drawTree(c, o, th)); continue; } // he is behind the camera now
       if (act < .1) add(o.y - .1, pap); add(o.y, () => drawTree(c, o, th)); if (act >= .1) add(o.y + .1, pap); continue;
     }
     add(o.y, () => o.kind === 'tree' ? drawTree(c, o, th) : drawRock(c, o, th));
@@ -115,11 +115,11 @@ export function drawScene(c, s, view, opt = {}) {
   for (let j = Math.floor(T / 38); j < B / 38 + 3; j++) for (const d of [-1, 1]) { const q = Math.abs(Math.sin(j * 91.7 + d) * 9973) % 1, x = d * (EDGE + 42 + q * 26 + (j % 2) * 34), y = j * 38; if (x > L - 50 && x < R + 50) add(y, () => drawTree(c, { x, y, s: .8 + q * .2, look: j & 3 }, th)); }
 
   // the paparazzo on her heels, exactly in her tracks
-  if (!big && s.mode !== 'caught' && s.chaser > T - 10) {
+  if (!big && !(s.mode === 'caught' && s.by === 'chaser') && s.chaser > T - 10) {
     let i = tr.length - 4; while (i > 0 && tr[i + 1] > s.chaser) i -= 4; const x = i > 0 ? tr[i] : s.x, z = i > 0 ? tr[i + 2] : 0, st = i > 0 ? tr[i + 3] : 0;
     add(s.chaser, () => { blob(c, x, s.chaser + 2, 18, 4.4, th.shade); Paparazzo.draw(c, Paparazzo.chase({ heading: st * 60, time: now }), x, s.chaser - z * .7, K); });
   }
-  if (s.mode === 'caught' && !big) { const d = s.x > 0 ? -1 : 1, q = { ...Paparazzo.POSES[opt.caughtT > .75 ? 'gotcha' : 'snap'] }; q.flash = Math.max(0, 1 - (opt.caughtT || 0) * 2.2); add(s.y + 1, () => { c.save(); c.translate(s.x + d * 52, s.y + 4); c.scale(-d, 1); Paparazzo.draw(c, q, 0, 0, K); c.restore(); }); }
+  if (s.mode === 'caught' && s.by === 'chaser' && !big) { const d = s.x > 0 ? -1 : 1, q = { ...Paparazzo.POSES[opt.caughtT > .75 ? 'gotcha' : 'snap'] }; q.flash = Math.max(0, 1 - (opt.caughtT || 0) * 2.2); add(s.y + 1, () => { c.save(); c.translate(s.x + d * 52, s.y + 4); c.scale(-d, 1); Paparazzo.draw(c, q, 0, 0, K); c.restore(); }); }
 
   // the star of the show
   add(px.y + .5, () => {

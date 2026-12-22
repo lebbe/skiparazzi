@@ -13,7 +13,7 @@ export function headline(s) {
     ? ['Finished first. Then got finished.', 'Crossed the line, crossed the press', 'Winner! No further questions!']
     : last === 'crash' || last === 'fall' ? ['Ice queen meets ice', `Down and out at ${m} m`, 'Face plant exclusive!']
       : last === 'air' ? ['Caught in mid-air!', 'Fly girl finally framed', 'High society!']
-        : s.photos > 3 ? ['Smile! Again! And again!', 'The camera loves her'] : [`Caught after ${m} m!`, 'No comment!', 'Bikini blonde in piste panic'];
+        : s.by === 'flash' ? ['Smile! Oh, too late.', `Snapped at ${m} m!`, 'The camera loves her', 'Ambush in the pines!'] : [`Caught after ${m} m!`, 'No comment!', 'Bikini blonde in piste panic'];
   return list[s.tick % list.length];
 }
 
@@ -36,7 +36,7 @@ export async function polaroid(s, day, tries) {
   return c;
 }
 
-const ICON = ['⬜', '⭐', '📸', '💥'];
+const ICON = ['⬜', '⭐', '💥'];
 export const link = (day, score) => `${siteURL()}#beat-${Math.floor(score)}-day-${day}`;
 export function text(s, day, tries) {
   const done = Math.min(10, Math.ceil(s.y / 2000));

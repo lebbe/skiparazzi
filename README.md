@@ -1,6 +1,6 @@
 # Skiparazzi
 
-A mobile ski game with a new mountain every day. Drag to steer, release to jump, tap in the air to flip, and stay ahead of the paparazzo for as long as you can. The run ends in a Polaroid you can share.
+A mobile ski game with a new mountain every day. Drag to steer, release to jump, and stay ahead of the paparazzo for as long as you can. One clear photo and the run is over. The run ends in a Polaroid you can share.
 
 Plain JavaScript and canvas. No build step, no dependencies, no server, no tracking. Scores stay in the player's own browser.
 
@@ -34,7 +34,7 @@ Upload the folder to any static host, served over HTTPS. Sharing the photo as a 
 
 Course #1 is 22 December 2026, and the course changes at local midnight.
 
-**Changing `course.js` or the speeds in `sim.js` changes every course, including today's.** Release such changes at midnight, or give the generator a new version from a given day.
+**Changing `course.js` or the speeds in `sim.js` changes every course, including today's.** Raise `RULES` in `daily.js` if old scores no longer compare. Release such changes at midnight, or give the generator a new version from a given day.
 
 ## Fairness rules the tests protect
 
@@ -42,6 +42,7 @@ Course #1 is 22 December 2026, and the course changes at local midnight.
 - There is always a crash-free route to the finish.
 - A ramp never lands you on a tree or a rock.
 - Every crevasse can be hopped at 80 % of full speed.
+- A photographer always warns 0.6 seconds before the flash, and one jump beats him.
 - Flashes are at least 2.5 seconds apart, for players with photosensitive epilepsy.
 
 ## Known limits
