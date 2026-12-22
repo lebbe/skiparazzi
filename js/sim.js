@@ -1,6 +1,7 @@
 // The rules. No drawing and no clock here: step() advances exactly 1/60 s, so a run is the same on every phone.
 export const DT = 1 / 60, FINISH = 20000, EDGE = 300;
 export const HOP = .72, AIR = 1.15, POP = 1.35;
+export const CRASH = 1.35, COVER = .42; // seconds on the ground, and when the snow comes down
 export const START_LEAD = 620, MAX_LEAD = 760;
 // reach: how close sideways she must pass for him to pop out. range: how close she must be, in any direction, when he shoots
 export const LURK = { reach: 175, range: 140, lead: .95, flash: .6, gap: 2.5 };
@@ -12,7 +13,7 @@ export function create(course) {
   return {
     course, tick: 0, time: 0, mode: 'ski', x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, vx: 0, vy: 0, sp: 150, steer: 0, sway: 0,
     at: 0, airT: 0, airH: 0, hold: 0, safe: 0, crashY: 0, crashX: 0,
-    chaser: -START_LEAD, over: 0, finished: false, score: 0, combo: 0, comboT: 0, by: '', crashes: 0, lastFlash: -9, lurker: null,
+    chaser: -START_LEAD, over: 0, finished: false, score: 0, combo: 0, comboT: 0, by: '', crashes: 0, hit: null, shed: [], snowed: false, lastFlash: -9, lurker: null,
     trail: [], log: Array(10).fill(0), events: [], next: 0, nextRamp: 0, nextGap: 0
   };
 }
@@ -27,8 +28,8 @@ function award(s, type, pts, label) {
   if (type !== 'star') mark(s, 'style');
   s.events.push({ type, pts: p, label, x: s.x, y: s.y, z: s.z });
 }
-function crash(s, type, past) {
-  s.mode = type === 'fall' ? 'fall' : 'crash'; s.hold = type === 'fall' ? 1.05 : 1.15; s.z = 0; s.sp = 0;
+function crash(s, type, past, hit = null) {
+  s.mode = type === 'fall' ? 'fall' : 'crash'; s.hold = type === 'fall' ? 1.05 : CRASH; s.z = 0; s.hit = hit; s.snowed = false; s.sp = 0;
   s.crashY = past; s.crashX = s.x; s.combo = 0; s.crashes++; mark(s, 'crash'); s.events.push({ type, x: s.x, y: s.y, z: 0 });
 }
 function launch(s, T, H) {
@@ -48,8 +49,9 @@ export function step(s, input) {
 
   if (s.mode === 'crash' || s.mode === 'fall') {
     s.hold -= DT; s.steer *= .9;
+    if (s.mode === 'crash' && !s.snowed && CRASH - s.hold >= COVER) { s.snowed = true; if (s.hit?.kind === 'tree') s.shed.push(s.hit); s.events.push({ type: 'cover', x: s.x, y: s.y }); }
     if (s.mode === 'crash') s.y += (s.crashY - s.y) * .06;
-    if (s.hold <= 0) { s.y = s.py = Math.max(s.y, s.crashY); s.mode = 'ski'; s.safe = 1.1; s.sp = V * .35; }
+    if (s.hold <= 0) { s.y = s.py = Math.max(s.y, s.crashY); if (s.snowed) s.events.push({ type: 'shake', x: s.x, y: s.y }); s.snowed = false; s.mode = 'ski'; s.safe = 1.1; s.sp = V * .35; }
   } else if (s.mode === 'air') {
     s.at += DT; s.x += s.vx * DT; s.y += s.vy * DT;
     const p = Math.min(1, s.at / s.airT); s.z = 4 * s.airH * p * (1 - p);
@@ -91,7 +93,7 @@ export function step(s, input) {
       continue;
     }
     if (s.mode === 'ski' || (s.mode === 'air' && s.z < o.tall)) {
-      if (s.safe <= 0 && dx < o.r + 8 && dy < (o.r + 8) * .62) { crash(s, 'crash', o.y + 18); break; }
+      if (s.safe <= 0 && dx < o.r + 8 && dy < (o.r + 8) * .62) { crash(s, 'crash', o.y + 18, o); break; }
       if (s.safe <= 0 && s.py <= o.y && s.y > o.y && dx < o.r + 27) award(s, 'near', 50, 'CLOSE CALL');
     } else if (s.mode === 'air' && o.kind === 'tree' && s.py <= o.y && s.y > o.y && dx < 24) award(s, 'over', 75, 'TREE HOPPER');
   }
@@ -105,9 +107,10 @@ export function step(s, input) {
     const l = s.lurker, was = l.t; l.t += DT;
     if (was < LURK.flash && l.t >= LURK.flash) {
       s.lastFlash = s.time; s.events.push({ type: 'flash', x: l.o.x, y: l.o.y });
-      if (s.mode === 'air') award(s, 'blur', 250, 'BLURRED!');
+      if (s.mode === 'air') { award(s, 'blur', 250, 'BLURRED!'); l.miss = true; }
       else if (s.mode !== 'fall') { if (Math.hypot(l.o.x - s.x, l.o.y - s.y) < LURK.range) return caught(s, 'flash'); award(s, 'far', 100, 'OUT OF RANGE'); }
     }
+    if (l.miss && was < LURK.flash + .12 && l.t >= LURK.flash + .12) { s['p' + l.o.id] = 1; s.events.push({ type: 'pants', x: l.o.x, y: l.o.y }); }
     if (l.t > 1.3) s.lurker = null;
   }
 

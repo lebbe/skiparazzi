@@ -13,7 +13,7 @@ const Paparazzo = ((S) => {
   const BASE = {
     heading: 0, hip: 25, hipX: 0, lean: 0, head: 0, headY: 0, stance: 17, footLx: 0, footLy: 0, footRx: 0, footRy: 0, skis: 0, skiL: 0, skiR: 0, pitch: 0,
     camX: 0, camY: -40, camRot: 0, camSize: 1, handLx: -28, handLy: -40, handRx: 28, handRy: -40, hatUp: 0, hatRot: -5, scarfX: 26, scarfY: 12,
-    flash: 0, glint: 0, mouth: 'shut', photo: 0, hold: 1, puff: 0
+    flash: 0, glint: 0, mouth: 'shut', photo: 0, hold: 1, puff: 0, bare: 0
   };
   const P = o => Object.assign({}, BASE, o);
   const POSES = {
@@ -21,6 +21,8 @@ const Paparazzo = ((S) => {
     lurk: P({ hip: 20, lean: 17, head: -6, camX: 3, camY: -104, camRot: -9, handLx: -27, handLy: -96, handRx: 32, handRy: -101, hatUp: 17, hatRot: -13, scarfX: -20, scarfY: 16, glint: 1 }),
     snap: P({ hip: 38, lean: -5, camX: 0, camY: -106, camRot: 4, camSize: 1.08, handLx: -33, handLy: -106, handRx: 33, handRy: -103, footLx: -20, footLy: -5, footRx: 22, footRy: -11, hatUp: 34, hatRot: 13, scarfX: 54, scarfY: -22, flash: 1, mouth: 'grin' }),
     chase: P({ hip: 26, lean: 9, hipX: -3, head: -7, skis: 1, stance: 19, skiL: 9, skiR: -9, camX: 13, camY: -30, camRot: 17, handLx: -58, handLy: -96, handRx: 54, handRy: -78, hatUp: 13, hatRot: -17, scarfX: -64, scarfY: -22, mouth: 'open', hold: 0 }),
+    // jump clear of his flash and this happens
+    pants: P({ hip: 64, lean: 0, head: -4, stance: 15, camX: -8, camY: -34, camRot: 24, handLx: -56, handLy: -88, handRx: 56, handRy: -86, hatUp: 30, hatRot: -16, scarfX: 30, scarfY: 14, mouth: 'open', hold: 0, bare: 1 }),
     gotcha: P({ hip: 26, lean: -6, head: 5, camX: -6, camY: -33, camRot: -8, handLx: -33, handLy: -30, handRx: 50, handRy: -112, hatRot: -9, scarfX: 24, scarfY: 14, mouth: 'grin', photo: 1, hold: 0 })
   };
   function mix(a, b, t) { const o = {}; for (const k in BASE) o[k] = typeof BASE[k] === 'number' ? a[k] + (b[k] - a[k]) * t : (t < .5 ? a[k] : b[k]); return o; }
@@ -45,7 +47,14 @@ const Paparazzo = ((S) => {
       add(d, C.line, C.line, W * 2); fill(d, C.ski); det(`M${g(-24, 0)}L${g(40, 0)}`, null, C.skiLight, 3.4);
     }
     const bx = p.hipX, by = -p.hip;
-    for (const f of feet) {
+    if (p.bare) { // heart-print boxers, trousers round his ankles
+      for (const f of feet) group([[cap(bx + f.s * 13, by, 8, f.x, f.y - 12, 6.5), C.skin]]);
+      for (const f of feet) det(`M${n(f.x - 3)} ${n(f.y - 24)}l-3 2M${n(f.x + 3)} ${n(f.y - 28)}l3 2`, null, C.tash, 1.8);
+      group([[`M${n(bx - 30)} ${n(by - 8)}H${n(bx + 30)}L${n(bx + 33)} ${n(by + 32)}Q${n(bx + 17)} ${n(by + 37)} ${n(bx + 3)} ${n(by + 33)}L${n(bx)} ${n(by + 24)}L${n(bx - 3)} ${n(by + 33)}Q${n(bx - 17)} ${n(by + 37)} ${n(bx - 33)} ${n(by + 32)}Z`, C.white]]);
+      for (const [x, y, k] of [[-19, 22, 1.25], [19, 22, 1.25], [0, 15, .8]]) fill(`M${n(bx + x)} ${n(by + y + 6 * k)}C${n(bx + x - 10 * k)} ${n(by + y - 1 * k)} ${n(bx + x - 5 * k)} ${n(by + y - 7 * k)} ${n(bx + x)} ${n(by + y - 2 * k)}C${n(bx + x + 5 * k)} ${n(by + y - 7 * k)} ${n(bx + x + 10 * k)} ${n(by + y - 1 * k)} ${n(bx + x)} ${n(by + y + 6 * k)}Z`, C.red);
+      group(feet.map(f => [`M${n(f.x - 14)} ${n(f.y - 4)}Q${n(f.x - 18)} ${n(f.y - 11)} ${n(f.x - 12)} ${n(f.y - 14)}Q${n(f.x - 13)} ${n(f.y - 20)} ${n(f.x)} ${n(f.y - 19)}Q${n(f.x + 13)} ${n(f.y - 20)} ${n(f.x + 12)} ${n(f.y - 14)}Q${n(f.x + 18)} ${n(f.y - 11)} ${n(f.x + 14)} ${n(f.y - 4)}Z`, C.leg]));
+      for (const f of feet) { det(`M${n(f.x - 11)} ${n(f.y - 12)}Q${n(f.x)} ${n(f.y - 8)} ${n(f.x + 11)} ${n(f.y - 12)}`, null, C.boot, 2.6); group([[cap(f.x - 2, f.y - 2, 7, f.x + f.s * 7, f.y - 1, 7), C.boot]]); }
+    } else for (const f of feet) {
       const kx = bx + f.s * 15, s = Math.sin(f.h), c = Math.cos(f.h);
       group([[cap(kx, by - 8, 11, f.x, f.y - 11, 8.5), C.leg]]);
       group([[cap(f.x - s * 4, f.y - 8, 9, f.x + s * 9 + (p.skis ? 0 : f.s * 5), f.y - 6 + c * 4, 9), C.boot]]);

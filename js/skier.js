@@ -16,7 +16,7 @@ const Skier = (() => {
     heading: 0, hip: 102, hipX: 0, lean: 0, twist: 0, head: 0, look: 0, rot: 0,
     footLx: 0, footLy: 0, footRx: 0, footRy: 0, stance: 16, skiL: 0, skiR: 0, pitchL: 0, pitchR: 0, knee: 5, kneeUp: 0,
     handLx: -64, handLy: -9, handRx: 64, handRy: -9, poleL: -20, poleR: 20,
-    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0
+    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0, gear: 1
   };
   const P = o => Object.assign({}, BASE, o);
   const POSES = {
@@ -81,7 +81,7 @@ const Skier = (() => {
       if (p.puff && !small) for (const [x, y, r] of [[-62, 4, 10], [-44, 10, 14], [48, 11, 13], [66, 5, 9]]) { add(circ(x, y, r * p.puff), C.snow, C.whiteShade, 2.5); }
 
       // skis
-      for (const f of feet) {
+      if (p.gear) for (const f of feet) {
         const s = Math.sin(f.h), c = Math.cos(f.h), cp = Math.cos(f.pitch), sp = Math.sin(f.pitch);
         const g = (u, v, z = 0) => `${n(f.x + u * cp * s + v * c)} ${n(f.y - 1 + u * cp * c * G - v * s * G - u * sp - z)}`;
         const w = 7.2;
@@ -219,10 +219,12 @@ const Skier = (() => {
       // arms and poles
       for (const { L, x0, y0, x2, y2, ex, ey, on } of arms) {
         const pd = (L ? p.poleL : p.poleR) * R, ps = Math.sin(pd), pc = Math.cos(pd), q = u => `${n(x2 + ps * u)} ${n(y2 + pc * u)}`;
+        if (p.gear) {
         const stick = `M${q(-13)}L${q(70)}`;
         ink(stick, W + 4.4); ink(`M${q(0)}L${q(69)}`, 4, C.pole); ink(`M${q(-12)}L${q(0)}`, 5.4, C.red);
         const bx = x2 + ps * 59, by = y2 + pc * 59;
         at(bx, by, -(L ? p.poleL : p.poleR), () => add(circ(0, 0, 8.5, 3.4), C.red, C.line, W * .7));
+        }
         const lo = cap(ex, ey, 6.4, x2, y2, 5), [mx, my] = on(.82);
         add(lo, C.line, C.line, W * 2); fill(lo, C.skin); fill(cap(mx, my, 6.9, ex, ey, 6.4), C.skin);
 det(under(x0, y0, 9.2, ex, ey, 6.4, .82, .9), C.skinShade); det(under(ex, ey, 6.4, x2, y2, 5, .2, .9), C.skinShade);

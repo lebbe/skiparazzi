@@ -29,6 +29,7 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/course.js` | Builds the day's course from its number, and the bot that test-skis it. |
 | `js/scene.js` | Draws the mountain, for the game and for the Polaroid. |
 | `js/skier.js`, `js/paparazzo.js` | The two characters: poseable rigs that render to canvas or SVG. |
+| `js/snowwoman.js` | What she looks like after a crash. |
 | `js/share.js` | Polaroid, share text and challenge links. |
 | `js/daily.js` | Day number, attempts, best score and streak. |
 | `js/sound.js` | Synthesised sound effects. |

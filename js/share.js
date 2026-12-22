@@ -11,6 +11,7 @@ const num = n => Math.floor(n).toLocaleString('en-US');
 export function headline(s) {
   const m = num(metres(s)), last = s.lastMode, list = s.finished
     ? ['Finished first. Then got finished.', 'Crossed the line, crossed the press', 'Winner! No further questions!']
+    : s.snowed ? ['Snow woman spotted!', 'She gave us the cold shoulder', 'There\'s snow escape!']
     : last === 'crash' || last === 'fall' ? ['Ice queen meets ice', `Down and out at ${m} m`, 'Face plant exclusive!']
       : last === 'air' ? ['Caught in mid-air!', 'Fly girl finally framed', 'High society!']
         : s.by === 'flash' ? ['Smile! Oh, too late.', `Snapped at ${m} m!`, 'The camera loves her', 'Ambush in the pines!'] : [`Caught after ${m} m!`, 'No comment!', 'Bikini blonde in piste panic'];

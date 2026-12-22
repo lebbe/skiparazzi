@@ -60,7 +60,9 @@ function react(e) {
   if (e.pts) { if (e.type === 'star') fx.sparks(e.x, e.y - e.z - 12); else fx.word(`${e.label} +${num(e.pts)}`, 0, 0, big ? '#ffe14d' : '#ffffff', big ? 25 : 20); }
   if (e.type === 'land') { fx.snow(e.x, e.y, e.big ? 16 : 7, e.big ? 130 : 80); if (e.big) shake = .5; }
   if (e.type === 'hop' || e.type === 'ramp' || e.type === 'pop') fx.snow(e.x, e.y, 6);
-  if (e.type === 'crash') { fx.snow(e.x, e.y, 26, 170); shake = 1; buzz(60); }
+  if (e.type === 'cover') { fx.snow(e.x, e.y - 20, 22, 130); shake = Math.max(shake, .5); }
+  if (e.type === 'shake') fx.snow(e.x, e.y - 40, 34, 190);
+  if (e.type === 'crash') { fx.snow(e.x, e.y, 18, 170); fx.gear(e.x, e.y); shake = 1; buzz(60); }
   if (e.type === 'fall') { buzz(40); fx.word('OOPS!', 0, 0, '#ff8d92', 25); }
   if (e.type === 'flash') glare = calm ? .25 : .7;
   if (e.type === 'caught') { if (e.by === 'flash') fx.word('CAUGHT ON CAMERA!', 0, 0, '#ff8d92', 25); state = 'caught'; caughtT = 0; glare = calm ? .3 : .9; $('hud').hidden = true; finger = null; buzz([30, 50, 90]); finish(); }
@@ -91,7 +93,7 @@ function hud() {
 function paint(k) {
   if (!s) return; const v = { x: s.px + (s.x - s.px) * k, y: s.py + (s.y - s.py) * k, z: s.pz + (s.z - s.pz) * k };
   const j = calm ? 0 : shake * 5 * scale, zoom = state === 'caught' ? 1 + Math.min(.5, caughtT * .5) : 1;
-  drawScene(ctx, s, { x: camX, y: v.y - v.z * .25, scale: scale * zoom, cx: cx + (Math.random() - .5) * j, cy: cy + (state === 'start' ? cv.height * .1 : 0) + (Math.random() - .5) * j, w: cv.width, h: cv.height }, { her: v, caughtT, over: (c, th) => fx.draw(c, th, v) });
+  drawScene(ctx, s, { x: camX, y: v.y - v.z * .25, scale: scale * zoom, cx: cx + (Math.random() - .5) * j, cy: cy + (state === 'start' ? cv.height * .1 : 0) + (Math.random() - .5) * j, w: cv.width, h: cv.height }, { her: v, caughtT, under: (c, th) => fx.under(c, th), over: (c, th) => fx.draw(c, th, v) });
 }
 function frame(now) {
   requestAnimationFrame(frame); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;

@@ -65,3 +65,17 @@ test('the version on screen matches package.json', async () => {
   const { readFile } = await import('node:fs/promises'), { VERSION } = await import('../js/version.js');
   assert.equal(VERSION, JSON.parse(await readFile(new URL('../package.json', import.meta.url))).version);
 });
+
+test('a crash covers her in snow and she gets up again', () => {
+  const o = { kind: 'tree', x: 0, y: 60, s: .8, r: 9, tall: 44 }, s = create({ things: [o], ramps: [], gaps: [], lurkers: [] }), seen = [];
+  while (s.tick < 200) { step(s, { aim: 0 }); seen.push(...s.events.map(e => e.type)); }
+  assert.deepEqual(seen.filter(t => ['crash', 'cover', 'shake'].includes(t)), ['crash', 'cover', 'shake']);
+  assert.equal(s.mode, 'ski'); assert.equal(s.snowed, false); assert.deepEqual(s.shed, [o]);
+});
+
+test('the photographer loses his trousers when she jumps clear of the flash', () => {
+  const c = courseFor(3), s = create(c); let done = false;
+  while (!done && s.mode !== 'caught' && s.tick < 6000) { const g = c.gaps[s.nextGap];
+    step(s, { aim: Math.atan2(c.path(s.y + 62) - s.x, 62) / 1.15, jump: (!!g && g.y - s.y < 9 && g.y - s.y > -8) || (!!s.lurker && s.lurker.t > .3) }); done = s.events.some(e => e.type === 'pants'); }
+  assert.ok(done); assert.equal(s['p' + s.lurker.o.id], 1);
+});
