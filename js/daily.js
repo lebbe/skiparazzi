@@ -16,6 +16,10 @@ export function today(store, day) {
   }
   return store;
 }
+// The album: one entry per photo found, with the run that first got it. Older versions kept only a list of names.
+export function albumOf(store) {
+  const a = store.album ||= {}; for (const id of store.found || []) a[id] ||= {}; delete store.found; return a;
+}
 export function record(store, score) {
   const isBest = score > store.best;
   if (isBest) { store.best = score; store.bestTry = store.tries; }

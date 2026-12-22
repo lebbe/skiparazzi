@@ -14,7 +14,7 @@ export function create(course) {
   return {
     course, tick: 0, time: 0, mode: 'ski', x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, vx: 0, vy: 0, sp: 150, steer: 0, sway: 0,
     at: 0, airT: 0, airH: 0, rest: 0, want: 0, hold: 0, safe: 0, crashY: 0, crashX: 0,
-    chaser: -START_LEAD, over: 0, finished: false, score: 0, combo: 0, comboT: 0, by: '', crashes: 0, hit: null, shed: [], snowed: false, lastFlash: -9, lurker: null,
+    chaser: -START_LEAD, over: 0, finished: false, score: 0, combo: 0, comboT: 0, by: '', crashes: 0, hit: null, felled: '', shed: [], snowed: false, lastFlash: -9, lurker: null,
     trail: [], log: Array(10).fill(0), events: [], next: 0, nextRamp: 0, nextGap: 0
   };
 }
@@ -29,8 +29,8 @@ function award(s, type, pts, label) {
   if (type !== 'star') mark(s, 'style');
   s.events.push({ type, pts: p, label, x: s.x, y: s.y, z: s.z });
 }
-function crash(s, type, past, hit = null) {
-  s.mode = type === 'fall' ? 'fall' : 'crash'; s.hold = type === 'fall' ? 1.05 : CRASH; s.z = 0; s.hit = hit; s.snowed = false; s.sp = 0;
+function crash(s, type, past, hit = null, felled = 'snow') {
+  s.mode = type === 'fall' ? 'fall' : 'crash'; s.hold = type === 'fall' ? 1.05 : CRASH; s.z = 0; s.hit = hit; s.felled = felled; s.snowed = false; s.sp = 0;
   s.crashY = past; s.crashX = s.x; s.combo = 0; s.crashes++; mark(s, 'crash'); s.events.push({ type, x: s.x, y: s.y, z: 0 });
 }
 function launch(s, T, H) {
@@ -53,7 +53,7 @@ export function step(s, input) {
     if (s.mode === 'crash' && !s.snowed && CRASH - s.hold >= COVER) { s.snowed = true; if (s.hit?.kind === 'tree') s.shed.push(s.hit); s.events.push({ type: 'cover', x: s.x, y: s.y }); }
     if (s.mode === 'crash') s.y += (s.crashY - s.y) * .06;
     if (s.hold <= 0 && s.mode === 'fall') return caught(s, 'gap');
-    if (s.hold <= 0) { s.y = s.py = Math.max(s.y, s.crashY); if (s.snowed) s.events.push({ type: 'shake', x: s.x, y: s.y }); s.snowed = false; s.mode = 'ski'; s.safe = 1.1; s.sp = V * .35; }
+    if (s.hold <= 0) { s.y = s.py = Math.max(s.y, s.crashY); if (s.snowed) s.events.push({ type: 'shake', x: s.x, y: s.y }); s.snowed = false; if (s.felled === 'snow') s.felled = ''; s.mode = 'ski'; s.safe = 1.1; s.sp = V * .35; }
   } else if (s.mode === 'air') {
     s.at += DT; s.x += s.vx * DT; s.y += s.vy * DT;
     const p = Math.min(1, s.at / s.airT); s.z = 4 * s.airH * p * (1 - p);

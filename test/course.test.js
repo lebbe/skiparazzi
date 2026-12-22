@@ -71,7 +71,7 @@ test('a crash covers her in snow and she gets up again', () => {
   const o = { kind: 'tree', x: 0, y: 60, s: .8, r: 9, tall: 44 }, s = create({ things: [o], ramps: [], gaps: [], lurkers: [] }), seen = [];
   while (s.tick < 200) { step(s, { aim: 0 }); seen.push(...s.events.map(e => e.type)); }
   assert.deepEqual(seen.filter(t => ['crash', 'cover', 'shake'].includes(t)), ['crash', 'cover', 'shake']);
-  assert.equal(s.mode, 'ski'); assert.equal(s.snowed, false); assert.deepEqual(s.shed, [o]);
+  assert.equal(s.mode, 'ski'); assert.equal(s.snowed, false); assert.equal(s.felled, ''); assert.deepEqual(s.shed, [o]);
 });
 
 test('the photographer loses his trousers when she jumps clear of the flash', () => {
@@ -90,8 +90,15 @@ test('every course has at least five photographers, all aiming on screen', () =>
   for (const d of DAYS) { const l = courseFor(d).lurkers.filter(q => q.y < FINISH); assert.ok(l.length >= 5, `day ${d}: ${l.length}`); for (const q of l) assert.ok(speedAt(q.y) * q.aim + q.early <= 420 && q.aim >= .5); }
 });
 
-test('endings fit the way the run ended, and the rare one is rare', async () => {
-  const { pick, ENDINGS } = await import('../js/endings.js'); let n = 0, ufo = 0; const seen = new Set();
-  for (let i = 0; i < 20000; i++) { const g = pick({ by: 'gap' }), f = pick({ by: 'flash' }); assert.ok(g.gap); assert.ok(!f?.gap); n++; ufo += !!f?.rare; seen.add(g.id); if (f) seen.add(f.id); }
-  assert.equal(seen.size, ENDINGS.length); assert.ok(ufo / n > .018 && ufo / n < .032);
+test('photos fit what brought her down, and rare ones are rare', async () => {
+  const { pick, ENDINGS } = await import('../js/endings.js'); let ufo = 0; const N = 20000;
+  for (const cause of new Set(ENDINGS.map(e => e.cause))) { if (cause === 'any' || cause === 'gap') continue;
+    for (let i = 0; i < 500; i++) { const e = pick({ by: 'flash', felled: cause }); assert.ok(e.cause === cause || e.rare, `${cause} gave ${e.id}`); } }
+  for (let i = 0; i < N; i++) { assert.equal(pick({ by: 'gap', felled: 'snow' }).cause, 'gap'); ufo += pick({ by: 'chaser' }).id === 'ufo'; }
+  assert.ok(ufo / N > .018 && ufo / N < .032);
+  assert.equal(new Set(ENDINGS.map(e => e.id)).size, ENDINGS.length); for (const e of ENDINGS) assert.ok(e.name && e.hint && e.cause, e.id);
+});
+
+test('an album from before the photo album survives', async () => {
+  const { albumOf } = await import('../js/daily.js'), store = { found: ['bats', 'snow'] }; assert.deepEqual(Object.keys(albumOf(store)), ['bats', 'snow']); assert.equal(store.found, undefined);
 });

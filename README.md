@@ -30,7 +30,9 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/scene.js` | Draws the mountain, for the game and for the Polaroid. |
 | `js/skier.js`, `js/paparazzo.js` | The two characters: poseable rigs that render to canvas or SVG. |
 | `js/snowwoman.js` | What she looks like after a crash. |
-| `js/endings.js` | The staged last pictures, and how one is chosen. |
+| `js/endings.js` | Every photo in the album, and how one is chosen. |
+| `js/album.js` | The photo album. |
+| `js/art.js` | Small drawing kit shared by game and photos. |
 | `js/share.js` | Polaroid, share text and challenge links. |
 | `js/daily.js` | Day number, attempts, best score and streak. |
 | `js/sound.js` | Synthesised sound effects. |

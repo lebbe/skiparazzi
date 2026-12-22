@@ -1,17 +1,9 @@
-// The last picture. Ten staged endings on top of the ordinary snapshot; one of them is rare.
+// Every last picture there is. What brought her down decides which ones she can get.
 import Skier from './skier.js';
 import Paparazzo from './paparazzo.js';
+import { INK, shape, flat, line, oval, put, limb, words } from './art.js';
 
-const INK = '#1c1235', R = Math.PI / 180;
 // Everything here is drawn on a 1000 x 1000 picture.
-const P = d => new Path2D(d);
-const shape = (c, d, f, w = 12) => { const p = typeof d === 'string' ? P(d) : d; if (w) { c.lineWidth = w; c.strokeStyle = INK; c.stroke(p); } if (f) { c.fillStyle = f; c.fill(p); } };
-const flat = (c, d, f) => shape(c, d, f, 0);
-const line = (c, d, s, w) => { c.lineWidth = w; c.strokeStyle = s; c.stroke(P(d)); };
-const oval = (c, x, y, rx, ry, f, w = 12, a = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, 7); if (w) { c.lineWidth = w; c.strokeStyle = INK; c.stroke(); } if (f) { c.fillStyle = f; c.fill(); } };
-const put = (c, x, y, k, a, fn, flip = 1) => { c.save(); c.translate(x, y); c.rotate(a * R); c.scale(k * flip, k); fn(); c.restore(); };
-const limb = (c, pts, f, w = 12, o = 10) => { const d = 'M' + pts.map(q => q.join(' ')).join('L'); line(c, d, INK, w + o); line(c, d, f, w); };
-const words = (c, t, x, y, size, f = '#fff', font = '"Lilita One",sans-serif', max = 900) => { do c.font = `${size}px ${font}`; while (c.measureText(t).width > max && --size > 12); c.lineWidth = size * .22; c.strokeStyle = INK; c.strokeText(t, x, y); c.fillStyle = f; c.fillText(t, x, y); };
 const her = (c, pose, x, y, h, a = 0) => put(c, x, y, 1, a, () => Skier.draw(c, { ...Skier.POSES.pose, ...pose }, 0, 0, h, { line: 4.4 }));
 const him = (c, pose, x, y, k, flip = 1) => put(c, x, y, 1, 0, () => Paparazzo.draw(c, { ...Paparazzo.POSES.stand, ...pose }, 0, 0, k, { line: 4.4 }), flip);
 
@@ -91,55 +83,60 @@ function ufo(c, x, y) {
   });
 }
 
-// id, name, where it can happen, headlines, draw(c, scene): scene() paints the real place without her
+// id, name, cause (what brought her down), hint (shown until it is found), heads (headlines), draw(c, scene): scene() paints the real place without her.
+// The first two have no staging: they show the very moment she was caught.
 export const ENDINGS = [
-  { id: 'bones', name: 'The old hands', gap: 1, heads: ['New arrival! Only the 4th this century', 'Previous players say hi'], draw(c) {
+  { id: 'plain', name: 'Caught in the act', cause: 'slope', hint: 'Just ski. He will find you.' },
+  { id: 'snow', name: 'The snowwoman', cause: 'snow', hint: 'Meet a tree, then meet him.' },
+  { id: 'bones', cause: 'gap', hint: 'They all missed the jump.', name: 'The old hands', heads: ['New arrival! Only the 4th this century', 'Previous players say hi'], draw(c) {
     cave(c); line(c, 'M120 330H300M130 300V360M160 300V360M190 300V360M220 300V360M110 375L240 285M262 300V360', '#dfe9ff', 9);
     put(c, 190, 850, 1.03, -4, () => skeleton(c, { hat: '#ee1c36', arms: [[-104, -330], [70, -214]] })); put(c, 830, 838, 1, 4, () => skeleton(c, { hat: '#12c4c9', swim: '#ee1c36', bikini: 1, hair: 1, glasses: 1, ski: '#ff8ac4', arms: [[-94, -250], [98, -350]] })); put(c, 640, 770, .74, 2, () => skeleton(c, { hat: '#ffd21f', swim: '#7a4fb0', ski: '#a9fff2', arms: [[-100, -360], [100, -360]] }));
     her(c, { ...Skier.POSES.crash, gear: 0, stars: 1 }, 470, 900, 600); } },
-  { id: 'bats', name: 'Hanging out', gap: 1, heads: ['Hanging with the locals', 'Upside down in bat town'], draw(c) {
+  { id: 'bats', cause: 'gap', hint: 'Mind your head down there.', name: 'Hanging out', heads: ['Hanging with the locals', 'Upside down in bat town'], draw(c) {
     cave(c, { floor: 900, wall: '#3b2a76', deep: '#1c1446', glow: '#7a5fd0', ground: '#b9b2ee' }); shape(c, 'M-20 -20H1020V92Q900 140 780 104T520 118T240 104T-20 124Z', '#5b4aa0', 12);
     bat(c, 120, 128, 1.5, { mood: 1 }); bat(c, 268, 116, 1.15); bat(c, 730, 116, 1.25); bat(c, 890, 126, 1.6, { mood: 1 }); bat(c, 170, 610, 1.05, { hang: 0 }); bat(c, 830, 680, 1.3, { hang: 0 }); bat(c, 700, 480, .7, { hang: 0 });
     const h = 760, k = h / 237, o = { ...Skier.POSES.glide, gear: 0, hip: 104, rot: 180, handLx: 9, handLy: -46, handRx: -9, handRy: -40, hairUp: 104, hairX: 0, mouth: 'smile', stance: 12 }; her(c, o, 500, 118 + 208 * k - 2 * k, h); } },
-  { id: 'nisser', name: 'Seven new friends', gap: 1, heads: ['Seven fans. No signal.', 'Finally, a decent audience'], draw(c) {
+  { id: 'nisser', cause: 'gap', hint: 'Seven of them, very deep.', name: 'Seven new friends', heads: ['Seven fans. No signal.', 'Finally, a decent audience'], draw(c) {
     cave(c, { floor: 780, wall: '#5a3b7a', deep: '#2b1b4d', glow: '#ffb95e', ground: '#e8d6ff' });
     for (const [x, y, k, i] of [[250, 730, .95, 4], [760, 735, 1, 1], [110, 800, 1.1, 0], [895, 805, 1.1, 3]]) nisse(c, x, y, k, i);
     her(c, { ...Skier.POSES.pose, gear: 0, heading: 0, handLx: -76, handLy: -92, handRx: 62, handRy: -118 }, 500, 880, 690);
     for (const [x, y, k, i] of [[215, 940, 1.2, 5], [800, 945, 1.2, 6], [505, 985, .95, 2]]) nisse(c, x, y, k, i); } },
-  { id: 'spa', name: 'The troll spa', gap: 1, heads: ['Star spotted at exclusive spa', 'Five stars. One troll.'], draw(c) {
+  { id: 'spa', cause: 'gap', hint: 'Warm water, green host.', name: 'The troll spa', heads: ['Star spotted at exclusive spa', 'Five stars. One troll.'], draw(c) {
     cave(c, { floor: 640, wall: '#2f6f7d', deep: '#143a4a', glow: '#7fe0c8', ground: '#d5f5ee' }); put(c, 640, 560, 1.02, 0, () => troll(c)); her(c, { ...Skier.POSES.glide, gear: 0, handLx: -70, handLy: -60, handRx: 62, handRy: -62, head: 6, hairUp: 10 }, 265, 1090, 760);
     shape(c, 'M-40 720Q120 676 300 704T660 700T1040 712V1040H-40Z', '#35b7c9', 14); flat(c, 'M0 790Q200 750 420 786T1000 776V1000H0Z', '#2797b0'); for (const [x, y, w] of [[90, 760, 90], [430, 744, 120], [780, 770, 130], [230, 880, 120], [640, 900, 150]]) line(c, `M${x} ${y}q${w / 4} -16 ${w / 2} 0t${w / 2} 0`, '#a9f0f5', 9);
     put(c, 500, 820, 1.25, -6, () => { shape(c, 'M-60 0C-84 -34 -60 -52 -40 -34C-20 -24 0 -30 6 -44C-6 -90 60 -96 56 -50C84 -30 70 22 10 24C-30 26 -52 18 -60 0Z', '#ffe14d', 10); shape(c, 'M54 -62L88 -56L56 -44Z', '#ff8c2b', 8); oval(c, 36, -66, 6, 7, INK, 0); line(c, 'M-26 -10q18 18 38 0', '#d9a800', 7); }); steam(c); } },
-  { id: 'roommate', name: 'He got here first', gap: 1, heads: ['He has been down here since Tuesday', 'Awkward silence, day 1'], draw(c) {
+  { id: 'roommate', cause: 'gap', hint: 'Someone fell in before you.', name: 'He got here first', heads: ['He has been down here since Tuesday', 'Awkward silence, day 1'], draw(c) {
     cave(c); for (let i = 0; i < 4; i++) line(c, `M${640 + i * 70} 250v64m14 -64v64m14 -64v64m14 -64v64M${630 + i * 70} 306l64 -48`, '#e6efff', 7);
     c.textAlign = 'center'; words(c, 'HELP', 740, 205, 92, '#e6efff', '"Permanent Marker",cursive'); him(c, { ...Paparazzo.POSES.pants, hatUp: 0, hatRot: -14, handRx: 40, handRy: -30, handLx: -50, handLy: -96, mouth: 'grin' }, 735, 905, 2.75, -1);
     her(c, { ...Skier.POSES.glide, gear: 0, look: -1, head: -8, twist: -.4, handLx: -30, handLy: -10, handRx: 30, handRy: -10, mouth: 'grit', hipX: -5 }, 310, 915, 680); } },
 
-  { id: 'moose', name: 'Photobombed', heads: ['Local steals the show', 'Who invited him?'], draw(c, scene) { scene(); her(c, { ...Skier.POSES.glide, mouth: 'oh', look: .8 }, 215, 900, 700); put(c, 735, 905, .98, -6, () => moose(c)); } },
-  { id: 'selfie', name: 'The selfie', heads: ['Just one for my mum', 'He said it was for work'], draw(c, scene) {
+  { id: 'moose', cause: 'slope', hint: 'A local with big ears.', name: 'Photobombed', heads: ['Local steals the show', 'Who invited him?'], draw(c, scene) { scene(); her(c, { ...Skier.POSES.glide, mouth: 'oh', look: .8 }, 215, 900, 700); put(c, 735, 905, .98, -6, () => moose(c)); } },
+  { id: 'selfie', cause: 'slope', hint: 'He wants to be in it too.', name: 'The selfie', heads: ['Just one for my mum', 'He said it was for work'], draw(c, scene) {
     scene(); her(c, { ...Skier.POSES.glide, gear: 0, mouth: 'grit', head: -9, look: -.9, hairUp: 12, handLx: -40, handLy: -20 }, 330, 1390, 1200); him(c, { ...Paparazzo.POSES.stand, camY: -20, mouth: 'grin', head: -9, handRx: 60, handRy: -70, handLx: -46, handLy: -20, hatRot: -14 }, 730, 1240, 5);
     limb(c, [[900, 830], [985, 720], [1010, 520]], '#cfae7c', 110, 26); } },
-  { id: 'cover', name: 'Cover girl', heads: ['Out now, wherever snow is sold', 'She made the front page'], draw(c) {
+  { id: 'cover', cause: 'slope', hint: 'Front page material.', name: 'Cover girl', heads: ['Out now, wherever snow is sold', 'She made the front page'], draw(c) {
     c.fillStyle = '#ff5f8f'; c.fillRect(0, 0, 1000, 1000); oval(c, 520, 560, 430, 430, '#ffd84a', 0); for (let i = 0; i < 24; i++) put(c, 520, 560, 1, i * 15, () => { c.fillStyle = '#ffffff55'; c.fillRect(-9, -900, 18, 440); });
     c.textAlign = 'center'; words(c, 'PISTE', 500, 262, 300, '#fff'); her(c, { ...Skier.POSES.pose, handRx: 66, handRy: -112 }, 560, 1080, 880);
     c.textAlign = 'left'; words(c, 'SHE RAN.', 42, 430, 74, '#ffe14d', undefined, 330); words(c, 'AGAIN.', 42, 506, 74, '#ffe14d', undefined, 330); words(c, '10 trees', 42, 690, 52, '#fff', undefined, 300); words(c, 'to avoid', 42, 744, 52, '#fff', undefined, 300); c.textAlign = 'right'; words(c, 'Crash', 962, 610, 60, '#fff', undefined, 280); words(c, 'in style', 962, 672, 60, '#fff', undefined, 280);
     c.fillStyle = '#fff'; c.fillRect(42, 850, 170, 108); c.fillStyle = INK; for (let i = 0; i < 24; i++) if (i % 3) c.fillRect(54 + i * 6.200, 862, i % 4 ? 3 : 5, 84); } },
-  { id: 'thumb', name: 'His finest work', heads: ['His finest work yet', 'Fired by Monday'], draw(c, scene) {
-    scene(); her(c, { ...Skier.POSES.pose }, 560, 950, 800); c.save(); c.translate(120, 1010); c.rotate(24 * R);
+  { id: 'thumb', cause: 'slope', hint: 'Not his best work.', name: 'His finest work', heads: ['His finest work yet', 'Fired by Monday'], draw(c, scene) {
+    scene(); her(c, { ...Skier.POSES.pose }, 560, 950, 800); c.save(); c.translate(120, 1010); c.rotate(24 * Math.PI / 180);
     shape(c, 'M-240 260C-260 -160 -250 -520 -20 -540C200 -530 230 -200 210 260Z', '#f0b48c', 16); flat(c, 'M120 -470C200 -380 226 -160 206 260H110C140 0 160 -260 120 -470Z', '#d98d6a'); shape(c, 'M-150 -330C-150 -500 100 -500 104 -330C106 -230 60 -200 -24 -200C-110 -200 -150 -230 -150 -330Z', '#ffd9c2', 11); line(c, 'M-110 -350C-104 -430 -60 -450 -20 -452', '#fff', 17); line(c, 'M-150 -90Q-20 -40 120 -90M-140 -40Q-20 10 116 -40', '#d98d6a', 11); c.restore(); } },
-  { id: 'ufo', name: 'Close encounter', rare: 1, heads: ['Out of this world exclusive!', 'She finally lost him'], draw(c, scene) {
+  { id: 'ufo', cause: 'any', hint: 'Look up. Rarely.', name: 'Close encounter', rare: 1 / 40, heads: ['Out of this world exclusive!', 'She finally lost him'], draw(c, scene) {
     scene(); c.globalAlpha = .66; c.fillStyle = '#140f45'; c.fillRect(0, 0, 1000, 1000); c.globalAlpha = 1; for (let i = 0; i < 40; i++) oval(c, (i * 397) % 1000, (i * i * 53 + i * 91) % 540, 2 + i % 4, 2 + i % 4, '#fff', 0);
     c.globalAlpha = .5; flat(c, 'M360 190H640L860 960H140Z', '#c8ffb0'); c.globalAlpha = .45; flat(c, 'M430 190H570L700 960H300Z', '#f4ffd9'); c.globalAlpha = 1; oval(c, 500, 950, 330, 34, '#e9ffd0', 0);
     her(c, { ...Skier.POSES.trick, mouth: 'oh', hairUp: 88 }, 490, 850, 500, -9); ufo(c, 500, 175); him(c, { ...Paparazzo.POSES.pants, bare: 0, hip: 26, hatUp: 60, camY: -34, mouth: 'open' }, 865, 985, 1.7, -1); } }
 ];
-const byId = Object.fromEntries(ENDINGS.map(e => [e.id, e]));
-export const TOTAL = ENDINGS.length + 2; // plus the plain snapshot and the snowwoman
+export const byId = Object.fromEntries(ENDINGS.map(e => [e.id, e]));
+export const TOTAL = ENDINGS.length;
 
-// Which picture does this run get? Unseen ones are twice as likely, and never the same staged one twice in a row.
-export function pick(s, found = [], last = '', rand = Math.random) {
-  if (s.by !== 'gap') { if (rand() < 1 / 40) return byId.ufo; if (s.snowed || rand() < .42) return null; }
-  const pool = ENDINGS.filter(e => !e.rare && !!e.gap === (s.by === 'gap') && e.id !== last), w = pool.map(e => found.includes(e.id) ? 1 : 2);
-  let r = rand() * w.reduce((a, b) => a + b); return pool.find((e, i) => (r -= w[i]) < 0) || pool[0];
+// Which picture does this run get? Rare ones first, then whatever goes with the last thing that knocked her over.
+// Pictures not found yet are three times as likely, and the same one never comes twice in a row if there is a choice.
+export function pick(s, album = {}, last = '', rand = Math.random) {
+  if (s.by !== 'gap') for (const e of ENDINGS) if (e.rare && e.cause === 'any' && rand() < e.rare) return e;
+  const cause = s.by === 'gap' ? 'gap' : s.felled || 'slope';
+  let pool = ENDINGS.filter(e => e.cause === cause && !e.rare); if (!pool.length) pool = ENDINGS.filter(e => e.cause === 'slope');
+  if (pool.length > 1) pool = pool.filter(e => e.id !== last);
+  const w = pool.map(e => (album[e.id] ? 1 : 3) * (e.id === 'plain' ? 2 : 1)); let r = rand() * w.reduce((a, b) => a + b);
+  return pool.find((e, i) => (r -= w[i]) < 0) || pool[0];
 }
-export const nameOf = (e, s) => e ? e.name : s.snowed ? 'The snowwoman' : 'Caught in the act';
-export const idOf = (e, s) => e ? e.id : s.snowed ? 'snow' : 'plain';

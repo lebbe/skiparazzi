@@ -1,11 +1,12 @@
 import { courseFor } from './course.js';
 import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD } from './sim.js';
 import { drawScene, Effects } from './scene.js';
-import { dayNumber, msToNext, load, save, today, record } from './daily.js';
-import { pick, nameOf, idOf, TOTAL } from './endings.js';
+import { dayNumber, msToNext, load, save, today, record, albumOf } from './daily.js';
+import { ENDINGS, pick, TOTAL } from './endings.js';
+import * as gallery from './album.js';
 import * as sound from './sound.js';
 import { VERSION, newer, update } from './version.js';
-import { polaroid, share, text, link, challenge } from './share.js';
+import { details, polaroid, share, text, link, challenge } from './share.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), cv = $('view'), ctx = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, num = n => Math.floor(n).toLocaleString('en-US');
@@ -26,7 +27,7 @@ function resize() {
 let finger = null;
 const px2aim = () => 1 / (92 * Math.max(.85, W / WIDE));
 stage.addEventListener('pointerdown', e => {
-  if (e.target.closest('button') || state === 'end' || state === 'caught' || finger) return;
+  if (e.target.closest('button,#gallery') || state === 'end' || state === 'caught' || finger) return;
   sound.unlock();
   if (state === 'pause') { $('pause').hidden = true; sound.rest(false); state = 'run'; last = 0; }
   if (state === 'start') begin();
@@ -45,6 +46,7 @@ stage.addEventListener('pointerup', e => lift(e, true)); stage.addEventListener(
 stage.addEventListener('contextmenu', e => { if (e.target.id !== 'photo') e.preventDefault(); });
 const keys = {};
 addEventListener('keydown', e => {
+  if (gallery.isOpen()) return;
   if (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' '].includes(e.key)) e.preventDefault(); if (e.repeat) return; keys[e.key] = 1;
   if (e.key === ' ' || e.key === 'ArrowUp') { sound.unlock(); if (state === 'start') begin(); else if (state === 'end') again(); else if (state === 'pause') { $('pause').hidden = true; state = 'run'; last = 0; } else input.jump = true; }
@@ -70,17 +72,19 @@ function react(e) {
 }
 async function finish() {
   const run = s, tries = store.tries, old = store.best, score = Math.floor(run.score), best = record(store, score);
-  const found = store.found ||= [], ending = forced || pick(run, found, store.lastPhoto), id = idOf(ending, run), fresh = !found.includes(id);
-  if (fresh) found.push(id); store.lastPhoto = id; save(store);
-  const c = await polaroid(run, day, tries, ending); if (s !== run) return;
-  photo = c; photo.words = text(run, day, tries, ending); photo.url = link(day, score); c.toBlob(b => { c.blob = b; }, 'image/png');
-  $('photo').src = c.toDataURL('image/jpeg', .9); $('album').textContent = `${ending?.rare ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${nameOf(ending, run)}. ${found.length} of ${TOTAL} found`; $('photo').alt = `Polaroid of the skier: ${nameOf(ending, run)}. ${num(score)} points, ${num(metres(run))} metres, try ${tries}.`;
+  const album = albumOf(store), ending = forced || pick(run, album, store.lastPhoto), fresh = !album[ending.id], info = details(run, day, tries, ending);
+  if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; store.lastPhoto = ending.id; save(store);
+  const c = await polaroid(run, info, ending); if (s !== run) return;
+  photo = c; photo.words = text(info, ending); photo.url = link(day, score); c.toBlob(b => { c.blob = b; }, 'image/png'); const count = Object.keys(album).length;
+  $('photo').src = c.toDataURL('image/jpeg', .9); $('album').textContent = `${ending.rare ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${ending.name}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${ending.name}. ${num(score)} points, ${num(metres(run))} metres, try ${tries}.`;
   const dare = challenge(), v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
   v.children[1].textContent = dare && score <= dare ? `Friend: ${num(dare)}. Your best: ${num(store.best)}.` : best && old ? `Up from ${num(old)}` : `Best today: ${num(store.best)} on try ${store.bestTry}`;
-  setTimeout(() => { if (s !== run) return; state = 'end'; endAt = performance.now(); $('share').textContent = 'Share photo'; $('end').hidden = false; $('version').hidden = false; clock(); check(); }, 1300);
+  setTimeout(() => { if (s !== run) return; state = 'end'; endAt = performance.now(); $('share').textContent = 'Share photo'; $('end').hidden = false; $('version').hidden = false; albumButton(); clock(); check(); }, 1300);
 }
 function clock() { if (state !== 'end') return; const m = msToNext(), p = n => String(Math.floor(n)).padStart(2, '0'); $('next').textContent = `Course #${day}${store.streak > 1 ? `, day ${store.streak} in a row` : ''}. Next one in ${p(m / 36e5)}:${p(m / 6e4 % 60)}:${p(m / 1e3 % 60)}`; }
 setInterval(clock, 1000);
+const albumButton = () => { $('open').textContent = `Photo album ${Object.keys(albumOf(store)).length}/${TOTAL}`; };
+$('open').onclick = $('album').onclick = () => { sound.unlock(); gallery.open(albumOf(store), () => save(store)); };
 $('again').onclick = () => { sound.unlock(); again(); };
 $('share').onclick = async e => { const b = e.currentTarget, r = await share(photo, photo.words, photo.url); if (r !== 'cancelled') { b.textContent = { shared: 'Shared!', copied: 'Text copied', failed: 'Hold the photo to save' }[r]; setTimeout(() => { b.textContent = 'Share photo'; }, 2200); } };
 const speaker = () => { $('mute').innerHTML = `<svg viewBox="0 0 28 28" fill="none" stroke="#1c1235" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5v7h5l7 6v-19l-7 6z" fill="#fff"/>${store.muted ? '<path d="M20.5 11l5 6M25.500 11l-5 6"/>' : '<path d="M20 10q3 4 0 8M23.500 7q5.500 7 0 14"/>'}</svg>`; $('mute').setAttribute('aria-pressed', !store.muted); };
@@ -100,7 +104,7 @@ function paint(k) {
 }
 function frame(now) {
   requestAnimationFrame(frame); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
-  if (state === 'end' || state === 'pause') return;
+  if (state === 'end' || state === 'pause' || gallery.isOpen()) return;
   if (state === 'run') {
     if (keys.ArrowLeft || keys.ArrowRight) input.aim += ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0) - input.aim) * Math.min(1, dt * 9);
     acc += dt; while (acc >= DT && state === 'run') {
@@ -120,8 +124,8 @@ $('version').textContent = `v${VERSION}`;
 async function check() { const v = await newer(); if (v && (state === 'start' || state === 'end')) { $('update').textContent = `Update to v${v}`; $('update').hidden = false; } }
 $('update').onclick = e => { e.currentTarget.textContent = 'Updating'; update(); };
 
-reset(); speaker(); check(); sound.mute(!!store.muted);
+reset(); albumButton(); speaker(); check(); sound.mute(!!store.muted);
 $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
 { const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }
 new ResizeObserver(resize).observe(stage); resize(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
-if (new URLSearchParams(location.search).has('debug')) window.skiparazzi = { set ending(e) { forced = e; }, get s() { return s; }, input, get state() { return state; } };
+if (new URLSearchParams(location.search).has('debug')) window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, input, get state() { return state; } };
