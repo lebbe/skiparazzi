@@ -1,0 +1,263 @@
+/* Skiparazzi – the star. One rig, two renderers (canvas for the game, SVG for the Polaroid).
+   Units: 0,0 is the snow between her boots, y is negative upwards, she is about 237 units tall.
+   heading: degrees, 0 = straight down the screen, positive = towards screen right. */
+const Skier = (() => {
+  const C = {
+    line: '#1c1235', skin: '#ffc793', skinShade: '#ee9a6b', hair: '#ffd84a', hairShade: '#f0a621', hairLight: '#fff0a0',
+    red: '#ee1c36', redShade: '#b20c35', white: '#ffffff', whiteShade: '#cfd8ee',
+    lens: '#ff8a1f', lensTop: '#7a1fa8', lensMid: '#f0367a', boot: '#3436a8', bootLight: '#5a63e0', buckle: '#ffe14d',
+    ski: '#12c4c9', skiLight: '#a9fff2', lip: '#d3123f', mouth: '#6b0f2f', pole: '#8fa0c4', snow: '#ffffff'
+  };
+  const R = Math.PI / 180, G = 0.58; // G = how much the ground plane is flattened by the camera
+  const n = v => Math.round(v * 100) / 100;
+
+  // Every number below can be animated. Hands are relative to the pelvis, feet relative to the snow.
+  const BASE = {
+    heading: 0, hip: 102, hipX: 0, lean: 0, twist: 0, head: 0, look: 0, rot: 0,
+    footLx: 0, footLy: 0, footRx: 0, footRy: 0, stance: 16, skiL: 0, skiR: 0, pitchL: 0, pitchR: 0, knee: 5, kneeUp: 0,
+    handLx: -64, handLy: -9, handRx: 64, handRy: -9, poleL: -20, poleR: 20,
+    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0
+  };
+  const P = o => Object.assign({}, BASE, o);
+  const POSES = {
+    glide: P({}),
+    left: P({ heading: -42, lean: -9, hipX: 7, hip: 98, head: 6, look: -.7, twist: -.5, handLx: -58, handLy: -2, handRx: 71, handRy: -40, poleL: 8, poleR: 38, hairX: 20, hairUp: 12, knee: 8 }),
+    right: P({ heading: 42, lean: 9, hipX: -7, hip: 98, head: -6, look: .7, twist: .5, handLx: -71, handLy: -40, handRx: 58, handRy: -2, poleL: -38, poleR: -8, hairX: -20, hairUp: 12, knee: 8 }),
+    brake: P({ heading: 76, lean: -8, hipX: -5, hip: 94, head: 6, look: -.2, handLx: -81, handLy: -30, handRx: 73, handRy: -12, poleL: -52, poleR: 40, hairX: 18, hairUp: 14, knee: 10, mouth: 'grit', puff: 1 }),
+    jump: P({ hip: 112, lean: 4, head: -4, footLx: -9, footLy: -15, footRx: 9, footRy: -8, skiL: -15, skiR: 15, pitchL: 5, pitchR: 5, handLx: -71, handLy: -101, handRx: 73, handRy: -93, poleL: -72, poleR: 72, hairX: -6, hairUp: 62, mouth: 'open', knee: 8 }),
+    trick: P({ hip: 118, lean: -8, head: 8, footLx: -36, footLy: -30, footRx: 36, footRy: -26, skiL: -38, skiR: 38, pitchL: 22, pitchR: 22, handLx: -68, handLy: -116, handRx: 84, handRy: -63, poleL: -110, poleR: 84, hairX: 14, hairUp: 70, mouth: 'open', knee: 6 }),
+    crash: P({ hip: 25, lean: -7, head: 13, look: .2, footLx: -42, footLy: 6, footRx: 42, footRy: 2, kneeUp: 17, skiL: -58, skiR: 62, pitchL: 38, pitchR: 30, handLx: -71, handLy: 14, handRx: 71, handRy: -101, poleL: -84, poleR: 118, hairX: 10, hairUp: 26, glasses: 13, mouth: 'oh', stars: 1, puff: 1, knee: 3 }),
+    pose: P({ heading: 24, hip: 108, hipX: 8, lean: -7, twist: .3, head: 9, look: -.2, handLx: -31, handLy: -12, handRx: 53, handRy: -126, poleL: -30, poleR: 162, hairX: -12, hairUp: 4, knee: 5 })
+  };
+  function mix(a, b, t) {
+    const o = {};
+    for (const k in BASE) o[k] = typeof BASE[k] === 'number' ? a[k] + (b[k] - a[k]) * t : (t < .5 ? a[k] : b[k]);
+    return o;
+  }
+
+  function mirror(a) {
+    const o = Object.assign({}, a), sw = (l, r, k) => { o[l] = a[r] * k; o[r] = a[l] * k; };
+    for (const k of ['heading', 'hipX', 'lean', 'twist', 'head', 'look', 'rot', 'hairX', 'glasses']) o[k] = -a[k];
+    sw('footLx', 'footRx', -1); sw('footLy', 'footRy', 1); sw('skiL', 'skiR', -1); sw('pitchL', 'pitchR', 1);
+    sw('handLx', 'handRx', -1); sw('handLy', 'handRy', 1); sw('poleL', 'poleR', -1);
+    return o;
+  }
+  // One call per frame. steer -1..1, air 0..1 (how high in the jump), time in seconds, sway = lagging sideways speed
+  function live({ steer = 0, air = 0, time = 0, sway = 0 }) {
+    const k = Math.abs(steer), side = q => steer < 0 ? mirror(q) : q;
+    let o = k < .7 ? mix(POSES.glide, side(POSES.right), k / .7) : mix(side(POSES.right), side(POSES.brake), (k - .7) / .3);
+    o.puff = 0; o.mouth = k > .92 ? 'grit' : 'smile';
+    if (air > 0) { const j = Object.assign({}, POSES.jump, { heading: o.heading }); o = mix(o, j, Math.min(1, air * 1.6)); }
+    const f = Math.sin(time * 9), g = Math.sin(time * 6.1);
+    o.hip += f * 1.1; o.handLy += g * 1.5; o.handRy += f * 1.5; o.hairUp += 9 + g * 4; o.hairX = -sway * 24 + f * 2.5;
+    return o;
+  }
+
+  // ---- shape helpers: all return SVG path strings, which Path2D also understands ----
+  const circ = (x, y, r, ry = r) => `M${n(x - r)} ${n(y)}a${n(r)} ${n(ry)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(ry)} 0 1 0 ${n(-2 * r)} 0Z`;
+  function cap(x1, y1, r1, x2, y2, r2) { // tapered limb segment
+    const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
+    if (d <= Math.abs(r1 - r2) + .1) return r1 > r2 ? circ(x1, y1, r1) : circ(x2, y2, r2);
+    const a = Math.atan2(dy, dx), b = Math.acos((r1 - r2) / d), p = (x, y, r, t) => `${n(x + r * Math.cos(t))} ${n(y + r * Math.sin(t))}`;
+    return `M${p(x1, y1, r1, a + b)}A${n(r1)} ${n(r1)} 0 ${b < Math.PI / 2 ? 1 : 0} 1 ${p(x1, y1, r1, a - b)}L${p(x2, y2, r2, a - b)}A${n(r2)} ${n(r2)} 0 ${b < Math.PI / 2 ? 0 : 1} 1 ${p(x2, y2, r2, a + b)}Z`;
+  }
+
+  // Builds the drawing as a flat list: {d, f:fill, s:stroke, w:width, m:matrix, x:detail only}
+  function build(pose, opt = {}) {
+    const p = Object.assign({}, BASE, pose), W = opt.line || 4.6, small = !!opt.small, out = [];
+    let M = [1, 0, 0, 1, 0, 0];
+    const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+    const at = (x, y, deg, fn) => { const k = M, c = Math.cos(deg * R), s = Math.sin(deg * R); M = mul(M, [c, s, -s, c, x, y]); fn(); M = k; };
+    const add = (d, f, s, w) => out.push({ d, f: f || null, s: s || null, w: w || 0, m: M });
+    const fill = (d, f) => add(d, f), ink = (d, w = W * .6, s = C.line) => add(d, null, s, w);
+    const det = (d, f, s, w) => { if (!small) add(d, f, s, w); };
+    const group = (list) => { for (const [d] of list) add(d, C.line, C.line, W * 2); for (const [d, f] of list) fill(d, f); }; // one outline round many shapes
+    const main = () => {
+      const a = p.heading * R, sa = Math.sin(a), ca = Math.cos(a);
+      const foot = (side) => { const L = side < 0, v = side * p.stance; return { side, x: v * ca + (L ? p.footLx : p.footRx), y: -v * sa * G + (L ? p.footLy : p.footRy), h: (p.heading + (L ? p.skiL : p.skiR)) * R, pitch: (L ? p.pitchL : p.pitchR) * R }; };
+      const feet = [foot(-1), foot(1)].sort((q, r) => q.y - r.y);
+      const px = p.hipX, py = -p.hip;
+
+      if (p.puff && !small) for (const [x, y, r] of [[-62, 4, 10], [-44, 10, 14], [48, 11, 13], [66, 5, 9]]) { add(circ(x, y, r * p.puff), C.snow, C.whiteShade, 2.5); }
+
+      // skis
+      for (const f of feet) {
+        const s = Math.sin(f.h), c = Math.cos(f.h), cp = Math.cos(f.pitch), sp = Math.sin(f.pitch);
+        const g = (u, v, z = 0) => `${n(f.x + u * cp * s + v * c)} ${n(f.y - 1 + u * cp * c * G - v * s * G - u * sp - z)}`;
+        const w = 7.2;
+        const d = `M${g(-80, -w)}Q${g(-87, 0)} ${g(-80, w)}Q${g(0, w - 2.4)} ${g(82, w + .8)}Q${g(106, w - 1, 2)} ${g(116, 0, 5)}Q${g(106, -w + 1, 2)} ${g(82, -w - .8)}Q${g(0, -w + 2.4)} ${g(-80, -w)}Z`;
+        add(d, C.line, C.line, W * 2); fill(d, C.ski);
+        det(`M${g(-72, 0)}L${g(-24, 0)}M${g(28, 0)}L${g(78, 0)}`, null, C.skiLight, 4);
+        const t = `M${g(84, -w - .6)}Q${g(106, -w + 1.4, 2)} ${g(116, 0, 5)}Q${g(106, w - 1.4, 2)} ${g(84, w + .6)}Z`; fill(t, C.red);
+      }
+
+      // hair behind everything
+      const T = (x, y) => { const k = p.lean * R; return [px + x * Math.cos(k) - y * Math.sin(k), py + x * Math.sin(k) + y * Math.cos(k)]; };
+      const [nx, ny] = T(0, -76);
+      const hx = p.hairX, hu = p.hairUp;
+      at(nx, ny, p.lean * .4 + p.head, () => {
+        const lock = (x0, y0, w, tx, ty, bow, side = Math.sign(x0) || -1) => { // ribbon from the scalp to a tip; hairUp swings it out and up
+          const r = -side * hu * 1.55 * R, vx = tx - x0, vy = ty - y0;
+          const x1 = x0 + vx * Math.cos(r) - vy * Math.sin(r) + hx * 1.15, y1 = y0 + vx * Math.sin(r) + vy * Math.cos(r);
+          const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, b = -side * Math.abs(bow);
+          const q = (u, v) => `${n(x0 + dx * u - uy * v)} ${n(y0 + dy * u + ux * v)}`;
+          return `M${q(0, w)}C${q(.35, w * 1.5 - b)} ${q(.72, w * 1.15 - b)} ${q(1, 0)}C${q(.8, -w * .9 - b * .8)} ${q(.4, -w * 1.5 - b)} ${q(0, -w)}Z`;
+        };
+        const L = [lock(-17, -34, 17, -50, 34, -24), lock(17, -34, 17, 49, 31, 24), lock(-9, -30, 17, -28, 50, -16), lock(9, -30, 17, 29, 47, 16), lock(0, -30, 16, 1, 42, 0)];
+        group([...L.map(d => [d, C.hairShade]), [circ(0, -33, 31, 30), C.hairShade]]);
+        det(lock(-20, -34, 8, -46, 26, -25), C.hair); det(lock(20, -34, 8, 45, 23, 25), C.hair);
+      });
+
+      // legs and torso share one outline
+      const legs = feet.map(f => {
+        const ax = f.x, ay = f.y - 21, qx = px + f.side * 11.5 * Math.cos(p.lean * R * .5), qy = py + 3;
+        const kx = (ax + qx) / 2 + f.side * p.knee * .6 + Math.sin(f.h) * p.knee, ky = ay * .44 + qy * .56 - p.kneeUp;
+        return { f, ax, ay, qx, qy, kx, ky };
+      });
+      const legShape = l => [cap(l.qx, l.qy, 14.5, l.kx, l.ky, 9.6), cap(l.kx, l.ky, 9.6, l.ax, l.ay, 7.6)];
+      const torso = 'M0 -72C8 -72 13 -71 19 -69.5C27 -67 27 -60 23.5 -54C24 -45 21 -37 17.5 -32C14 -29 13 -27 13 -24C13 -16 26 -12 27 1C27 12 14 17 0 18C-14 17 -27 12 -27 1C-26 -12 -13 -16 -13 -24C-13 -27 -14 -29 -17.5 -32C-21 -37 -24 -45 -23.5 -54C-27 -60 -27 -67 -19 -69.5C-13 -71 -8 -72 0 -72Z';
+      const breast = (s, t) => { const q = (x, y) => `${n(s * x + t)} ${y}`; return `M${q(.6, -56)}C${q(4, -63)} ${q(14, -66)} ${q(20, -61)}C${q(28, -56)} ${q(31.5, -48)} ${q(30, -41)}C${q(28, -32)} ${q(20, -28.5)} ${q(13, -29)}C${q(6, -29.5)} ${q(1, -34)} ${q(.4, -41)}Z`; };
+      const under = (x1, y1, r1, x2, y2, r2, u0 = 0, u1 = 1) => {
+        const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1, k = dx < 0 ? -1 : 1, nx = -dy / l * k, ny = dx / l * k;
+        const q = (u, w) => { const o = (r1 + (r2 - r1) * u) - w; return [x1 + dx * u + nx * o, y1 + dy * u + ny * o, w]; };
+        return cap(...q(u0, 1.7), ...q(u1, 1.4));
+      };
+      const arms = [-1, 1].map(s => {
+        const L = s < 0, [x0, y0] = T(s * 20, -60.5), A = 38, B = 39;
+        let x2 = px + (L ? p.handLx : p.handRx), y2 = py + (L ? p.handLy : p.handRy), dx = x2 - x0, dy = y2 - y0, d = Math.hypot(dx, dy);
+        if (d > A + B - 1) { const q = (A + B - 1) / d; dx *= q; dy *= q; x2 = x0 + dx; y2 = y0 + dy; d = A + B - 1; }
+        const e = Math.atan2(dy, dx) - s * Math.acos(Math.max(-1, Math.min(1, (A * A + d * d - B * B) / (2 * A * d))));
+        const ux = Math.cos(e), uy = Math.sin(e), on = u => [x0 + ux * A * u, y0 + uy * A * u], [ex, ey] = on(1);
+        return { s, L, x0, y0, x2, y2, ex, ey, ux, uy, on, up: cap(x0, y0, 9.2, ex, ey, 6.4) };
+      });
+      at(px, py, p.lean, () => { add(torso, C.line, C.line, W * 2); for (const q of [-1, 1]) add(breast(q, p.twist * 4), C.line, C.line, W * 2); });
+      for (const a of arms) add(a.up, C.line, C.line, W * 2);
+      for (const l of legs) {
+        const s = legShape(l); for (const d of s) add(d, C.line, C.line, W * 2); for (const d of s) fill(d, C.skin);
+        det(cap(l.qx + 9, l.qy + 4, 3.6, l.kx + 6, l.ky, 2.2), C.skinShade); det(cap(l.kx + 6, l.ky, 2.2, l.ax + 4.6, l.ay, 1.8), C.skinShade);
+        det(`M${n(l.kx - 4)} ${n(l.ky + 3)}q4 3 8 0`, null, C.skinShade, 2.4);
+      }
+
+      // ski boots, drawn over the legs
+      for (const l of legs) {
+        const f = l.f, s = Math.sin(f.h), c = Math.cos(f.h), lift = Math.sin(f.pitch), cp = Math.cos(f.pitch);
+        const gx = u => f.x + u * s * cp, gy = u => f.y - 7 + u * c * G * cp - u * lift;
+        const shaft = cap(l.ax, l.ay - 5, 11, f.x, f.y - 9, 10), shoe = cap(gx(-8), gy(-8), 8, gx(15), gy(15), 8.6);
+        group([[shaft, C.boot], [shoe, C.boot]]);
+        det(cap(l.ax - 5, l.ay - 6, 2.6, f.x - 5, f.y - 12, 2.4), C.bootLight);
+        fill(cap(l.ax - 8, l.ay - 12.5, 3.4, l.ax + 8, l.ay - 12.5, 3.4), C.white);
+        ink(`M${n(l.ax - 8.5)} ${n(l.ay - 1)}h17`, 3.6, C.buckle); det(`M${n(f.x - 8)} ${n(f.y - 12)}h16`, null, C.buckle, 3.4);
+      }
+
+      at(px, py, p.lean, () => {
+        const t = p.twist * 4;
+        fill(torso, C.skin);
+        det('M27 1C26 -12 13 -16 13 -24C13 -27 15 -30 17.5 -32C10 -33 7 -27 8 -21C9 -12 19 -9 20 4C22 6 27 5 27 1Z', C.skinShade);
+        det(`M${n(-22 + t)} -34Q${n(t)} -14 ${n(22 + t)} -34Z`, C.skinShade);
+        det(`M${n(t)} -9.5v3.4`, null, C.skinShade, 2.6);
+      });
+      // upper arms grow out of the shoulders: shared outline, then only the armpit edge is inked
+      for (const a of arms) {
+        fill(a.up, C.skin);
+        const o = 7.6 + W / 2, ax = -a.s * a.uy * o, ay = a.s * a.ux * o, [x1, y1] = a.on(.42), [x3, y3] = a.on(.95);
+        ink(`M${n(x1 + ax)} ${n(y1 + ay)}L${n(x3 + ax * .92)} ${n(y3 + ay * .92)}`, W);
+        det(under(a.x0, a.y0, 9.2, a.ex, a.ey, 6.4, .3, .9), C.skinShade);
+      }
+      at(px, py, p.lean, () => {
+        const t = p.twist * 4;
+        // bikini
+        const cut = `26.6 4Q13 8 ${n(4.6 + t)} 19.5Q${n(t)} 23 ${n(-4.6 + t)} 19.5Q-13 8 -26.6 4`;
+        fill(`M-26.6 -5Q${n(t)} 6 26.6 -5L${cut}Z`, C.red);
+        det(`M${n(9 + t * .5)} 13.6L${n(4.6 + t)} 19.5Q${n(t)} 23 ${n(-4.6 + t)} 19.5L${n(-9 + t * .5)} 13.6Q${n(t)} 18 ${n(9 + t * .5)} 13.6Z`, C.redShade);
+        ink(`M-26.6 -5Q${n(t)} 6 26.6 -5M${cut}`, W * .5);
+        // bust: skin first, then cups that follow the full outer and lower curve, with a band round the ribs
+        for (const q of [-1, 1]) fill(breast(q, t), C.skin);
+        det(`M${n(-7 + t)} -58Q${n(t - .5)} -53 ${n(t)} -38Q${n(t + 1)} -53 ${n(8 + t)} -58Q${n(6 + t)} -45 ${n(t + 1)} -38H${n(t - 1)}Q${n(-5 + t)} -45 ${n(-7 + t)} -58Z`, C.skinShade);
+        fill(`M-19 -36.5H19L16.6 -30.5H-16.6Z`, C.redShade);
+        for (const q of [-1, 1]) {
+          const g = (x, y) => `${n(q * x + t)} ${y}`;
+          const low = `C${g(28, -56)} ${g(31.5, -48)} ${g(30, -41)}C${g(28, -32)} ${g(20, -28.5)} ${g(13, -29)}C${g(6, -29.5)} ${g(1, -34)} ${g(.6, -38)}`;
+          const cup = `M${g(20, -61)}${low}C${g(6, -43)} ${g(12, -50)} ${g(15.5, -62)}Z`;
+          fill(cup, C.red);
+          det(`M${g(30, -41)}C${g(28, -32)} ${g(20, -28.5)} ${g(13, -29)}C${g(6, -29.5)} ${g(1, -34)} ${g(.6, -38)}Q${g(16, -30)} ${g(30, -41)}Z`, C.redShade);
+          ink(`M${g(20, -61)}${low}`, W * .8); ink(`M${g(.6, -38)}C${g(6, -43)} ${g(12, -50)} ${g(15.5, -62)}`, W * .5);
+          det(`M${n(q * 18 + t - 2)} -50q2 -4 5 -5`, null, '#ff8d92', 3.2);
+        }
+        ink(`M${n(t)} -54Q${n(t + .6)} -46 ${n(t)} -39`, W * .5);
+        for (const [w, c] of [[7, C.line], [3.6, C.red]]) ink(`M${n(-17.4 + t)} -59Q-12 -67 -7.5 -73M${n(17.4 + t)} -59Q12 -67 7.5 -73`, w, c);
+      });
+
+      // neck and head
+      at(nx, ny, p.lean * .4 + p.head, () => {
+        const k = p.look * 6;
+        add('M-7 -14L-8 10L8 10L7 -14Z', C.skinShade); ink('M-7.5 -10L-8.4 3M7.5 -10L8.4 3', W * .75);
+        const face = `M-24 -36C-24 -58 24 -58 24 -36C24 -22 ${n(16 + k * .4)} -9 ${n(k * .7)} -6C${n(-16 + k * .4)} -9 -24 -22 -24 -36Z`;
+        add(face, C.skin, C.line, W * 1.5);
+        det(`M23 -34C23 -22 ${n(16 + k * .4)} -10 ${n(k * .7)} -7C${n(12 + k * .4)} -13 17 -22 18 -34Z`, C.skinShade);
+        // mouth
+        const X = k, my = -17;
+        if (small) { if (p.mouth === 'open' || p.mouth === 'oh') fill(circ(X, my, 5.5), C.mouth); else ink(`M${n(X - 7)} ${my - 1}q7 7 14 0`, 4.4, C.lip); }
+        else if (p.mouth === 'smile') { add(`M${n(X - 9.5)} ${my - 2.5}Q${n(X)} ${my + .5} ${n(X + 9.5)} ${my - 2.5}Q${n(X + 6)} ${my + 7.5} ${n(X)} ${my + 7.5}Q${n(X - 6)} ${my + 7.5} ${n(X - 9.5)} ${my - 2.5}Z`, C.white, C.lip, 3.2); ink(`M${n(X - 12)} ${my - 4}q1 1.6 2.6 1.8M${n(X + 12)} ${my - 4}q-1 1.6 -2.6 1.8`, 1.8); }
+        else if (p.mouth === 'open') { add(`M${n(X - 9)} ${my - 4}Q${n(X)} ${my - 1} ${n(X + 9)} ${my - 4}Q${n(X + 8)} ${my + 9} ${n(X)} ${my + 9}Q${n(X - 8)} ${my + 9} ${n(X - 9)} ${my - 4}Z`, C.mouth, C.lip, 3); fill(`M${n(X - 6.5)} ${my - 2}Q${n(X)} ${my} ${n(X + 6.5)} ${my - 2}L${n(X + 5.6)} ${my + 1.4}Q${n(X)} ${my + 2.6} ${n(X - 5.6)} ${my + 1.4}Z`, C.white); fill(circ(X, my + 5.4, 3.6, 2), '#ff6f86'); }
+        else if (p.mouth === 'grit') { add(`M${n(X - 8.5)} ${my - 3}h17q1.5 4 -1 7h-15q-2.5 -3 -1 -7Z`, C.white, C.lip, 2.8); ink(`M${n(X - 3)} ${my - 2}v5M${n(X + 3)} ${my - 2}v5`, 1.4); }
+        else add(circ(X, my + 1, 4.8, 5.8), C.mouth, C.lip, 3);
+        det(`M${n(X * 1.25 - 1.5)} -24.5q2 1.8 4 0`, null, C.skinShade, 2.4);
+        // sports glasses
+        at(X * .7, -36, p.glasses, () => {
+          const g = 'M-27 -9C-12 -12.5 12 -12.5 27 -9C28 0 22 7 13 7.5C6 7.5 4.5 2.5 2.5 1.5Q0 .5 -2.5 1.5C-4.5 2.5 -6 7.5 -13 7.5C-22 7 -28 0 -27 -9Z';
+          add(g, C.line, C.line, W * 1.5); fill(g, C.lens); fill('M-27 -9C-12 -12.5 12 -12.5 27 -9Q27.4 -4 25 -.5C12 -4 -12 -4 -25 -.5Q-27.4 -4 -27 -9Z', C.lensMid);
+          
+          ink('M-26.4 -8.6C-12 -12 12 -12 26.4 -8.6', 3.6, C.white);
+          ink('M-18 3L-13.5 -4', 3.4, C.white); det('M-12 3.6L-8.6 -2', null, C.white, 2);
+        });
+        // fringe
+        const w = hx * .12, fr = `M${n(-6 + w)} -65C-30 -66 -37 -44 -30 -20C-28 -32 -22 -44 -4 -50C8 -46 22 -48 26 -40C28 -34 29 -28 30 -20C38 -46 28 -67 ${n(-6 + w)} -65Z`;
+        add(fr, C.line, C.line, W * 1.5); fill(fr, C.hair);
+        det('M-12 -60C-24 -56 -29 -45 -29 -34C-24 -44 -17 -51 -5 -55Z', C.hairLight); ink('M-4 -50C-6 -55 -7 -59 -4 -64', W * .45); det('M8 -49C16 -50 24 -46 28 -36', null, C.hairShade, 3);
+      });
+
+      // arms and poles
+      for (const { L, x0, y0, x2, y2, ex, ey, on } of arms) {
+        const pd = (L ? p.poleL : p.poleR) * R, ps = Math.sin(pd), pc = Math.cos(pd), q = u => `${n(x2 + ps * u)} ${n(y2 + pc * u)}`;
+        const stick = `M${q(-13)}L${q(70)}`;
+        ink(stick, W + 4.4); ink(`M${q(0)}L${q(69)}`, 4, C.pole); ink(`M${q(-12)}L${q(0)}`, 5.4, C.red);
+        const bx = x2 + ps * 59, by = y2 + pc * 59;
+        at(bx, by, -(L ? p.poleL : p.poleR), () => add(circ(0, 0, 8.5, 3.4), C.red, C.line, W * .7));
+        const lo = cap(ex, ey, 6.4, x2, y2, 5), [mx, my] = on(.82);
+        add(lo, C.line, C.line, W * 2); fill(lo, C.skin); fill(cap(mx, my, 6.9, ex, ey, 6.4), C.skin);
+det(under(x0, y0, 9.2, ex, ey, 6.4, .82, .9), C.skinShade); det(under(ex, ey, 6.4, x2, y2, 5, .2, .9), C.skinShade);
+        const ux = x2 - ex, uy = y2 - ey, ul = Math.hypot(ux, uy) || 1, cx = x2 - ux / ul * 8, cy = y2 - uy / ul * 8;
+        const gl = circ(x2, y2, 8.6), cu = cap(cx - uy / ul * 5, cy + ux / ul * 5, 3.6, cx + uy / ul * 5, cy - ux / ul * 5, 3.6);
+        group([[gl, C.red], [cu, C.white]]);
+        det(`M${n(x2 - 4)} ${n(y2 - 3)}q3 -3 6 -2`, null, '#ff8d92', 2.6);
+      }
+      if (p.stars && !small) for (const [x, y, r] of [[-19, 3, 13], [20, 3, 13], [1, -1, 16], [-8, 24, 12], [9, 25, 12], [4, 35, 11], [-13, 33, 10]]) add(circ(x, y, r), C.snow, C.whiteShade, 2.5);
+      if (p.puff && !small) for (const [x, y, r] of [[-30, 15, 9], [-16, 19, 12], [1, 16, 12], [18, 19, 11], [33, 15, 8]]) add(circ(x, y, r * p.puff), C.snow, C.whiteShade, 2.5);
+      if (p.stars && !small) for (const [x, y, r, k] of [[-36, -84, 9, 10], [-12, -99, 11, -12], [16, -97, 8, 20], [38, -80, 10, 0]]) at(nx + x, ny + y + 6, k, () => {
+        let d = ''; for (let i = 0; i < 10; i++) { const q = i % 2 ? r * .45 : r, t = i * 36 * R; d += (i ? 'L' : 'M') + n(q * Math.sin(t)) + ' ' + n(-q * Math.cos(t)); } add(d + 'Z', C.buckle, C.line, 3);
+      });
+    };
+    if (p.rot) at(0, -p.hip, p.rot, () => at(0, p.hip, 0, main)); else main();
+    return out;
+  }
+
+  const toSVG = (pose, opt) => svgOf(build(pose, opt));
+  function svgOf(list) {
+    return list.map(o => `<path d="${o.d}"${o.m.some((v, i) => v !== [1, 0, 0, 1, 0, 0][i]) ? ` transform="matrix(${o.m.map(v => Math.round(v * 1e4) / 1e4).join(' ')})"` : ''} fill="${o.f || 'none'}"${o.s ? ` stroke="${o.s}" stroke-width="${n(o.w)}"` : ''}/>`).join('\n');
+  }
+  // draw at x,y (snow contact point) with her total height in pixels
+  function draw(ctx, pose, x, y, height, opt) {
+    paint(ctx, build(pose, opt || (height < 100 ? { small: true, line: 6.4 } : {})), x, y, height / 237);
+  }
+  function paint(ctx, list, x, y, k) { // shared by every character
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.lineJoin = ctx.lineCap = 'round';
+    for (const o of list) {
+      ctx.save(); ctx.transform(...o.m); const d = new Path2D(o.d);
+      if (o.s) { ctx.strokeStyle = o.s; ctx.lineWidth = o.w; ctx.stroke(d); } if (o.f) { ctx.fillStyle = o.f; ctx.fill(d); }
+      if (o.s && o.f && o.s !== o.f) { ctx.stroke(d); } ctx.restore();
+    }
+    ctx.restore();
+  }
+  return { C, BASE, POSES, mix, mirror, live, build, toSVG, draw, svgOf, paint, circ, cap };
+})();
+export default Skier;

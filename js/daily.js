@@ -1,0 +1,23 @@
+// Which course is it today, and what has this player done on it? Everything lives in this browser.
+const EPOCH = Date.UTC(2026, 11, 22); // course #1
+export const dayNumber = (d = new Date()) => Math.max(1, Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5) + 1);
+export const msToNext = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d;
+
+const KEY = 'skiparazzi';
+export function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+export function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: play on without saving */ } }
+
+export function today(store, day) {
+  if (store.day !== day) {
+    store.streak = store.day === day - 1 && store.tries ? (store.streak || 1) + 1 : 1;
+    Object.assign(store, { day, tries: 0, best: 0, bestTry: 0 });
+  }
+  return store;
+}
+export function record(store, score) {
+  const isBest = score > store.best;
+  if (isBest) { store.best = score; store.bestTry = store.tries; }
+  store.allTime = Math.max(store.allTime || 0, score);
+  save(store);
+  return isBest;
+}

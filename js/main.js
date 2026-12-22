@@ -1,0 +1,117 @@
+import { courseFor } from './course.js';
+import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD } from './sim.js';
+import { drawScene, Effects } from './scene.js';
+import { dayNumber, msToNext, load, save, today, record } from './daily.js';
+import * as sound from './sound.js';
+import { polaroid, share, text, link, challenge } from './share.js';
+
+const $ = id => document.getElementById(id), stage = $('stage'), cv = $('view'), ctx = cv.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, num = n => Math.floor(n).toLocaleString('en-US');
+const AHEAD = 455, WIDE = 390; // world units: everyone sees equally far down the hill
+let day, course, store = load(), s, fx = new Effects(), state = 'start', W = 1, H = 1, scale = 1, cx = 0, cy = 0;
+let last = 0, acc = 0, caughtT = 0, shake = 0, glare = 0, camX = 0, photo = null, endAt = 0;
+const input = { aim: 0, jump: false, tap: false };
+
+function newDay() { const d = dayNumber(); if (d !== day) { day = d; course = courseFor(d); } today(store, d); }
+function reset() { newDay(); s = create(course); fx = new Effects(); caughtT = shake = glare = 0; camX = 0; acc = 0; input.aim = 0; input.jump = input.tap = false; }
+
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, 2); W = stage.clientWidth; H = stage.clientHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  scale = Math.min(W / WIDE, H / 660) * d; cx = cv.width / 2; cy = Math.max(cv.height * .3, cv.height - AHEAD * scale); paint(1);
+}
+
+// ---- thumb: hold and drag to steer, let go to jump, short tap in the air to flip ----
+let finger = null;
+const px2aim = () => 1 / (92 * Math.max(.85, W / WIDE));
+stage.addEventListener('pointerdown', e => {
+  if (e.target.closest('button') || state === 'end' || state === 'caught' || finger) return;
+  sound.unlock();
+  if (state === 'pause') { $('pause').hidden = true; sound.rest(false); state = 'run'; last = 0; }
+  if (state === 'start') begin();
+  try { stage.setPointerCapture(e.pointerId); } catch { /* old browsers */ }
+  finger = { id: e.pointerId, x: e.clientX, aim: s.mode === 'air' ? s.steer : input.aim, t: performance.now(), far: 0, air: s.mode === 'air' };
+});
+stage.addEventListener('pointermove', e => {
+  if (!finger || e.pointerId !== finger.id) return; const raw = finger.aim + (e.clientX - finger.x) * px2aim(); finger.far = Math.max(finger.far, Math.abs(e.clientX - finger.x));
+  input.aim = Math.max(-1, Math.min(1, raw)); if (raw !== input.aim) { finger.x = e.clientX; finger.aim = input.aim; } // turning back answers at once
+});
+const lift = (e, act) => {
+  if (!finger || e.pointerId !== finger.id) return; const quick = performance.now() - finger.t < 220 && finger.far < 14;
+  if (act && state === 'run') { if (finger.air) { if (quick && s.mode === 'air') input.tap = true; else if (s.mode === 'ski' && !quick) input.jump = true; } else input.jump = true; } finger = null;
+};
+stage.addEventListener('pointerup', e => lift(e, true)); stage.addEventListener('pointercancel', e => lift(e, false));
+stage.addEventListener('contextmenu', e => { if (e.target.id !== 'photo') e.preventDefault(); });
+const keys = {};
+addEventListener('keydown', e => {
+  if (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' '].includes(e.key)) e.preventDefault(); if (e.repeat) return; keys[e.key] = 1;
+  if (e.key === ' ' || e.key === 'ArrowUp') { sound.unlock(); if (state === 'start') begin(); else if (state === 'end') again(); else if (state === 'pause') { $('pause').hidden = true; state = 'run'; last = 0; } else if (s.mode === 'air') input.tap = true; else input.jump = true; }
+});
+addEventListener('keyup', e => { keys[e.key] = 0; if (e.key.startsWith('Arrow') && !keys.ArrowLeft && !keys.ArrowRight) input.aim = 0; });
+
+function begin() { reset(); store.tries++; save(store); state = 'run'; last = 0; $('start').hidden = true; $('end').hidden = true; $('hud').hidden = false; }
+function again() { if (performance.now() - endAt < 450) return; begin(); }
+
+const buzz = p => { if (!calm && !store.muted) navigator.vibrate?.(p); };
+function react(e) {
+  sound.play(e);
+  const big = { ramp: 1, pop: 1, flip: 1, finish: 1, blur: 1 }[e.type];
+  if (e.pts) { if (e.type === 'star') fx.sparks(e.x, e.y - e.z - 12); else fx.word(`${e.label} +${num(e.pts)}`, 0, 0, big ? '#ffe14d' : '#ffffff', big ? 25 : 20); }
+  if (e.type === 'land') { fx.snow(e.x, e.y, e.big ? 16 : 7, e.big ? 130 : 80); if (e.big) shake = .5; }
+  if (e.type === 'hop' || e.type === 'ramp' || e.type === 'pop') fx.snow(e.x, e.y, 6);
+  if (e.type === 'crash') { fx.snow(e.x, e.y, 26, 170); shake = 1; buzz(60); }
+  if (e.type === 'fall') { buzz(40); fx.word('OOPS!', 0, 0, '#ff8d92', 25); }
+  if (e.type === 'flash') glare = calm ? .25 : .7;
+  if (e.type === 'photo') { fx.word('CAUGHT ON CAMERA', 0, 0, '#ff8d92', 22); buzz([20, 40, 20]); }
+  if (e.type === 'caught') { state = 'caught'; caughtT = 0; glare = calm ? .3 : .9; $('hud').hidden = true; finger = null; buzz([30, 50, 90]); finish(); }
+}
+async function finish() {
+  const run = s, tries = store.tries, old = store.best, score = Math.floor(run.score), best = record(store, score);
+  const c = await polaroid(run, day, tries); if (s !== run) return;
+  photo = c; photo.words = text(run, day, tries); photo.url = link(day, score); c.toBlob(b => { c.blob = b; }, 'image/png');
+  $('photo').src = c.toDataURL('image/jpeg', .9); $('photo').alt = `Polaroid of the skier. ${num(score)} points, ${num(metres(run))} metres, try ${tries}.`;
+  const dare = challenge(), v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
+  v.children[1].textContent = dare && score <= dare ? `Friend: ${num(dare)}. Your best: ${num(store.best)}.` : best && old ? `Up from ${num(old)}` : `Best today: ${num(store.best)} on try ${store.bestTry}`;
+  setTimeout(() => { if (s !== run) return; state = 'end'; endAt = performance.now(); $('share').textContent = 'Share photo'; $('end').hidden = false; clock(); }, 1300);
+}
+function clock() { if (state !== 'end') return; const m = msToNext(), p = n => String(Math.floor(n)).padStart(2, '0'); $('next').textContent = `Course #${day}${store.streak > 1 ? `, day ${store.streak} in a row` : ''}. Next one in ${p(m / 36e5)}:${p(m / 6e4 % 60)}:${p(m / 1e3 % 60)}`; }
+setInterval(clock, 1000);
+$('again').onclick = () => { sound.unlock(); again(); };
+$('share').onclick = async e => { const b = e.currentTarget, r = await share(photo, photo.words, photo.url); if (r !== 'cancelled') { b.textContent = { shared: 'Shared!', copied: 'Text copied', failed: 'Hold the photo to save' }[r]; setTimeout(() => { b.textContent = 'Share photo'; }, 2200); } };
+const speaker = () => { $('mute').innerHTML = `<svg viewBox="0 0 28 28" fill="none" stroke="#1c1235" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5v7h5l7 6v-19l-7 6z" fill="#fff"/>${store.muted ? '<path d="M20.5 11l5 6M25.500 11l-5 6"/>' : '<path d="M20 10q3 4 0 8M23.500 7q5.500 7 0 14"/>'}</svg>`; $('mute').setAttribute('aria-pressed', !store.muted); };
+$('mute').onclick = () => { store.muted = !store.muted; save(store); sound.unlock(); sound.mute(store.muted); speaker(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sound.rest(true); if (state === 'run') { state = 'pause'; finger = null; $('pause').hidden = false; } } else if (state !== 'pause') { sound.rest(false); last = 0; } });
+
+const shown = {}, put = (id, v) => { if (shown[id] !== v) { shown[id] = v; $(id).textContent = v; } };
+function hud() {
+  put('score', num(s.score)); put('dist', `${num(metres(s))} m`); const m = mult(s); $('mult').hidden = m < 2; put('mult', `x${m}`);
+  const l = Math.max(0, lead(s)), near = l < 260; $('lead').firstElementChild.style.transform = `scaleX(${l / MAX_LEAD})`; $('lead').classList.toggle('near', near);
+  put('leadtext', near ? 'He is right behind you!' : s.finished ? 'He is getting faster' : s.time < 6 ? 'Lead on the paparazzo' : '');
+}
+function paint(k) {
+  if (!s) return; const v = { x: s.px + (s.x - s.px) * k, y: s.py + (s.y - s.py) * k, z: s.pz + (s.z - s.pz) * k };
+  const j = calm ? 0 : shake * 5 * scale, zoom = state === 'caught' ? 1 + Math.min(.5, caughtT * .5) : 1;
+  drawScene(ctx, s, { x: camX, y: v.y - v.z * .25, scale: scale * zoom, cx: cx + (Math.random() - .5) * j, cy: cy + (state === 'start' ? cv.height * .1 : 0) + (Math.random() - .5) * j, w: cv.width, h: cv.height }, { her: v, caughtT, over: (c, th) => fx.draw(c, th, v) });
+}
+function frame(now) {
+  requestAnimationFrame(frame); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
+  if (state === 'end' || state === 'pause') return;
+  if (state === 'run') {
+    if (keys.ArrowLeft || keys.ArrowRight) input.aim += ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0) - input.aim) * Math.min(1, dt * 9);
+    acc += dt; while (acc >= DT && state === 'run') {
+      acc -= DT; const mode = s.mode; step(s, input); input.jump = input.tap = false; if (s.mode === 'caught') s.lastMode = mode; for (const e of s.events) react(e);
+      if (s.mode === 'ski' && Math.abs(s.steer) > .45 && s.tick % 3 === 0) fx.snow(s.x - s.steer * 14, s.y + 2, 1, 70, -s.steer * 90);
+    }
+    sound.glide(s.sp / 380, s.steer, s.mode === 'ski'); hud();
+  } else if (state === 'start') { s.time += dt; } else caughtT += dt;
+  if (state !== 'run') sound.glide(0, 0, false);
+  fx.step(dt); shake = Math.max(0, shake - dt * 3); if (glare > 0) { glare = Math.max(0, glare - dt * 2.2); $('glare').style.opacity = glare; }
+  camX += ((state === 'caught' ? s.x : Math.max(-190, Math.min(190, s.x))) - camX) * Math.min(1, dt * 7);
+  paint(state === 'run' ? acc / DT : 1);
+}
+
+reset(); speaker(); sound.mute(!!store.muted);
+$('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
+{ const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }
+new ResizeObserver(resize).observe(stage); resize(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
+if (new URLSearchParams(location.search).has('debug')) window.skiparazzi = { get s() { return s; }, input, get state() { return state; } };

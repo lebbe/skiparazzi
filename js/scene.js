@@ -1,0 +1,149 @@
+// Draws the mountain. The same function draws the game and the Polaroid, so the photo shows exactly what happened.
+import Skier from './skier.js';
+import Paparazzo from './paparazzo.js';
+import { FINISH, EDGE, LURK, speedAt } from './sim.js';
+
+export const SIZE = 92;            // her height in world units
+const K = SIZE / 237, INK = '#1c1235';
+export const THEMES = [
+  { name: 'morning', snow: '#f7fbff', shade: '#d6e3f8', track: '#cddcf5', tree: '#17a08c', dark: '#0f7f78' },
+  { name: 'sunrise', snow: '#fff4ef', shade: '#f6d6d3', track: '#f0c9c9', tree: '#1f978c', dark: '#177570' },
+  { name: 'dusk', snow: '#efeaff', shade: '#cfc3f3', track: '#c3b5ee', tree: '#2f78a0', dark: '#235b80' },
+  { name: 'moonlight', snow: '#d9e2ff', shade: '#b0c0f0', track: '#a3b4ea', tree: '#22698f', dark: '#184f70' }
+];
+const P = d => new Path2D(d);
+const S = {
+  trunk: P('M-7 0h14v-16h-14z'),
+  tree: [P('M0 -112L30 -62H18L40 -12H-40L-18 -62H-30Z'), P('M0 -116L22 -80H14L31 -46H20L41 -12H-41L-20 -46H-31L-14 -80H-22Z'), P('M0 -104C10 -92 34 -44 40 -12H-40C-34 -44 -10 -92 0 -104Z')],
+  cap: [P('M0 -112L17 -84Q0 -72 -17 -84Z'), P('M0 -116L17 -88Q0 -78 -17 -88Z'), P('M0 -104C5 -98 13 -82 18 -72Q0 -62 -18 -72C-13 -82 -5 -98 0 -104Z')],
+  half: [P('M0 -112L30 -62H18L40 -12H8Q14 -60 0 -112Z'), P('M0 -116L22 -80H14L31 -46H20L41 -12H8Q14 -60 0 -116Z'), P('M0 -104C10 -92 34 -44 40 -12H8Q14 -60 0 -104Z')],
+  rock: P('M-19 2L-17 -11L-6 -21L8 -18L18 -8L19 2Q0 7 -19 2Z'), rockCap: P('M-17 -11L-6 -21L8 -18L13 -13Q4 -8 -3 -12Q-10 -6 -17 -11Z'),
+  star: P('M0 -11L3.2 -4L11 -3.4L5.2 1.8L7 9.4L0 5.2L-7 9.4L-5.2 1.8L-11 -3.4L-3.2 -4Z')
+};
+const blob = (c, x, y, rx, ry, f) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
+const both = (c, p, f, w = 6) => { c.lineWidth = w; c.strokeStyle = INK; c.stroke(p); c.fillStyle = f; c.fill(p); };
+
+function drawTree(c, o, th) {
+  const i = o.look % 3; c.save(); c.translate(o.x, o.y); c.scale(o.s, o.s); blob(c, 9, -2, 44, 10, th.shade);
+  c.fillStyle = '#7a3b2e'; c.fill(S.trunk); both(c, S.tree[i], th.tree); c.fillStyle = th.dark; c.fill(S.half[i]); c.fillStyle = '#fff'; c.fill(S.cap[i]); c.restore();
+}
+function drawRock(c, o, th) {
+  c.save(); c.translate(o.x, o.y); c.scale(o.s, o.s); blob(c, 5, 2, 24, 7, th.shade);
+  if (o.kind === 'rock') { both(c, S.rock, '#8c8fb0', 5); c.fillStyle = '#fff'; c.fill(S.rockCap); }
+  else { c.lineWidth = 5; c.strokeStyle = INK; c.fillStyle = '#8a5236'; c.beginPath(); c.moveTo(-13, -14); c.lineTo(-15, 1); c.quadraticCurveTo(0, 7, 15, 1); c.lineTo(13, -14); c.closePath(); c.stroke(); c.fill(); c.beginPath(); c.ellipse(0, -14, 13, 5.5, 0, 0, 7); c.stroke(); c.fillStyle = '#e8bd86'; c.fill(); c.lineWidth = 1.8; c.beginPath(); c.ellipse(0, -14, 6.5, 2.6, 0, 0, 7); c.stroke(); }
+  c.restore();
+}
+function drawRamp(c, r, th) {
+  c.save(); c.translate(r.x, r.y); blob(c, 4, 6, 58, 12, th.shade);
+  c.lineWidth = 5; c.strokeStyle = INK; c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-38, -44); c.lineTo(38, -44); c.lineTo(46, -8); c.lineTo(-46, -8); c.closePath(); c.stroke(); c.fill();
+  c.fillStyle = '#ee1c36'; c.beginPath(); c.moveTo(-46, -8); c.lineTo(46, -8); c.lineTo(46, 5); c.lineTo(-46, 5); c.closePath(); c.stroke(); c.fill();
+  c.lineWidth = 5; c.strokeStyle = '#12c4c9'; for (const y of [-34, -23]) { c.beginPath(); c.moveTo(-13, y); c.lineTo(0, y + 10); c.lineTo(13, y); c.stroke(); }
+  c.restore();
+}
+function drawGap(c, g, L, R, th) {
+  const wob = (x, k) => Math.sin(x * .045 + g.wob + k) * 6 + Math.sin(x * .11 + k * 3) * 3, top = P2(), a = g.y, b = g.y + g.len;
+  function P2() { return new Path2D(); }
+  top.moveTo(L, a); for (let x = L; x <= R; x += 12) top.lineTo(x, a + wob(x, 0)); for (let x = R; x >= L; x -= 12) top.lineTo(x, b + wob(x, 2)); top.closePath();
+  c.lineWidth = 6; c.strokeStyle = INK; c.stroke(top); c.fillStyle = '#2b2a78'; c.fill(top); c.save(); c.clip(top);
+  c.fillStyle = '#6fb9ea'; c.beginPath(); c.moveTo(L, a - 20); for (let x = L; x <= R; x += 24) { c.lineTo(x, a + wob(x, 0) + 14); c.lineTo(x + 12, a + wob(x + 12, 0) + 30); } c.lineTo(R, a - 20); c.fill();
+  c.fillStyle = '#17164f'; c.beginPath(); c.moveTo(L, b + 20); for (let x = L; x <= R; x += 30) { c.lineTo(x, b + wob(x, 2) - 12); c.lineTo(x + 15, b + wob(x + 15, 2) - 26); } c.lineTo(R, b + 20); c.fill(); c.restore();
+}
+function drawSign(c, x, y) {
+  c.save(); c.translate(x, y); c.lineWidth = 5; c.strokeStyle = INK; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -22); c.stroke(); c.fillStyle = '#ffe14d'; c.beginPath(); c.moveTo(0, -56); c.lineTo(20, -22); c.lineTo(-20, -22); c.closePath(); c.stroke(); c.fill();
+  c.lineWidth = 4.4; c.beginPath(); c.moveTo(0, -43); c.lineTo(0, -34); c.moveTo(0, -28.4); c.lineTo(0, -28); c.stroke(); c.restore();
+}
+function drawFinish(c) {
+  const y = FINISH, w = EDGE + 22; c.save(); c.translate(0, y);
+  for (let i = 0; i < 44; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? INK : '#fff'; c.fillRect(-w + i * w * 2 / 44, j * 12 - 12, w * 2 / 44 + .5, 12); }
+  c.restore();
+}
+function drawArch(c) {
+  const w = 150; c.save(); c.translate(0, FINISH); c.lineWidth = 6; c.strokeStyle = INK; c.fillStyle = '#ee1c36';
+  for (const x of [-w, w]) { c.beginPath(); c.rect(x - 8, -150, 16, 152); c.stroke(); c.fill(); }
+  c.beginPath(); c.roundRect(-w - 16, -186, w * 2 + 32, 48, 10); c.stroke(); c.fill(); c.fillStyle = '#fff'; c.font = '30px "Lilita One",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('KEEP RUNNING', 0, -161); c.restore();
+}
+
+export function skierPose(s, v, extra = {}) {
+  if (s.mode === 'crash' || (s.mode === 'caught' && (s.lastMode === 'crash' || s.lastMode === 'fall'))) { const o = { ...Skier.POSES.crash }; o.hip += Math.sin(s.time * 30) * Math.max(0, s.hold - .8) * 8; return o; }
+  const o = Skier.live({ steer: s.steer, air: s.mode === 'air' ? Math.min(1, v.z / 26) : 0, time: s.time, sway: s.sway });
+  if (s.mode === 'air' && s.airT > .8 && s.flip < 0) { const t = Math.min(1, v.z / 70) * .8, q = Skier.mix(o, { ...Skier.POSES.trick, heading: o.heading }, t); q.mouth = 'open'; Object.assign(o, q); }
+  if (s.flip >= 0) { o.rot = (s.steer < 0 ? -360 : 360) * s.flip; o.mouth = 'open'; o.hip -= Math.sin(s.flip * Math.PI) * 18; }
+  return Object.assign(o, extra);
+}
+
+// view: {x, y, scale, cx, cy, w, h}: world x,y sits at pixel cx,cy
+export function drawScene(c, s, view, opt = {}) {
+  const { scale, cx, cy, w, h } = view, th = THEMES[s.course.theme], now = s.time, big = opt.photo;
+  const L = view.x - cx / scale, R = L + w / scale, T = view.y - cy / scale, B = T + h / scale, px = opt.her || s;
+  c.save(); c.fillStyle = th.snow; c.fillRect(0, 0, w, h); c.translate(cx, cy); c.scale(scale, scale); c.translate(-view.x, -view.y); c.lineCap = c.lineJoin = 'round';
+
+  // dents in the snow give a sense of speed
+  c.strokeStyle = th.shade; c.lineWidth = 3;
+  for (let j = Math.floor(T / 46); j < B / 46; j++) { const q = Math.abs(Math.sin(j * 127.1) * 43758.5) % 1, x = -EDGE + q * EDGE * 2; c.beginPath(); c.arc(x, j * 46, 12 + q * 14, 3.6, 5.6); c.stroke(); }
+  // forest floor outside the piste
+  c.fillStyle = th.shade; c.fillRect(L, T, Math.max(0, -EDGE - 34 - L), B - T); c.fillRect(EDGE + 34, T, Math.max(0, R - EDGE - 34), B - T);
+
+  if (T < FINISH + 20 && B > FINISH - 200) drawFinish(c);
+
+  // her tracks
+  const tr = s.trail; c.strokeStyle = th.track; c.lineWidth = 3.4;
+  for (const o of [-6, 6]) { c.beginPath(); let on = false; for (let i = Math.max(0, tr.length - 4 * 220); i < tr.length; i += 8) { if (tr[i + 2] > 0) { on = false; continue; } on ? c.lineTo(tr[i] + o, tr[i + 1]) : c.moveTo(tr[i] + o, tr[i + 1]); on = true; } if (s.mode === 'ski' && on) c.lineTo(px.x + o, px.y); c.stroke(); }
+
+  const g = s.course.gaps; for (const q of g) if (q.y < B + 80 && q.y + q.len > T) { drawGap(c, q, L - 20, R + 20, th); for (const d of [-1, 1]) drawSign(c, q.x + d * 96, q.y - 26); }
+  for (const r of s.course.ramps) if (r.y > T - 30 && r.y < B + 60) drawRamp(c, r, th);
+
+  // everything that stands up, back to front
+  const list = [], add = (y, f) => list.push({ y, f });
+  const th0 = s.course.things; let lo = 0, hi = th0.length; while (lo < hi) { const m = (lo + hi) >> 1; th0[m].y < T - 8 ? lo = m + 1 : hi = m; }
+  for (let i = lo; i < th0.length && th0[i].y < B + 120; i++) {
+    const o = th0[i];
+    if (o.kind === 'star') { if (!s['s' + i]) add(o.lift ? o.y + 200 : o.y, () => { const b = Math.sin(now * 5 + i) * 2, up = o.lift ? 74 : 12; if (!o.lift) blob(c, o.x, o.y + 3, 8, 2.6, th.shade); c.save(); c.translate(o.x, o.y - up + b); c.scale(1 - .22 * Math.abs(Math.sin(now * 3 + i)), 1); both(c, S.star, '#ffd21f', 5); c.restore(); }); continue; }
+    if (o.x < L - 50 || o.x > R + 50) continue;
+    if (o.lurker !== undefined) {
+      const act = s.lurker && s.lurker.o.id === o.lurker ? s.lurker.t : -1, gone = s['l' + o.lurker] && act < 0, side = px.x > o.x ? 1 : -1;
+      const pap = () => {
+        const e = act < 0 ? 0 : Math.min(1, act * 5) * (1 - Math.max(0, Math.min(1, (act - 1) * 4))), q = Paparazzo.mix(Paparazzo.POSES.lurk, Paparazzo.POSES.snap, e), f = act - LURK.flash;
+        q.flash = f >= 0 && f < .18 ? 1 - f * 2 : 0; q.glint = act < 0 && !gone ? Math.max(0, Math.sin(now * 5 + o.x)) : 0; q.mouth = e > .5 ? 'grin' : 'shut';
+        c.save(); c.translate(o.x + side * (13 + 17 * e), o.y - 2 - Math.sin(Math.PI * e) * 10); c.scale(side, 1); Paparazzo.draw(c, q, 0, 0, K, big ? {} : undefined); c.restore();
+        if (act >= 0 && act < LURK.flash) { c.save(); c.translate(o.x + side * 30, o.y - 92); c.font = '34px "Lilita One",sans-serif'; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = INK; c.strokeText('!', 0, 0); c.fillStyle = '#ffe14d'; c.fillText('!', 0, 0); c.restore(); }
+      };
+      if (act < .1) add(o.y - .1, pap); add(o.y, () => drawTree(c, o, th)); if (act >= .1) add(o.y + .1, pap); continue;
+    }
+    add(o.y, () => o.kind === 'tree' ? drawTree(c, o, th) : drawRock(c, o, th));
+  }
+  // solid forest along both sides
+  for (let j = Math.floor(T / 38); j < B / 38 + 3; j++) for (const d of [-1, 1]) { const q = Math.abs(Math.sin(j * 91.7 + d) * 9973) % 1, x = d * (EDGE + 42 + q * 26 + (j % 2) * 34), y = j * 38; if (x > L - 50 && x < R + 50) add(y, () => drawTree(c, { x, y, s: .8 + q * .2, look: j & 3 }, th)); }
+
+  // the paparazzo on her heels, exactly in her tracks
+  if (!big && s.mode !== 'caught' && s.chaser > T - 10) {
+    let i = tr.length - 4; while (i > 0 && tr[i + 1] > s.chaser) i -= 4; const x = i > 0 ? tr[i] : s.x, z = i > 0 ? tr[i + 2] : 0, st = i > 0 ? tr[i + 3] : 0;
+    add(s.chaser, () => { blob(c, x, s.chaser + 2, 18, 4.4, th.shade); Paparazzo.draw(c, Paparazzo.chase({ heading: st * 60, time: now }), x, s.chaser - z * .7, K); });
+  }
+  if (s.mode === 'caught' && !big) { const d = s.x > 0 ? -1 : 1, q = { ...Paparazzo.POSES[opt.caughtT > .75 ? 'gotcha' : 'snap'] }; q.flash = Math.max(0, 1 - (opt.caughtT || 0) * 2.2); add(s.y + 1, () => { c.save(); c.translate(s.x + d * 52, s.y + 4); c.scale(-d, 1); Paparazzo.draw(c, q, 0, 0, K); c.restore(); }); }
+
+  // the star of the show
+  add(px.y + .5, () => {
+    if (s.mode === 'fall') { const t = Math.min(1, (1.05 - s.hold) / .7); if (t >= 1) return; c.save(); c.translate(px.x, px.y + t * 34); c.rotate(t * 2); Skier.draw(c, { ...Skier.POSES.jump, mouth: 'oh' }, 0, 0, SIZE * (1 - t)); c.restore(); return; }
+    if (s.safe > 0 && s.mode === 'ski' && Math.floor(s.safe * 12) % 2 && !big) c.globalAlpha = .45;
+    blob(c, px.x, px.y + 2, SIZE * (.25 - Math.min(.1, px.z / 900)), 5, s.mode === 'air' ? '#8fa3dc' : th.shade);
+    Skier.draw(c, skierPose(s, px, opt.pose), px.x, px.y - px.z, SIZE, big ? { line: 4.6 } : s.mode === 'crash' || s.mode === 'caught' ? { line: 5.2 } : undefined); c.globalAlpha = 1;
+  });
+  list.sort((a, b) => a.y - b.y); for (const q of list) q.f();
+  if (T < FINISH && B > FINISH - 200) drawArch(c);
+  if (opt.over) opt.over(c, th);
+  c.restore();
+}
+
+// Snow, stars and floating words
+export class Effects {
+  constructor() { this.p = []; this.w = []; }
+  snow(x, y, n, pow = 90, vx = 0) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, q = pow * (.3 + Math.random() * .7); this.p.push({ x, y, vx: Math.cos(a) * q + vx, vy: Math.sin(a) * q * .5 - q * .7, r: 2 + Math.random() * 4, t: .35 + Math.random() * .4, c: '#fff' }); } }
+  sparks(x, y) { for (let i = 0; i < 6; i++) { const a = i * 1.05; this.p.push({ x, y, vx: Math.cos(a) * 80, vy: Math.sin(a) * 80, r: 3, t: .3, c: '#ffd21f' }); } }
+  word(text, x, y, c = '#fff', size = 22) { this.w.push({ text, x, y, t: 0, c, size }); if (this.w.length > 5) this.w.shift(); }
+  step(dt) { for (const q of this.p) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 260 * dt; } this.p = this.p.filter(q => q.t > 0); for (const q of this.w) q.t += dt; this.w = this.w.filter(q => q.t < 1.1); }
+  draw(c, th, s) {
+    for (const q of this.p) { const r = q.r * Math.min(1, q.t * 4); if (q.c === '#fff') blob(c, q.x, q.y, r + 1.4, r + 1.4, th.track); blob(c, q.x, q.y, r, r, q.c); }
+    c.textAlign = 'center'; c.lineJoin = 'round';
+    this.w.forEach((q, i) => { c.save(); c.translate(s.x, s.y - SIZE - 16 - s.z - q.t * 34 - (this.w.length - 1 - i) * 23); const k = Math.min(1, q.t * 8); c.scale(k, k); c.globalAlpha = Math.min(1, (1.1 - q.t) * 4); c.font = `${q.size}px "Lilita One",sans-serif`; c.lineWidth = 7; c.strokeStyle = INK; c.strokeText(q.text, 0, 0); c.fillStyle = q.c; c.fillText(q.text, 0, 0); c.restore(); });
+  }
+}

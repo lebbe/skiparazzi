@@ -1,0 +1,51 @@
+# Skiparazzi
+
+A mobile ski game with a new mountain every day. Drag to steer, release to jump, tap in the air to flip, and stay ahead of the paparazzo for as long as you can. The run ends in a Polaroid you can share.
+
+Plain JavaScript and canvas. No build step, no dependencies, no server, no tracking. Scores stay in the player's own browser.
+
+## Run it
+
+```sh
+npm start      # serves the folder; any static file server will do
+npm test       # checks 200 days of courses, needs Node 20 or later
+```
+
+Opening `index.html` straight from disk does not work, because browsers block JavaScript modules there.
+
+Add `?debug` to the address to reach the running game as `window.skiparazzi` in the console.
+
+## Deploy
+
+Upload the folder to any static host, served over HTTPS. Sharing the photo as a file needs HTTPS. The address printed on the Polaroid is set in `js/share.js` (`HOME`), and in the `og:image` tag in `index.html`.
+
+## How it fits together
+
+| File | What it does |
+| --- | --- |
+| `js/sim.js` | The rules and all tuning numbers. Fixed 60 steps a second, no drawing. |
+| `js/course.js` | Builds the day's course from its number, and the bot that test-skis it. |
+| `js/scene.js` | Draws the mountain, for the game and for the Polaroid. |
+| `js/skier.js`, `js/paparazzo.js` | The two characters: poseable rigs that render to canvas or SVG. |
+| `js/share.js` | Polaroid, share text and challenge links. |
+| `js/daily.js` | Day number, attempts, best score and streak. |
+| `js/sound.js` | Synthesised sound effects. |
+| `js/main.js` | Touch input, game loop and screens. |
+
+Course #1 is 22 December 2026, and the course changes at local midnight.
+
+**Changing `course.js` or the speeds in `sim.js` changes every course, including today's.** Release such changes at midnight, or give the generator a new version from a given day.
+
+## Fairness rules the tests protect
+
+- The same day gives the same course.
+- There is always a crash-free route to the finish.
+- A ramp never lands you on a tree or a rock.
+- Every crevasse can be hopped at 80 % of full speed.
+- Flashes are at least 2.5 seconds apart, for players with photosensitive epilepsy.
+
+## Known limits
+
+Scores are not verified, so a challenge link can be faked. A global leaderboard needs a server that replays the run.
+
+Fonts: Lilita One, Nunito and Permanent Marker, licences in `fonts/`.

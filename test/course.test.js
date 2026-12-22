@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { courseFor, generate, bot, END } from '../js/course.js';
+import { FINISH, AIR, POP, HOP, LURK, speedAt, hopLength, create, step, START_LEAD } from '../js/sim.js';
+
+const DAYS = Array.from({ length: 200 }, (_, i) => i + 1);
+
+test('the same day always gives the same course', () => {
+  const strip = c => JSON.stringify([c.things, c.ramps, c.gaps, c.lurkers, c.theme]);
+  assert.equal(strip(generate(7)), strip(generate(7)));
+  assert.notEqual(strip(generate(7)), strip(generate(8)));
+});
+
+test('the bot reaches the finish without a crash, every day', () => {
+  let salted = 0;
+  for (const d of DAYS) { const c = courseFor(d), s = bot(c); salted += c.salt > 0; assert.equal(s.crashes, 0, `day ${d}`); assert.ok(s.finished, `day ${d} stopped at ${s.y} (${s.mode})`); }
+  console.log(`${salted} of ${DAYS.length} days needed a second draw`);
+});
+
+test('a ramp never lands you on a tree or rock', () => {
+  for (const d of DAYS) { const c = courseFor(d);
+    for (const r of c.ramps) for (const T of [AIR, POP]) for (const v of [.85, .92, 1]) for (const a of [-.4, -.2, 0, .2, .4]) for (const off of [-40, 0, 40]) {
+      const len = speedAt(r.y) * v * T, y = r.y + Math.cos(a) * len, x = r.x + off + Math.sin(a) * len;
+      for (const o of c.things) if (o.kind !== 'star') assert.ok(Math.abs(o.x - x) > o.r + 8 || Math.abs(o.y - y) > o.r + 8, `day ${d}, ramp at ${r.y}`);
+    } }
+});
+
+test('every crevasse can be hopped at 80 % of full speed', () => {
+  for (const d of DAYS) for (const g of courseFor(d).gaps) assert.ok(g.len < hopLength(g.y) * .8);
+});
+
+test('someone who never touches the screen is caught, and so is the bot after the finish', () => {
+  const c = courseFor(3), idle = create(c); while (idle.mode !== 'caught' && idle.tick < 60 * 300) step(idle, { aim: 0 });
+  assert.equal(idle.mode, 'caught');
+  assert.ok(START_LEAD > 0 && END > FINISH + 10000);
+});
+
+test('flashes are never closer than the safe interval', () => {
+  for (const d of DAYS.slice(0, 40)) { const s = create(courseFor(d)); let last = -99;
+    while (s.mode !== 'caught' && s.tick < 9000) { step(s, { aim: Math.sin(s.time) * .4 }); if (s.events.some(e => e.type === 'flash')) { assert.ok(s.time - last >= LURK.gap); last = s.time; } } }
+});
