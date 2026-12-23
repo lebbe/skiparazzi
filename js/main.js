@@ -2,7 +2,7 @@ import { courseFor } from './course.js';
 import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD } from './sim.js';
 import { drawScene, Effects } from './scene.js';
 import { dayNumber, msToNext, load, save, today, record, albumOf } from './daily.js';
-import { ENDINGS, pick, earned, TOTAL } from './endings.js';
+import { ENDINGS, pick, TOTAL } from './endings.js';
 import { HAZARDS } from './hazards.js';
 import { withLesson, say, TOP, JUMP } from './tutorial.js';
 import * as gallery from './album.js';
@@ -95,10 +95,10 @@ async function finish() {
   $('say').hidden = true; const missed = lesson !== null; $('again').textContent = missed ? 'Try again' : 'Ski again';
   const run = s, tries = missed ? 0 : store.tries, old = store.best, score = Math.floor(run.score), best = !missed && record(store, score);
   const album = albumOf(store), ending = forced || missed && ENDINGS.find(e => e.cause === 'tutorial') || pick(run, album, store.lastPhoto), fresh = !album[ending.id], info = details(run, day, tries, ending);
-  if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; if (!missed) store.lastPhoto = ending.id; const extra = missed ? [] : earned(run).filter(e => !album[e.id]); for (const e of extra) album[e.id] = { ...details(run, day, tries, e), seen: 0 }; save(store);
+  if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; if (!missed) store.lastPhoto = ending.id; save(store);
   const c = await polaroid(run, info, ending); if (s !== run) return;
   photo = c; photo.words = text(info); photo.url = missed ? siteURL() : link(day, score); show($('photo'), c); const count = Object.keys(album).length;
-  $('album').textContent = `${extra.length ? `${extra.length + 1} new photos! ` : ending.rare || ending.bonus && fresh ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${ending.name}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${ending.name}. ${num(score)} points, ${num(metres(run))} metres${tries ? `, try ${tries}` : ''}.`;
+  $('album').textContent = `${fresh && (ending.rare || ending.bonus) ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${ending.name}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${ending.name}. ${num(score)} points, ${num(metres(run))} metres${tries ? `, try ${tries}` : ''}.`;
   const dare = challenge(), v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
   v.children[1].textContent = dare && score <= dare ? `Friend: ${num(dare)}. Your best: ${num(store.best)}.` : best && old ? `Up from ${num(old)}` : `Best today: ${num(store.best)} on try ${store.bestTry}`;
   if (missed) { v.children[0].textContent = 'So close to the start!'; v.children[1].textContent = 'Let go just before the edge'; }

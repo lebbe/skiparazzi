@@ -273,19 +273,26 @@ export const ENDINGS = [
 export const byId = Object.fromEntries(ENDINGS.map(e => [e.id, e]));
 export const TOTAL = ENDINGS.length;
 
-// Collected everything? Those pictures are hers however the run ends.
-export const earned = s => [s.course?.beers && s.beers === s.course.beers && byId.apresski, s.course?.stars && s.stars === s.course.stars && byId.superstar, s.course?.beers && s.beers >= s.course.beers / 2 && byId.chic].filter(Boolean);
+// Which photo does a run give? One, and only one the run has qualified for:
+// what stopped her decides the ordinary ones, what she achieved adds more, and now and then luck adds a rare one.
+export function qualified(s, album = {}, rand = Math.random) {
+  const cause = s.by === 'gap' ? 'gap' : s.felled || 'slope', c = s.course || {}, all = k => c[k] > 0 && s[k] === c[k];
+  let list = ENDINGS.filter(e => e.cause === cause && !e.rare); if (!list.length) list = ENDINGS.filter(e => e.cause === 'slope');
+  if (c.beers && s.beers >= c.beers / 2) list.push(byId.chic);
+  if (s.finished) list.push(byId.podium);
+  if (all('beers')) list.push(byId.apresski);
+  if (all('stars')) list.push(byId.superstar);
+  if (s.by !== 'gap') list.push(...ENDINGS.filter(e => e.cause === 'any' && rand() < e.rare));
+  if (!album.party && ENDINGS.every(e => e.id === 'party' || album[e.id])) list.push(byId.party); // the very last one
+  return list;
+}
+// How hard a photo is to come by: 0 is what every run gives
+const HARD = { chic: 1, podium: 2, apresski: 3, superstar: 5, party: 6 }, hard = e => HARD[e.id] ?? (e.rare ? 4 + (1 - e.rare) / 2 : e.id === 'plain' ? -1 : 0);
 
-// Which picture does this run get? Rare ones first, then whatever goes with the last thing that knocked her over.
-// Pictures not found yet are three times as likely, and the same one never comes twice in a row if there is a choice.
+// Never one she already has if there is a new one, and of several new ones the most common.
 export function pick(s, album = {}, last = '', rand = Math.random) {
-  if (!album.party && ENDINGS.every(e => e.id === 'party' || e.cause === 'tutorial' || e.bonus || album[e.id])) return byId.party;
-  const won = earned(s), first = won.find(e => !album[e.id]); if (first) return first; if (won.length && rand() < .35) return won[Math.floor(rand() * won.length)];
-  if (s.finished && s.by !== 'gap' && rand() < (album.podium ? .25 : .7)) return byId.podium;
-  if (s.by !== 'gap') for (const e of ENDINGS) if (e.rare && e.cause === 'any' && rand() < e.rare) return e;
-  const cause = s.by === 'gap' ? 'gap' : s.felled || 'slope';
-  let pool = ENDINGS.filter(e => e.cause === cause && !e.rare); if (!pool.length) pool = ENDINGS.filter(e => e.cause === 'slope');
-  if (pool.length > 1) pool = pool.filter(e => e.id !== last);
-  const w = pool.map(e => (album[e.id] ? 1 : 3) * (e.id === 'plain' ? 2 : 1)); let r = rand() * w.reduce((a, b) => a + b);
-  return pool.find((e, i) => (r -= w[i]) < 0) || pool[0];
+  const list = qualified(s, album, rand), fresh = list.filter(e => !album[e.id]), least = Math.min(...fresh.map(hard));
+  let pool = fresh.length ? fresh.filter(e => hard(e) === least) : list;
+  if (!fresh.length && pool.length > 1) pool = pool.filter(e => e.id !== last);
+  return pool[Math.floor(rand() * pool.length)];
 }

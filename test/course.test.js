@@ -93,10 +93,10 @@ test('every course has at least five photographers, all aiming on screen', () =>
 });
 
 test('photos fit what brought her down, and rare ones are rare', async () => {
-  const { pick, ENDINGS } = await import('../js/endings.js'); let ufo = 0; const N = 20000;
+  const { pick, ENDINGS } = await import('../js/endings.js'); let ufo = 0; const N = 20000, seen = Object.fromEntries(ENDINGS.filter(e => e.cause === 'slope').map(e => [e.id, {}]));
   for (const cause of new Set(ENDINGS.map(e => e.cause))) { if (['any', 'gap', 'finish', 'all', 'tutorial', 'stars', 'beers', 'togo'].includes(cause)) continue;
     for (let i = 0; i < 500; i++) { const e = pick({ by: 'flash', felled: cause }); assert.ok(e.cause === cause || e.rare, `${cause} gave ${e.id}`); } }
-  for (let i = 0; i < N; i++) { assert.equal(pick({ by: 'gap', felled: 'snow' }).cause, 'gap'); ufo += pick({ by: 'chaser' }).id === 'ufo'; }
+  for (let i = 0; i < N; i++) { assert.equal(pick({ by: 'gap', felled: 'snow' }).cause, 'gap'); ufo += pick({ by: 'chaser' }, seen).id === 'ufo'; }
   assert.ok(ufo / N > .018 && ufo / N < .032);
   assert.equal(new Set(ENDINGS.map(e => e.id)).size, ENDINGS.length); for (const e of ENDINGS) assert.ok(e.name && e.hint && e.cause, e.id);
 });
@@ -105,11 +105,9 @@ test('an album from before the photo album survives', async () => {
   const { albumOf } = await import('../js/daily.js'), store = { found: ['bats', 'snow'] }; assert.deepEqual(Object.keys(albumOf(store)), ['bats', 'snow']); assert.equal(store.found, undefined);
 });
 
-test('there are forty photos, one from the tutorial and three for collectors, every hazard has three, and the last one waits for the rest', async () => {
-  const { pick, ENDINGS } = await import('../js/endings.js'), { ALL } = await import('../js/hazards.js');
+test('there are forty photos, one from the tutorial and three for collectors, and every hazard has three', async () => {
+  const { ENDINGS } = await import('../js/endings.js'), { ALL } = await import('../js/hazards.js');
   assert.equal(ENDINGS.length, 44); for (const k of ALL) assert.equal(ENDINGS.filter(e => e.cause === k).length, 3, k);
-  const all = Object.fromEntries(ENDINGS.filter(e => e.id !== 'party' && e.cause !== 'tutorial' && !e.bonus).map(e => [e.id, {}])); assert.equal(pick({ by: 'flash' }, all).id, 'party');
-  delete all.ufo; for (let i = 0; i < 2000; i++) assert.notEqual(pick({ by: 'flash', finished: true }, all).id, 'party');
 });
 
 test('every hazard turns up equally often, three a day', async () => {
@@ -154,10 +152,23 @@ test('the tutorial leaves time to read: a slow pupil with a second of delay gets
 test('every course has forty stars, beers on bar days, and none of either past the finish', () => {
   for (const d of DAYS) { const c = courseFor(d), all = c.things.filter(o => o.kind === 'star'); assert.equal(all.filter(o => !o.mug).length, STARS, `day ${d}`); assert.equal(c.stars, STARS); assert.equal(c.beers > 0, c.today.includes('bar'), `day ${d}: ${c.beers} beers`); assert.ok(all.every(o => o.y < FINISH)); }
 });
-test('collecting everything earns its own photo, however the run ends', async () => {
-  const { pick, earned } = await import('../js/endings.js'), course = { stars: 40, beers: 12 };
-  assert.notEqual(pick({ by: 'gap', stars: 3, beers: 5, course }).id, 'chic'); assert.equal(pick({ by: 'gap', stars: 40, beers: 3, course }).id, 'superstar'); assert.equal(pick({ by: 'flash', stars: 39, beers: 12, course }).id, 'apresski'); assert.equal(earned({ stars: 40, beers: 12, course }).length, 3); assert.equal(pick({ by: 'flash', stars: 40, beers: 12, course }).id, 'apresski'); assert.equal(pick({ by: 'flash', stars: 9, beers: 6, course }).id, 'chic');
-  assert.equal(earned({ stars: 39, beers: 0, course: { stars: 40, beers: 0 } }).length, 0);
+test('the photo rules: only what the run qualified for, new before old, the most common of the new', async () => {
+  const { pick, qualified, ENDINGS } = await import('../js/endings.js'), course = { stars: 40, beers: 12 }, no = () => .999, have = (...skip) => Object.fromEntries(ENDINGS.filter(e => !skip.includes(e.id)).map(e => [e.id, {}]));
+  const best = { by: 'flash', finished: true, stars: 40, beers: 12, course }, ids = (s, a) => qualified(s, a, no).map(e => e.id);
+  // only what she did
+  assert.deepEqual(ids({ by: 'flash', felled: 'snow', stars: 39, beers: 5, course }), ['snow']); assert.deepEqual(ids({ by: 'flash', felled: 'snow', stars: 0, beers: 0, course: { stars: 40, beers: 0 } }), ['snow']);
+  assert.deepEqual(ids({ ...best, felled: 'snow' }), ['snow', 'chic', 'podium', 'apresski', 'superstar']);
+  // several new ones: the most common first, one run at a time
+  const album = { party: {}, falsestart: {} }, order = []; for (let i = 0; i < 5; i++) { const e = pick({ ...best, felled: 'snow' }, album, '', no); album[e.id] = {}; order.push(e.id); } assert.deepEqual(order, ['snow', 'chic', 'podium', 'apresski', 'superstar']);
+  assert.equal(pick({ by: 'flash' }, {}).id, 'plain');
+  // never an old one while there is a new one, whatever luck says
+  for (const id of ['moose', 'podium', 'superstar', 'chic', 'apresski']) for (let i = 0; i < 200; i++) assert.equal(pick(best, have(id, 'party'), 'plain').id, id);
+  // nothing new: one of those the run qualified for, and not the same as last time
+  for (let i = 0; i < 500; i++) { const e = pick({ by: 'gap', felled: 'snow' }, have(), 'bats'); assert.equal(e.cause, 'gap'); assert.notEqual(e.id, 'bats'); }
+});
+test('the last photo waits for every single other one', async () => {
+  const { pick, ENDINGS } = await import('../js/endings.js');
+  for (const e of ENDINGS) if (e.id !== 'party') { const all = Object.fromEntries(ENDINGS.filter(q => q !== e && q.id !== 'party').map(q => [q.id, {}])); for (let i = 0; i < 50; i++) assert.notEqual(pick({ by: 'flash', finished: true }, all).id, 'party', `without ${e.id}`); all[e.id] = {}; assert.equal(pick({ by: 'gap' }, all).id, 'party'); }
 });
 
 test('caught at any moment after hitting a tree, she is photographed as the snowwoman', () => {
