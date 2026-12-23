@@ -78,7 +78,7 @@ export function generate(day, salt = 0) {
         while (xx < 275) { if (Math.abs(xx - px) > 52) { const q = rand(), kind = q < .56 ? 'table' : q < .8 ? 'barrel' : 'tuba'; things.push({ kind, bar: 1, x: xx, y: yy + R(-9, 9), s: 1, r: kind === 'table' ? 25 : 13, tall: kind === 'tuba' ? 44 : 13, look: Math.floor(rand() * 4) }); } xx += R(84, 118); }
         if (r % 2) things.push({ kind: 'star', mug: 1, x: px, y: yy }); }
     }
-    if (h.kind === 'cannon') { h.cx = Math.max(-275, Math.min(275, path(h.y + 200) + h.side * 165)); things.push({ kind: 'cannon', x: h.cx, y: h.y + 200, s: 1, r: 26, tall: 60, side: h.side }); for (let i = 0; i < 9; i++) { const yy = h.y + 70 + i * 44, xx = path(yy) - h.side * R(92, 150); if (Math.abs(xx) < 300) tree(xx, yy, { s: R(.55, .75) }); } keep.push([h.y, h.y + h.len]); }
+    if (h.kind === 'cannon') { h.cx = Math.max(-275, Math.min(275, path(h.y + 200) + h.side * 165)); things.push({ kind: 'cannon', x: h.cx, y: h.y + 200, s: 1, r: 26, tall: 60, side: h.side }); for (let i = 0; i < 9; i++) { const yy = h.y + 70 + i * 44, xx = path(yy) - h.side * R(66, 118); if (Math.abs(xx) < 300) tree(xx, yy, { s: R(.55, .75) }); } keep.push([h.y, h.y + h.len]); }
   }
   for (const z of zones) {
     const n = z.kind === 'stars' ? 9 : Math.round((z.b - z.a) / (z.kind === 'forest' ? 17 : 34));

@@ -22,5 +22,5 @@ export function hazardsFor(day) {
   const n = ALL.length, round = Math.floor(day / n), i = day % n, a = shuffle(ALL, round);
   return [...new Set([a[i], a[(i + 3) % n], a[(i + 5) % n], ...a])].slice(0, 3);
 }
-export const WIND = { a: 60, b: 420, push: 165 };
+export const WIND = { a: 60, b: 420, push: 230 };
 export const blowing = time => (time * .8) % 1 < .6;
