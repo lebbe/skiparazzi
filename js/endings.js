@@ -208,7 +208,7 @@ export const ENDINGS = [
     put(c, 260, 900, 1.5, 0, () => { for (const x of [-90, -50, 60, 100]) limb(c, [[x, -90], [x, -8]], '#fff', 22, 14); shape(c, 'M-130 -180C-150 -80 -100 -70 0 -70C110 -70 150 -90 130 -180Q0 -210 -130 -180Z', '#fff', 11); flat(c, 'M-100 -178C-110 -120 -60 -110 -40 -140C-30 -170 -60 -186 -100 -178ZM40 -186C30 -130 90 -120 110 -150C120 -176 80 -188 40 -186Z', INK); put(c, 140, -200, 1, 8, () => { for (const s of [-1, 1]) { shape(c, `M${s * 34} -20C${s * 60} -36 ${s * 76} -20 ${s * 70} -6C${s * 56} 2 ${s * 40} -4 ${s * 32} -8Z`, '#fff', 8); shape(c, `M${s * 22} -36Q${s * 26} -62 ${s * 42} -64Q${s * 40} -44 ${s * 34} -32Z`, '#e8d6a8', 7); } shape(c, 'M-36 -20C-34 -50 34 -50 36 -20C38 20 34 60 0 60C-34 60 -38 20 -36 -20Z', '#fff', 10); shape(c, 'M-34 34C-34 14 34 14 34 34C38 62 20 70 0 70C-20 70 -38 62 -34 34Z', '#ffb3b8', 8); for (const s of [-1, 1]) { oval(c, s * 15, -8, 9, 11, '#fff', 5); oval(c, s * 17, -8, 4, 5, INK, 0); oval(c, s * 13, 42, 5, 6, INK, 0); } }); });
     put(c, 480, 960, 1, -4, () => { line(c, 'M0 20V-90', INK, 30); line(c, 'M0 20V-90', '#a8683a', 14); shape(c, 'M-170 -190H130L180 -145L130 -100H-170Z', '#ffe14d', 11); words(c, 'SKI RESORT 14 KM', -152, -126, 50, '#fff', undefined, 280); }); } },
 
-  { id: 'ufo', cause: 'any', hint: 'Look up. Rarely.', name: 'Close encounter', rare: 1 / 40, heads: ['Out of this world exclusive!', 'She finally lost him'], draw(c, scene) {
+  { id: 'ufo', cause: 'any', hint: 'Look up. Rarely.', name: 'Close encounter', rare: 1, heads: ['Out of this world exclusive!', 'She finally lost him'], draw(c, scene) {
     scene(); c.globalAlpha = .66; c.fillStyle = '#140f45'; c.fillRect(0, 0, 1000, 1000); c.globalAlpha = 1; for (let i = 0; i < 40; i++) oval(c, (i * 397) % 1000, (i * i * 53 + i * 91) % 540, 2 + i % 4, 2 + i % 4, '#fff', 0);
     c.globalAlpha = .5; flat(c, 'M360 190H640L860 960H140Z', '#c8ffb0'); c.globalAlpha = .45; flat(c, 'M430 190H570L700 960H300Z', '#f4ffd9'); c.globalAlpha = 1; oval(c, 500, 950, 330, 34, '#e9ffd0', 0);
     her(c, { ...Skier.POSES.trick, mouth: 'oh', hairUp: 88 }, 490, 850, 500, -9); ufo(c, 500, 175); him(c, { ...Paparazzo.POSES.pants, bare: 0, hip: 26, hatUp: 60, camY: -34, mouth: 'open' }, 865, 985, 1.7, -1); } },
@@ -258,11 +258,11 @@ export const ENDINGS = [
     shape(c, 'M60 790H360V1020H60Z', '#c5cbe0', 13); shape(c, 'M640 830H940V1020H640Z', '#d9975a', 13); shape(c, 'M345 690H655V1020H345Z', '#ffd23c', 14); words(c, '1', 462, 880, 160, '#fff'); words(c, '2', 172, 940, 120, '#fff'); words(c, '3', 756, 965, 110, '#fff');
     put(c, 210, 792, 1.7, 0, () => cast.dog(c, { sit: 1 })); him(c, { ...Paparazzo.POSES.pants, mouth: 'open', hatUp: 6, handLy: -40, handRy: -40, handLx: -40, handRx: 40 }, 790, 832, 1.9); her(c, { ...Skier.POSES.pose, gear: 0, mouth: 'open', heading: 0, handRx: 58, handRy: -120 }, 490, 705, 560);
     put(c, 603, 105, 1.25, 8, () => { line(c, 'M0 70V104', INK, 26); line(c, 'M0 70V104', '#ffcf3f', 13); line(c, 'M-46 0C-90 -4 -84 52 -34 46M46 0C90 -4 84 52 34 46', INK, 24); line(c, 'M-46 0C-90 -4 -84 52 -34 46M46 0C90 -4 84 52 34 46', '#ffcf3f', 11); shape(c, 'M-50 -28H50C52 40 30 72 0 74C-30 72 -52 40 -50 -28Z', '#ffcf3f', 11); shape(c, 'M-36 102H36V122H-36Z', '#b97a12', 9); flat(c, 'M-34 -14H-18C-18 20 -10 40 0 54C-22 46 -34 20 -34 -14Z', '#fff2a8'); }); } },
-  { id: 'corrupt', cause: 'any', rare: 1 / 45, name: 'Photo.bmp', hint: 'Have you tried turning it off?', heads: ['Please insert disk 2 of 7', 'It worked on his computer'], draw(c, scene) {
+  { id: 'corrupt', cause: 'any', rare: 1, name: 'Photo.bmp', hint: 'Have you tried turning it off?', heads: ['Please insert disk 2 of 7', 'It worked on his computer'], draw(c, scene) {
     scene(); her(c, { ...Skier.POSES.pose }, 480, 960, 820); const k = c.canvas.width / 1000; for (let i = 0; i < 15; i++) { const y = 60 + (i * 137) % 880, h = 18 + (i * 53) % 54, dx = ((i * 97) % 260) - 130; c.drawImage(c.canvas, 0, y * k, 1000 * k, h * k, dx, y, 1000, h); } c.globalAlpha = .8; for (let i = 0; i < 26; i++) { c.fillStyle = ['#00ffcc', '#ff00c8', '#c6ff2e', '#0033ff', '#000'][i % 5]; c.fillRect((i * 211) % 960, (i * i * 71) % 940, 40 + (i * 37) % 130, 14 + (i * 13) % 26); } c.globalAlpha = 1;
     const box = (x, y, w, h, t, a, b) => { c.fillStyle = INK; c.fillRect(x - 6, y - 6, w + 12, h + 12); c.fillStyle = '#c9c9d6'; c.fillRect(x, y, w, h); c.fillStyle = '#fff'; c.fillRect(x, y, w, 7); c.fillRect(x, y, 7, h); c.fillStyle = '#6a3fd0'; c.fillRect(x + 12, y + 14, w - 24, 52); c.fillStyle = '#fff'; c.font = '800 32px Nunito,sans-serif'; c.fillText(t, x + 26, y + 51); c.fillStyle = INK; c.font = '800 34px Nunito,sans-serif'; c.fillText(a, x + 150, y + 130); c.fillText(b, x + 150, y + 176); oval(c, x + 78, y + 142, 42, 42, '#ee1c36', 8); line(c, `M${x + 62} ${y + 126}l32 32m0 -32l-32 32`, '#fff', 12); };
     box(90, 150, 640, 230, 'photo.bmp', 'This picture has fallen', 'and cannot get up.'); box(210, 470, 700, 330, 'photo.bmp', 'Not enough memory to', 'show this much blonde.'); c.fillStyle = '#e4e4ee'; c.fillRect(330, 700, 200, 66); c.fillRect(590, 700, 200, 66); c.lineWidth = 7; c.strokeStyle = INK; c.strokeRect(330, 700, 200, 66); c.strokeRect(590, 700, 200, 66); c.fillStyle = INK; c.font = '800 34px Nunito,sans-serif'; c.fillText('OK', 404, 745); c.fillText('Also OK', 626, 745); } },
-  { id: 'boyband', cause: 'any', rare: 1 / 45, name: 'The Flash Boys', hint: 'Matching white suits. Four of them.', heads: ['Number one in eleven ski resorts', 'Their hit: Quit Playing Cards With My Skis'], draw(c) {
+  { id: 'boyband', cause: 'any', rare: 1, name: 'The Flash Boys', hint: 'Matching white suits. Four of them.', heads: ['Number one in eleven ski resorts', 'Their hit: Quit Playing Cards With My Skis'], draw(c) {
     const g = c.createLinearGradient(0, 0, 0, 1000); g.addColorStop(0, '#2743c9'); g.addColorStop(1, '#a9e6ff'); c.fillStyle = g; c.fillRect(0, 0, 1000, 1000); c.globalAlpha = .45; for (const x of [120, 370, 620, 870]) flat(c, `M${x} -20L${x - 190} 1000H${x + 190}Z`, '#fff'); c.globalAlpha = 1; flat(c, 'M0 850Q500 790 1000 850V1000H0Z', '#dff4ff');
     [[118, 2.25, -4], [300, 2.3, 5], [705, 2.3, -5], [885, 2.25, 4]].forEach(([x, k, a], i) => put(c, x, 880, k, a, () => cast.person(c, { suit: '#ffffff', suit2: '#dfe9ff', pants: '#ffffff', glove: '#f0b48c', skin: '#f0b48c', boot: '#c5cbe0', hair: ['#4a2c2a', '#e8c04a', '#4a2c2a', '#b4442a'][i], tash: 1, mullet: i % 2, shades: i === 2 ? '#7a35e0' : '', hat: i === 3 ? 'band' : '', hatC: '#dfe9ff', mouth: i % 2 ? 'grin' : 'flat', head: a, arms: [[[-18, -128], [62, -88]], [[-60, -90], [20, -126]], [[-22, -122], [66, -176]], [[-60, -88], [22, -122]]][i] })));
     her(c, { ...Skier.POSES.pose, gear: 0, heading: 0, mouth: 'open', handRx: 70, handRy: -92 }, 500, 965, 660); c.textAlign = 'center'; words(c, 'THE FLASH BOYS', 500, 165, 118, '#fff', undefined, 900); c.textAlign = 'left'; } },
@@ -275,6 +275,12 @@ export const TOTAL = ENDINGS.length;
 
 // Which photo does a run give? One, and only one the run has qualified for:
 // what stopped her decides the ordinary ones, what she achieved adds more, and now and then luck adds a rare one.
+export const FEATS = ['chic', 'podium', 'apresski', 'superstar']; // photos that take skill, the finest last
+const isLuck = e => e.cause === 'any', LUCKY = ENDINGS.filter(isLuck), OTHERS = ENDINGS.filter(e => !isLuck(e) && e.id !== 'party');
+
+// Luck grows with the album: none with an empty one, certain when only the lucky ones are left. Once she has them all they are just rare.
+export const luck = (album = {}) => LUCKY.every(e => album[e.id]) ? 1 / 40 : (OTHERS.filter(e => album[e.id]).length / OTHERS.length) ** 3;
+
 export function qualified(s, album = {}, rand = Math.random) {
   const cause = s.by === 'gap' ? 'gap' : s.felled || 'slope', c = s.course || {}, all = k => c[k] > 0 && s[k] === c[k];
   let list = ENDINGS.filter(e => e.cause === cause && !e.rare); if (!list.length) list = ENDINGS.filter(e => e.cause === 'slope');
@@ -282,17 +288,15 @@ export function qualified(s, album = {}, rand = Math.random) {
   if (s.finished) list.push(byId.podium);
   if (all('beers')) list.push(byId.apresski);
   if (all('stars')) list.push(byId.superstar);
-  if (s.by !== 'gap') list.push(...ENDINGS.filter(e => e.cause === 'any' && rand() < e.rare));
+  if (rand() < luck(album)) { const left = LUCKY.filter(e => !album[e.id]), from = left.length ? left : LUCKY; list.push(from[Math.floor(rand() * from.length)]); }
   if (!album.party && ENDINGS.every(e => e.id === 'party' || album[e.id])) list.push(byId.party); // the very last one
   return list;
 }
-// How hard a photo is to come by: 0 is what every run gives
-const HARD = { chic: 1, podium: 2, apresski: 3, superstar: 5, party: 6 }, hard = e => HARD[e.id] ?? (e.rare ? 4 + (1 - e.rare) / 2 : e.id === 'plain' ? -1 : 0);
 
-// Never one she already has if there is a new one, and of several new ones the most common.
+// Never one she already has if there is a new one. Of several new ones: the finest feat, or else the most common.
 export function pick(s, album = {}, last = '', rand = Math.random) {
-  const list = qualified(s, album, rand), fresh = list.filter(e => !album[e.id]), least = Math.min(...fresh.map(hard));
-  let pool = fresh.length ? fresh.filter(e => hard(e) === least) : list;
-  if (!fresh.length && pool.length > 1) pool = pool.filter(e => e.id !== last);
-  return pool[Math.floor(rand() * pool.length)];
+  const list = qualified(s, album, rand), fresh = list.filter(e => !album[e.id]), feat = fresh.filter(e => FEATS.includes(e.id)).sort((a, b) => FEATS.indexOf(b.id) - FEATS.indexOf(a.id))[0];
+  if (feat) return feat;
+  if (fresh.length) { const common = fresh.filter(e => !isLuck(e)), pool = common.length ? common : fresh; return pool.find(e => e.id === 'plain') || pool[Math.floor(rand() * pool.length)]; }
+  const pool = list.length > 1 ? list.filter(e => e.id !== last) : list; return pool[Math.floor(rand() * pool.length)];
 }
