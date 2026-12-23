@@ -94,7 +94,7 @@ test('every course has at least five photographers, all aiming on screen', () =>
 
 test('photos fit what brought her down, and rare ones are rare', async () => {
   const { pick, ENDINGS } = await import('../js/endings.js'); let ufo = 0; const N = 20000;
-  for (const cause of new Set(ENDINGS.map(e => e.cause))) { if (cause === 'any' || cause === 'gap') continue;
+  for (const cause of new Set(ENDINGS.map(e => e.cause))) { if (['any', 'gap', 'finish', 'all'].includes(cause)) continue;
     for (let i = 0; i < 500; i++) { const e = pick({ by: 'flash', felled: cause }); assert.ok(e.cause === cause || e.rare, `${cause} gave ${e.id}`); } }
   for (let i = 0; i < N; i++) { assert.equal(pick({ by: 'gap', felled: 'snow' }).cause, 'gap'); ufo += pick({ by: 'chaser' }).id === 'ufo'; }
   assert.ok(ufo / N > .018 && ufo / N < .032);
@@ -103,4 +103,16 @@ test('photos fit what brought her down, and rare ones are rare', async () => {
 
 test('an album from before the photo album survives', async () => {
   const { albumOf } = await import('../js/daily.js'), store = { found: ['bats', 'snow'] }; assert.deepEqual(Object.keys(albumOf(store)), ['bats', 'snow']); assert.equal(store.found, undefined);
+});
+
+test('there are forty photos, every hazard has three, and the last one waits for the rest', async () => {
+  const { pick, ENDINGS } = await import('../js/endings.js'), { ALL } = await import('../js/hazards.js');
+  assert.equal(ENDINGS.length, 40); for (const k of ALL) assert.equal(ENDINGS.filter(e => e.cause === k).length, 3, k);
+  const all = Object.fromEntries(ENDINGS.filter(e => e.id !== 'party').map(e => [e.id, {}])); assert.equal(pick({ by: 'flash' }, all).id, 'party');
+  delete all.ufo; for (let i = 0; i < 2000; i++) assert.notEqual(pick({ by: 'flash', finished: true }, all).id, 'party');
+});
+
+test('every hazard turns up equally often, three a day', async () => {
+  const { ALL, hazardsFor } = await import('../js/hazards.js'), n = {}; for (let d = 8; d < 8 + 80; d++) { const h = hazardsFor(d); assert.equal(new Set(h).size, 3); for (const k of h) n[k] = (n[k] || 0) + 1; }
+  for (const k of ALL) assert.equal(n[k], 30);
 });

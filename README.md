@@ -8,7 +8,7 @@ Plain JavaScript and canvas. No build step, no dependencies, no server, no track
 
 ```sh
 npm start      # serves the folder; any static file server will do
-npm test       # checks 200 days of courses, needs Node 20 or later
+npm test       # checks the rules and the courses, needs Node 20 or later
 ```
 
 Opening `index.html` straight from disk does not work, because browsers block JavaScript modules there.
@@ -27,6 +27,8 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | --- | --- |
 | `js/sim.js` | The rules and all tuning numbers. Fixed 60 steps a second, no drawing. |
 | `js/course.js` | Builds the day's course from its number, and the bot that test-skis it. |
+| `js/hazards.js` | What else is on the mountain, how it moves, and which three it is today. |
+| `js/cast.js` | Draws everyone else: boarders, tourists, tuba players, the dog. |
 | `js/scene.js` | Draws the mountain, for the game and for the Polaroid. |
 | `js/skier.js`, `js/paparazzo.js` | The two characters: poseable rigs that render to canvas or SVG. |
 | `js/snowwoman.js` | What she looks like after a crash. |
@@ -35,13 +37,21 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/art.js` | Small drawing kit shared by game and photos. |
 | `js/share.js` | Polaroid, share text and challenge links. |
 | `js/daily.js` | Day number, attempts, best score and streak. |
-| `js/sound.js` | Synthesised sound effects. |
+| `js/sound.js` | Synthesised sound effects and a eurodance tune. |
 | `js/version.js` | The version shown on screen, and the update button. |
 | `js/main.js` | Touch input, game loop and screens. |
 
 Course #1 is 22 December 2026, and the course changes at local midnight.
 
 **Changing `course.js` or the speeds in `sim.js` changes every course, including today's.** Raise `RULES` in `daily.js` if old scores no longer compare. Release such changes at midnight, or give the generator a new version from a given day.
+
+## Hazards and photos
+
+Each day draws three of the eight hazards in `js/hazards.js`: the après-ski terrace, the snowboard gang, paparazzi in disguise, snowplough tourists, a runaway ski lift, a St Bernard, a snow groomer and a snow cannon. Within every eight days each one turns up three times.
+
+There are forty photos. The last thing that knocked her over (`s.felled`) decides which ones a run can give, so players can go hunting for the ones they miss. `js/endings.js` is the full list, with spoilers.
+
+**After any change to `sim.js`, `course.js` or `hazards.js`, run `npm run salts`.** It lets the test skier find a safe course for every day and stores the answer in `js/salts.js`, so phones do not have to. The table covers 730 days. After that the phone works it out itself.
 
 ## Fairness rules the tests protect
 

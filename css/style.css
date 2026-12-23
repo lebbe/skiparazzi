@@ -46,7 +46,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 #gallery h2{font:400 26px/1 "Lilita One",sans-serif;margin:0}
 #tally{flex:1;font-size:16px;color:var(--sun)}
 #close{min-height:44px;font-size:17px}
-#wall{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 14px calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;align-content:start;touch-action:pan-y}
+#wall{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 14px calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;grid-auto-rows:max-content;align-content:start;touch-action:pan-y}
 #wall button{display:block;min-height:0;padding:7px 7px 8px;border-radius:3px;background:#fffdf8;font:800 13px/1.2 Nunito,sans-serif;color:var(--ink);text-align:center;box-shadow:0 5px 0 #241765;position:relative}
 #wall button:nth-child(3n+1){transform:rotate(-1.6deg)}#wall button:nth-child(3n){transform:rotate(1.4deg)}
 #wall .rare{background:#ffd84a}

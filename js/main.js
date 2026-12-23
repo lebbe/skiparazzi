@@ -89,8 +89,14 @@ const albumButton = () => { $('open').textContent = `Photo album ${Object.keys(a
 $('open').onclick = $('album').onclick = () => { sound.unlock(); gallery.open(albumOf(store), () => save(store)); };
 $('again').onclick = () => { sound.unlock(); again(); };
 $('share').onclick = async e => { const b = e.currentTarget, r = await share(photo, photo.words, photo.url); if (r !== 'cancelled') { b.textContent = { shared: 'Shared!', copied: 'Text copied', failed: 'Hold the photo to save' }[r]; setTimeout(() => { b.textContent = 'Share photo'; }, 2200); } };
-const speaker = () => { $('mute').innerHTML = `<svg viewBox="0 0 28 28" fill="none" stroke="#1c1235" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5v7h5l7 6v-19l-7 6z" fill="#fff"/>${store.muted ? '<path d="M20.5 11l5 6M25.500 11l-5 6"/>' : '<path d="M20 10q3 4 0 8M23.500 7q5.500 7 0 14"/>'}</svg>`; $('mute').setAttribute('aria-pressed', !store.muted); };
-$('mute').onclick = () => { store.muted = !store.muted; save(store); sound.unlock(); sound.mute(store.muted); speaker(); };
+// the button goes round: everything, no music, silence
+if (!store.sound) store.sound = store.muted ? 'off' : 'all';
+const speaker = () => {
+  store.muted = store.sound === 'off'; sound.mute(store.muted); sound.wantMusic(store.sound === 'all');
+  $('mute').innerHTML = `<svg viewBox="0 0 28 28" fill="none" stroke="#1c1235" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${store.sound === 'all' ? '<path d="M9.5 21V7l13-3v14" /><ellipse cx="6.800" cy="21" rx="3.200" ry="2.600" fill="#fff"/><ellipse cx="19.800" cy="18" rx="3.200" ry="2.600" fill="#fff"/>' : `<path d="M4 10.5v7h5l7 6v-19l-7 6z" fill="#fff"/>${store.muted ? '<path d="M20.5 11l5 6M25.500 11l-5 6"/>' : '<path d="M20 10q3 4 0 8M23.500 7q5.500 7 0 14"/>'}`}</svg>`;
+  $('mute').setAttribute('aria-label', { all: 'Sound and music on', fx: 'Sound on, music off', off: 'Sound off' }[store.sound]);
+};
+$('mute').onclick = () => { store.sound = { all: 'fx', fx: 'off', off: 'all' }[store.sound]; save(store); sound.unlock(); speaker(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { sound.rest(true); if (state === 'run') { state = 'pause'; finger = null; $('pause').hidden = false; } } else if (state !== 'pause') { sound.rest(false); last = 0; } });
 
 const shown = {}, put = (id, v) => { if (shown[id] !== v) { shown[id] = v; $(id).textContent = v; } };
@@ -106,7 +112,7 @@ function paint(k) {
 }
 function frame(now) {
   requestAnimationFrame(frame); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
-  if (state === 'end' || state === 'pause' || gallery.isOpen()) return;
+  if (state === 'end' || state === 'pause' || gallery.isOpen()) { sound.music(false); return; }
   if (state === 'run') {
     if (keys.ArrowLeft || keys.ArrowRight) input.aim += ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0) - input.aim) * Math.min(1, dt * 9);
     acc += dt; while (acc >= DT && state === 'run') {
@@ -116,6 +122,7 @@ function frame(now) {
     sound.glide(s.sp / 470, s.steer, s.mode === 'ski'); hud();
   } else if (state === 'start') { s.time += dt; } else caughtT += dt;
   if (state !== 'run') sound.glide(0, 0, false);
+  sound.music(state === 'run', state === 'run' ? Math.min(1, (mult(s) - 1) / 4 + (s.mode === 'air' ? .25 : 0)) : 0);
   fx.step(dt); shake = Math.max(0, shake - dt * 3); if (glare > 0) { glare = Math.max(0, glare - dt * 2.2); $('glare').style.opacity = glare; }
   camX += ((state === 'caught' ? s.x : Math.max(-190, Math.min(190, s.x))) - camX) * Math.min(1, dt * 7);
   paint(state === 'run' ? acc / DT : 1);
@@ -126,7 +133,7 @@ $('version').textContent = `v${VERSION}`;
 async function check() { const v = await newer(); if (v && (state === 'start' || state === 'end')) { $('update').textContent = `Update to v${v}`; $('update').hidden = false; } }
 $('update').onclick = e => { e.currentTarget.textContent = 'Updating'; update(); };
 
-reset(); albumButton(); speaker(); check(); sound.mute(!!store.muted);
+reset(); albumButton(); speaker(); check();
 $('today').textContent = `Today: ${course.today.map(k => HAZARDS[k].name).join(', ')}`;
 $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
 { const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }
