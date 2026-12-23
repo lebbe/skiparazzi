@@ -1,7 +1,7 @@
 // Who and what else is on the mountain today. Pure rules: where things are, how they move, how big they are.
 // parts() gives the moving pieces t seconds after the player set them off (or by the clock, for things that never stop).
 export const HAZARDS = {
-  bar: { name: 'après-ski terrace', len: 520 },
+  bar: { name: 'Apres ski bar', len: 520 },
   boarders: { name: 'snowboard gang', len: 460, near: 400, yard: 215, call: 'DUDE!',
     parts: (h, t) => [0, 1, 2].map(i => { const q = t - i * .34; return { i, x: h.x + h.side * (-235 + 215 * q), y: h.y + 60 * q + i * 32, r: 11, tall: 40, dir: h.side }; }) },
   disguise: { name: 'paparazzi in disguise', len: 560 },

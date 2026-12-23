@@ -2,7 +2,7 @@ import { courseFor } from './course.js';
 import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD } from './sim.js';
 import { drawScene, Effects } from './scene.js';
 import { dayNumber, msToNext, load, save, today, record, albumOf } from './daily.js';
-import { ENDINGS, pick, TOTAL } from './endings.js';
+import { ENDINGS, pick, earned, TOTAL } from './endings.js';
 import { HAZARDS } from './hazards.js';
 import { withLesson, say, TOP, JUMP } from './tutorial.js';
 import * as gallery from './album.js';
@@ -12,7 +12,7 @@ import { details, polaroid, show, share, shareLabel, holdTip, text, link, siteUR
 
 const $ = id => document.getElementById(id), stage = $('stage'), cv = $('view'), ctx = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, num = n => Math.floor(n).toLocaleString('en-US');
-const AHEAD = 455, WIDE = 390; // world units: everyone sees equally far down the hill
+const WIDE = 390, HIGH = .32; // world units across the screen, and how far down it she stands
 let day, course, store = load(), s, fx = new Effects(), state = 'start', W = 1, H = 1, scale = 1, cx = 0, cy = 0;
 let last = 0, acc = 0, forced = null, caughtT = 0, shake = 0, glare = 0, camX = 0, photo = null, endAt = 0;
 const input = { aim: 0, jump: false };
@@ -25,7 +25,7 @@ function reset() { newDay(); s = create(lesson === null ? course : withLesson(co
 
 function resize() {
   const d = Math.min(devicePixelRatio || 1, 2); W = stage.clientWidth; H = stage.clientHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d);
-  scale = Math.min(W / WIDE, H / 660) * d; cx = cv.width / 2; cy = Math.max(cv.height * .3, cv.height - AHEAD * scale); $('say').style.top = `${(cy + 46 * scale) / d}px`; paint(1);
+  scale = Math.min(W / WIDE, H / 660) * d; cx = cv.width / 2; cy = cv.height * HIGH; $('say').style.top = `${(cy + 46 * scale) / d}px`; paint(1);
 }
 
 // ---- thumb: hold and drag to steer, let go to jump ----
@@ -77,8 +77,8 @@ function guide() {
 const buzz = p => { if (!calm && !store.muted) navigator.vibrate?.(p); };
 function react(e) {
   sound.play(e);
-  const big = { ramp: 1, pop: 1, finish: 1, blur: 1, dog: 1 }[e.type];
-  if (e.pts) { if (e.type === 'star') fx.sparks(e.x, e.y - e.z - 12); else fx.word(`${e.label} +${num(e.pts)}`, 0, 0, big ? '#ffe14d' : '#ffffff', big ? 25 : 20); }
+  const big = { ramp: 1, pop: 1, finish: 1, blur: 1, dog: 1, all: 1 }[e.type];
+  if (e.pts) { if (e.type === 'star') fx.sparks(e.x, e.y - e.z - 12); else if (e.type !== 'all' || !fx.sparks(e.x, e.y - 30)) fx.word(`${e.label} +${num(e.pts)}`, 0, 0, big ? '#ffe14d' : '#ffffff', big ? 25 : 20); }
   if (e.type === 'land') { fx.snow(e.x, e.y, e.big ? 16 : 7, e.big ? 130 : 80); if (e.big) shake = .5; }
   if (e.type === 'hop' || e.type === 'ramp' || e.type === 'pop') fx.snow(e.x, e.y, 6);
   if (e.type === 'hooked') { fx.word('GOING UP!', 0, 0, '#ff8d92', 25); fx.snow(e.x, e.y, 12); shake = .7; buzz(50); }
@@ -95,10 +95,10 @@ async function finish() {
   $('say').hidden = true; const missed = lesson !== null; $('again').textContent = missed ? 'Try again' : 'Ski again';
   const run = s, tries = missed ? 0 : store.tries, old = store.best, score = Math.floor(run.score), best = !missed && record(store, score);
   const album = albumOf(store), ending = forced || missed && ENDINGS.find(e => e.cause === 'tutorial') || pick(run, album, store.lastPhoto), fresh = !album[ending.id], info = details(run, day, tries, ending);
-  if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; if (!missed) store.lastPhoto = ending.id; save(store);
+  if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; if (!missed) store.lastPhoto = ending.id; const extra = missed ? [] : earned(run).filter(e => !album[e.id]); for (const e of extra) album[e.id] = { ...details(run, day, tries, e), seen: 0 }; save(store);
   const c = await polaroid(run, info, ending); if (s !== run) return;
   photo = c; photo.words = text(info); photo.url = missed ? siteURL() : link(day, score); show($('photo'), c); const count = Object.keys(album).length;
-  $('album').textContent = `${ending.rare ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${ending.name}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${ending.name}. ${num(score)} points, ${num(metres(run))} metres${tries ? `, try ${tries}` : ''}.`;
+  $('album').textContent = `${extra.length ? `${extra.length + 1} new photos! ` : ending.rare || ending.bonus && fresh ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${ending.name}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${ending.name}. ${num(score)} points, ${num(metres(run))} metres${tries ? `, try ${tries}` : ''}.`;
   const dare = challenge(), v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
   v.children[1].textContent = dare && score <= dare ? `Friend: ${num(dare)}. Your best: ${num(store.best)}.` : best && old ? `Up from ${num(old)}` : `Best today: ${num(store.best)} on try ${store.bestTry}`;
   if (missed) { v.children[0].textContent = 'So close to the start!'; v.children[1].textContent = 'Let go just before the edge'; }
@@ -123,7 +123,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sou
 
 const shown = {}, put = (id, v) => { if (shown[id] !== v) { shown[id] = v; $(id).textContent = v; } };
 function hud() {
-  put('score', num(s.score)); put('dist', `${num(metres(s))} m`); const m = mult(s); $('mult').hidden = m < 2; put('mult', `x${m}`);
+  put('score', num(s.score)); put('dist', `${num(metres(s))} m`); put('stars', `${s.stars}/${s.course.stars}`); $('beerbox').hidden = !s.course.beers; put('beers', `${s.beers}/${s.course.beers}`); const m = mult(s); $('mult').hidden = m < 2; put('mult', `x${m}`);
   const l = Math.max(0, lead(s)), near = l < 260; $('lead').firstElementChild.style.transform = `scaleX(${Math.min(1, l / MAX_LEAD)})`; $('lead').classList.toggle('near', near);
   put('leadtext', near ? 'He is right behind you!' : s.finished ? 'He is getting faster' : s.y < 1800 ? 'Lead on the paparazzo' : '');
 }

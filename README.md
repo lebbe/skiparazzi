@@ -48,9 +48,9 @@ Course #1 is 22 December 2026, and the course changes at local midnight.
 
 ## Hazards and photos
 
-Each day draws three of the eight hazards in `js/hazards.js`: the après-ski terrace, the snowboard gang, paparazzi in disguise, snowplough tourists, a runaway ski lift, a St Bernard, a snow groomer and a snow cannon. Within every eight days each one turns up three times.
+Each day draws three of the eight hazards in `js/hazards.js`: the Apres ski bar, the snowboard gang, paparazzi in disguise, snowplough tourists, a runaway ski lift, a St Bernard, a snow groomer and a snow cannon. Within every eight days each one turns up three times.
 
-There are forty photos, plus one that only the tutorial can give. The last thing that knocked her over (`s.felled`) decides which ones a run can give, so players can go hunting for the ones they miss. `js/endings.js` is the full list, with spoilers.
+There are forty photos, plus one that only the tutorial can give and three for collectors: every star, every beer, and half the beers to go. The last thing that knocked her over (`s.felled`) decides which ones a run can give, so players can go hunting for the ones they miss. `js/endings.js` is the full list, with spoilers.
 
 **After any change to `sim.js`, `course.js` or `hazards.js`, run `npm run salts`.** It lets the test skier find a safe course for every day and stores the answer in `js/salts.js`, so phones do not have to. The table covers 730 days. After that the phone works it out itself.
 

@@ -1,7 +1,7 @@
 globalThis.Path2D ||= class {};
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { courseFor as build, generate, bot, END } from '../js/course.js';
+import { courseFor as build, generate, bot, END, STARS } from '../js/course.js';
 import { SALTS } from '../js/salts.js';
 import { FINISH, AIR, POP, LURK, untilFlash, speedAt, hopLength, create, step, START_LEAD } from '../js/sim.js';
 
@@ -15,7 +15,7 @@ test('the same day always gives the same course', () => {
 });
 
 test('the bot reaches the finish without a crash, on a sample of days', () => {
-  for (let d = 1; d <= SALTS.length; d += 12) { const s = bot(courseFor(d)); assert.equal(s.crashes, 0, `day ${d}: run npm run salts`); assert.ok(s.finished, `day ${d} stopped at ${s.y} (${s.mode})`); }
+  for (let d = 1; d <= SALTS.length; d += 12) { const s = bot(courseFor(d)); assert.equal(s.crashes, 0, `day ${d}: run npm run salts`); assert.ok(s.finished, `day ${d} stopped at ${s.y} (${s.mode})`); assert.equal(s.stars, STARS); assert.equal(s.beers, s.course.beers); }
 });
 
 test('the table of safe courses covers at least a year', () => assert.ok(SALTS.length >= 365));
@@ -94,7 +94,7 @@ test('every course has at least five photographers, all aiming on screen', () =>
 
 test('photos fit what brought her down, and rare ones are rare', async () => {
   const { pick, ENDINGS } = await import('../js/endings.js'); let ufo = 0; const N = 20000;
-  for (const cause of new Set(ENDINGS.map(e => e.cause))) { if (['any', 'gap', 'finish', 'all', 'tutorial'].includes(cause)) continue;
+  for (const cause of new Set(ENDINGS.map(e => e.cause))) { if (['any', 'gap', 'finish', 'all', 'tutorial', 'stars', 'beers', 'togo'].includes(cause)) continue;
     for (let i = 0; i < 500; i++) { const e = pick({ by: 'flash', felled: cause }); assert.ok(e.cause === cause || e.rare, `${cause} gave ${e.id}`); } }
   for (let i = 0; i < N; i++) { assert.equal(pick({ by: 'gap', felled: 'snow' }).cause, 'gap'); ufo += pick({ by: 'chaser' }).id === 'ufo'; }
   assert.ok(ufo / N > .018 && ufo / N < .032);
@@ -105,10 +105,10 @@ test('an album from before the photo album survives', async () => {
   const { albumOf } = await import('../js/daily.js'), store = { found: ['bats', 'snow'] }; assert.deepEqual(Object.keys(albumOf(store)), ['bats', 'snow']); assert.equal(store.found, undefined);
 });
 
-test('there are forty photos and one from the tutorial, every hazard has three, and the last one waits for the rest', async () => {
+test('there are forty photos, one from the tutorial and three for collectors, every hazard has three, and the last one waits for the rest', async () => {
   const { pick, ENDINGS } = await import('../js/endings.js'), { ALL } = await import('../js/hazards.js');
-  assert.equal(ENDINGS.length, 41); for (const k of ALL) assert.equal(ENDINGS.filter(e => e.cause === k).length, 3, k);
-  const all = Object.fromEntries(ENDINGS.filter(e => e.id !== 'party' && e.cause !== 'tutorial').map(e => [e.id, {}])); assert.equal(pick({ by: 'flash' }, all).id, 'party');
+  assert.equal(ENDINGS.length, 44); for (const k of ALL) assert.equal(ENDINGS.filter(e => e.cause === k).length, 3, k);
+  const all = Object.fromEntries(ENDINGS.filter(e => e.id !== 'party' && e.cause !== 'tutorial' && !e.bonus).map(e => [e.id, {}])); assert.equal(pick({ by: 'flash' }, all).id, 'party');
   delete all.ufo; for (let i = 0; i < 2000; i++) assert.notEqual(pick({ by: 'flash', finished: true }, all).id, 'party');
 });
 
@@ -149,4 +149,13 @@ test('the tutorial leaves time to read: a slow pupil with a second of delay gets
   const s = create(withLesson(courseFor(2))); s.y = s.py = TOP; const said = []; let crashes = 0;
   while (s.mode !== 'caught' && s.y < EDGE_Y - 80 && s.tick < 6000) { said.push(say(s, true)); const q = said[Math.max(0, said.length - 60)]; step(s, { aim: q?.arrow ? q.arrow * .8 : 0, jump: false }); if (s.events.some(e => e.type === 'crash')) crashes++; }
   assert.equal(crashes, 0); assert.ok(Math.abs(s.x) < 200, `x ${s.x}`);
+});
+
+test('every course has forty stars, beers on bar days, and none of either past the finish', () => {
+  for (const d of DAYS) { const c = courseFor(d), all = c.things.filter(o => o.kind === 'star'); assert.equal(all.filter(o => !o.mug).length, STARS, `day ${d}`); assert.equal(c.stars, STARS); assert.equal(c.beers > 0, c.today.includes('bar'), `day ${d}: ${c.beers} beers`); assert.ok(all.every(o => o.y < FINISH)); }
+});
+test('collecting everything earns its own photo, however the run ends', async () => {
+  const { pick, earned } = await import('../js/endings.js'), course = { stars: 40, beers: 12 };
+  assert.notEqual(pick({ by: 'gap', stars: 3, beers: 5, course }).id, 'chic'); assert.equal(pick({ by: 'gap', stars: 40, beers: 3, course }).id, 'superstar'); assert.equal(pick({ by: 'flash', stars: 39, beers: 12, course }).id, 'apresski'); assert.equal(earned({ stars: 40, beers: 12, course }).length, 3); assert.equal(pick({ by: 'flash', stars: 40, beers: 12, course }).id, 'apresski'); assert.equal(pick({ by: 'flash', stars: 9, beers: 6, course }).id, 'chic');
+  assert.equal(earned({ stars: 39, beers: 0, course: { stars: 40, beers: 0 } }).length, 0);
 });

@@ -1,6 +1,8 @@
 import { drawScene } from './scene.js';
 import { metres } from './sim.js';
 import { dayNumber } from './daily.js';
+import { mug } from './cast.js';
+import { flat } from './art.js';
 
 const HOME = 'https://skiparazzi.blurt.trade/';
 const onSite = /(^|\.)(blurt\.trade|github\.io)$/.test(location.hostname); // elsewhere, links point to HOME
@@ -21,7 +23,7 @@ export function headline(s) {
 const localDate = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 // What is written on the frame. This is also what the album remembers.
 export function details(s, day, tries, ending) {
-  return { day, tries, score: Math.floor(s.score), m: metres(s), theme: s.course.theme, on: localDate(),
+  return { day, tries, score: Math.floor(s.score), m: metres(s), stars: s.stars, of: s.course.stars, beers: s.beers, ofBeers: s.course.beers, theme: s.course.theme, on: localDate(),
     head: ending.heads ? ending.heads[s.tick % ending.heads.length] : headline(s) };
 }
 
@@ -47,15 +49,23 @@ export async function polaroid(s, info, ending) {
   x.drawImage(snap(s, ending, A, info.on), B, B); x.strokeStyle = 'rgba(28,18,53,.25)'; x.lineWidth = 2; x.strokeRect(B, B, A, A);
   const fit = (t, size, font, max) => { do x.font = `${size}px ${font}`; while (x.measureText(t).width > max && (size -= 2) > 20); };
   x.textBaseline = 'alphabetic'; x.fillStyle = '#1c1235'; fit(info.head, 66, '"Permanent Marker",cursive', A); x.fillText(info.head, B, B + A + 84);
-  if (info.day) { const line = `#${info.day}   ${num(info.score)} pts   ${num(info.m)} m   ${info.tries ? `try ${info.tries}` : 'warm-up'}`; x.fillStyle = '#5a4d78'; fit(line, 44, '"Permanent Marker",cursive', A); x.fillText(line, B, B + A + 152); }
+  if (info.day) { const line = `#${info.day}   ${num(info.score)} pts   ${num(info.m)} m   ${info.tries ? `try ${info.tries}` : 'warm-up'}`; const took = info.tries ? loot(x, info, W - B, B + A + 152) : 0; x.fillStyle = '#5a4d78'; fit(line, 44, '"Permanent Marker",cursive', A - took - 10); x.fillText(line, B, B + A + 152); }
   x.fillStyle = '#ee1c36'; x.font = '800 40px Nunito,sans-serif'; x.fillText(niceURL(), B, H - 48);
   x.textAlign = 'right'; x.fillStyle = '#1c1235'; x.font = '44px "Lilita One",sans-serif'; x.fillText('Skiparazzi', W - B, H - 46);
   return c;
 }
 
+const STAR = 'M0 -20L5.900 -7L20 -6L9 4L12.500 18L0 10.500L-12.500 18L-9 4L-20 -6L-5.900 -7Z';
+// "31/40" and a star, and the same for beers on days with a bar. Drawn right-aligned; returns the width it took.
+function loot(x, i, right, y) {
+  let at = right; x.save(); x.font = '42px "Permanent Marker",cursive'; x.lineCap = x.lineJoin = 'round';
+  for (const [n, of, pic] of [[i.beers, i.ofBeers, () => mug(x, at - 24, y + 3, .95)], [i.stars, i.of, () => { x.save(); x.translate(at - 21, y - 15); x.lineWidth = 7; x.strokeStyle = '#1c1235'; x.stroke(new Path2D(STAR)); flat(x, STAR, '#ffd21f'); x.restore(); }]]) if (of) { pic(); at -= 52; x.textAlign = 'right'; x.fillStyle = '#1c1235'; x.fillText(`${n}/${of}`, at, y); at -= x.measureText(`${n}/${of}`).width + 24; }
+  x.restore(); return right - at;
+}
+
 export const link = (day, score) => `${siteURL()}#beat-${Math.floor(score)}-day-${day}`;
 // Short on purpose: the headline and the rest are on the picture
-export const text = i => i.tries === 0 ? 'I didn\'t even make it to the start line in Skiparazzi. Can you?' : i.day ? `${num(i.score)} points in Skiparazzi #${i.day}. ${i.day === dayNumber() ? 'Beat me:' : 'Try today\'s course:'}` : 'Skiparazzi, a new mountain every day:';
+export const text = i => i.tries === 0 ? 'I didn\'t even make it to the start line in Skiparazzi. Can you?' : i.day ? `${num(i.score)} points${i.of ? `, ${i.stars}/${i.of} ⭐` : ''}${i.ofBeers ? ` ${i.beers}/${i.ofBeers} 🍺` : ''} in Skiparazzi #${i.day}. ${i.day === dayNumber() ? 'Beat me:' : 'Try today\'s course:'}` : 'Skiparazzi, a new mountain every day:';
 
 // Some browsers can only pass on text. There the button says so, and holding the photo does the rest.
 const files = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();

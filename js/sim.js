@@ -17,7 +17,7 @@ export function create(course) {
   return {
     course: { hazards: [], ...course }, tick: 0, time: 0, mode: 'ski', x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, vx: 0, vy: 0, sp: 150, steer: 0, sway: 0,
     at: 0, airT: 0, airH: 0, rest: 0, want: 0, hold: 0, safe: 0, crashY: 0, crashX: 0,
-    chaser: -START_LEAD, over: 0, finished: false, score: 0, combo: 0, comboT: 0, by: '', crashes: 0, hit: null, felled: '', haz: {}, dog: null, wind: 0, flat: false, nextHaz: 0, shed: [], snowed: false, lastFlash: -9, lurker: null,
+    chaser: -START_LEAD, over: 0, finished: false, score: 0, combo: 0, comboT: 0, by: '', crashes: 0, hit: null, felled: '', haz: {}, dog: null, wind: 0, flat: false, nextHaz: 0, shed: [], snowed: false, lastFlash: -9, lurker: null, stars: 0, beers: 0,
     trail: [], events: [], next: 0, nextRamp: 0, nextGap: 0
   };
 }
@@ -122,7 +122,8 @@ export function step(s, input) {
   for (let i = s.next; i < c.things.length && c.things[i].y < s.y + 40; i++) {
     const o = c.things[i], dx = Math.abs(o.x - s.x), dy = Math.abs(o.y - s.y);
     if (o.kind === 'star') {
-      if (dx < 27 && dy < 24 && (s.mode === 'ski' || s.mode === 'air') && !s['s' + i]) { s['s' + i] = 1; award(s, 'star', o.mug ? 50 : 25, ''); }
+      if (dx < 32 && dy < 24 && (s.mode === 'ski' || s.mode === 'air') && !s['s' + i]) { s['s' + i] = 1; award(s, 'star', o.mug ? 50 : 25, '');
+        if (o.mug) { if (++s.beers === c.beers) award(s, 'all', 500, 'ALL THE BEERS!'); } else if (++s.stars === c.stars) award(s, 'all', 1000, 'ALL THE STARS!'); }
       continue;
     }
     if (s.mode === 'ski' || (s.mode === 'air' && s.z < o.tall)) {

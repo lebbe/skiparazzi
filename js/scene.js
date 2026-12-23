@@ -128,7 +128,7 @@ export function drawScene(c, s, view, opt = {}) {
   const th0 = s.course.things; let lo = 0, hi = th0.length; while (lo < hi) { const m = (lo + hi) >> 1; th0[m].y < T - 8 ? lo = m + 1 : hi = m; }
   for (let i = lo; i < th0.length && th0[i].y < B + 120; i++) {
     const o = th0[i];
-    if (o.kind === 'star') { if (!s['s' + i]) add(o.lift ? o.y + 200 : o.y, () => { const b = Math.sin(now * 5 + i) * 2, up = o.lift ? 74 : 12; if (!o.lift) blob(c, o.x, o.y + 3, 8, 2.6, th.shade); c.save(); c.translate(o.x, o.y - up + b); c.scale(1 - .22 * Math.abs(Math.sin(now * 3 + i)), 1); if (o.mug) cast.mug(c, 0, 14, .62); else both(c, S.star, '#ffd21f', 5); c.restore(); }); continue; }
+    if (o.kind === 'star') { if (!s['s' + i]) add(o.lift ? o.y + 200 : o.y, () => { const b = Math.sin(now * 5 + i) * 2, up = o.lift ? 74 : 12; if (!o.lift) blob(c, o.x, o.y + 3, 8, 2.6, th.shade); c.save(); c.translate(o.x, o.y - up + b); c.scale(1 - .22 * Math.abs(Math.sin(now * 3 + i)), 1); if (o.mug) cast.mug(c, 0, 14, .85); else both(c, S.star, '#ffd21f', 5); c.restore(); }); continue; }
     if (o.x < L - 50 || o.x > R + 50) continue;
     if (big && o.y > s.y && o.y - s.y < 120 && Math.abs(o.x - s.x) < 58) continue; // nothing blocks the photo
     if (o.lurker !== undefined) {

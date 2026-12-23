@@ -43,6 +43,7 @@ const FX = {
   count: () => tone(620, 620, .1, .16, 'square'), back: () => tone(300, 600, .25, .14, 'sine'),
   dodge: () => tone(600, 1000, .12, .12, 'square'), dog: () => { tone(320, 180, .12, .3, 'sawtooth'); tone(300, 160, .14, .3, 'sawtooth', .2); }, gust: () => hiss(900, .7, .45, 'bandpass'), hooked: () => { tone(300, 900, .5, .2, 'sawtooth'); hiss(1800, .2, .3, 'bandpass'); },
   cover: () => { hiss(380, .35, .9); tone(130, 60, .2, .25, 'sine'); }, shake: () => { for (let i = 0; i < 4; i++) hiss(2600, .06, .22, 'bandpass', i * .06); }, pants: () => { tone(950, 190, .42, .16, 'sine'); tone(120, 90, .12, .25, 'triangle', .43); },
+  all: () => [659, 784, 988, 1319, 1568].forEach((f, i) => tone(f, f, .22, .15, 'square', i * .08)),
   crash: () => { hiss(500, .5, .8); tone(180, 50, .35, .35); }, fall: () => tone(1100, 110, .9, .2, 'sine'), finish: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .25, .15, 'square', i * .1)),
   caught: e => { if (e.by !== 'flash') FX.flash(); [392, 370, 349, 262].forEach((f, i) => tone(f, f, i > 2 ? .6 : .2, .16, 'sawtooth', .25 + i * .2)); }
 };
