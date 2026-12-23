@@ -1,7 +1,7 @@
 // The photo album: every picture there is, with the missing ones as question marks and a hint.
 import { ENDINGS, TOTAL } from './endings.js';
 import { create } from './sim.js';
-import { snap, polaroid, show, share, text, link, siteURL } from './share.js';
+import { snap, polaroid, show, share, shareLabel, holdTip, text, link, siteURL } from './share.js';
 import { dayNumber } from './daily.js';
 
 const $ = id => document.getElementById(id), num = n => n.toLocaleString('en-US');
@@ -32,7 +32,7 @@ function paint(cv) {
   cv.width = cv.height = size; cv.getContext('2d').drawImage(p, 0, 0);
 }
 async function enlarge(e) {
-  const i = infoOf(e); album[e.id].seen = 1; keep(); shown = null; const c = await polaroid(stage(e, i.theme), i, e); c.words = text(i, e); c.url = i.day === dayNumber() ? link(i.day, i.score) : siteURL(); shown = c;
+  const i = infoOf(e); album[e.id].seen = 1; keep(); shown = null; const c = await polaroid(stage(e, i.theme), i, e); c.words = text(i); c.url = i.day === dayNumber() ? link(i.day, i.score) : siteURL(); shown = c;
   const img = $('big').querySelector('img'); show(img, c); img.alt = `Polaroid: ${e.name}`;
   $('big').querySelector('p').textContent = i.day ? `${e.name}. Course #${i.day}, ${num(i.score)} points` : e.name; $('big').hidden = false; history.pushState({ photo: 1 }, '');
 }
@@ -43,4 +43,4 @@ addEventListener('popstate', () => { if (!$('big').hidden) { $('big').hidden = t
 const draw2 = () => document.querySelectorAll('#wall .new').forEach(b => { if (album[b.firstChild.dataset.id].seen) b.classList.remove('new'); });
 $('close').onclick = $('back').onclick = () => history.back();
 $('big').onclick = e => { if (e.target === $('big')) history.back(); };
-$('reshare').onclick = async e => { if (!shown) return; const b = e.currentTarget, r = await share(shown, shown.words, shown.url); if (r !== 'cancelled') { b.textContent = { shared: 'Shared!', copied: 'Text copied', failed: 'Hold the photo to save' }[r]; setTimeout(() => { b.textContent = 'Share photo'; }, 2200); } };
+$('reshare').onclick = async e => { if (!shown) return; const b = e.currentTarget, r = await share(shown, shown.words, shown.url); if (r !== 'cancelled') { b.textContent = { shared: 'Shared!', copied: 'Text copied', failed: 'Hold the photo to save' }[r]; setTimeout(() => { b.textContent = shareLabel; }, 2200); } };

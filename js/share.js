@@ -21,10 +21,8 @@ export function headline(s) {
 const localDate = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 // What is written on the frame. This is also what the album remembers.
 export function details(s, day, tries, ending) {
-  const done = Math.min(10, Math.ceil(s.y / 2000));
   return { day, tries, score: Math.floor(s.score), m: metres(s), theme: s.course.theme, on: localDate(),
-    head: ending.heads ? ending.heads[s.tick % ending.heads.length] : headline(s),
-    log: s.log.slice(0, done).map(i => ICON[i]).join('') + (s.finished ? '🏁' : '') + (s.by === 'gap' ? '🕳️' : '📷') };
+    head: ending.heads ? ending.heads[s.tick % ending.heads.length] : headline(s) };
 }
 
 // The square picture itself, at any size
@@ -55,11 +53,14 @@ export async function polaroid(s, info, ending) {
   return c;
 }
 
-const ICON = ['⬜', '⭐', '💥'];
 export const link = (day, score) => `${siteURL()}#beat-${Math.floor(score)}-day-${day}`;
-export function text(i, ending) {
-  return (i.day ? `Skiparazzi #${i.day}\n${num(i.score)} pts · ${num(i.m)} m · try ${i.tries}\n${i.log}\n` : 'Skiparazzi\n') + `Photo: ${ending.name}${ending.rare ? ' (rare!)' : ''}\n${i.day === dayNumber() ? 'Beat me:' : 'Play today\'s course:'}`;
-}
+// Short on purpose, and the same headline as on the picture
+export const text = i => `“${i.head}”\n` + (i.day ? `${num(i.score)} points in Skiparazzi #${i.day}. ${i.day === dayNumber() ? 'Beat me:' : 'Try today\'s course:'}` : 'Skiparazzi, a new mountain every day:');
+
+// Some browsers can only pass on text. There the button says so, and holding the photo does the rest.
+const files = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
+export const shareLabel = files ? 'Share photo' : navigator.share ? 'Share score' : 'Copy score';
+export const holdTip = !files && matchMedia('(pointer:coarse)').matches;
 export function challenge() { const m = location.hash.match(/^#beat-(\d{1,9})-day-(\d{1,6})$/); return m && +m[2] === dayNumber() ? +m[1] : 0; }
 
 const toFile = c => new Promise(r => c.toBlob(r, 'image/jpeg', .92));

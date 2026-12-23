@@ -17,23 +17,20 @@ export function create(course) {
     course: { hazards: [], ...course }, tick: 0, time: 0, mode: 'ski', x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, vx: 0, vy: 0, sp: 150, steer: 0, sway: 0,
     at: 0, airT: 0, airH: 0, rest: 0, want: 0, hold: 0, safe: 0, crashY: 0, crashX: 0,
     chaser: -START_LEAD, over: 0, finished: false, score: 0, combo: 0, comboT: 0, by: '', crashes: 0, hit: null, felled: '', haz: {}, dog: null, wind: 0, flat: false, nextHaz: 0, shed: [], snowed: false, lastFlash: -9, lurker: null,
-    trail: [], log: Array(10).fill(0), events: [], next: 0, nextRamp: 0, nextGap: 0
+    trail: [], events: [], next: 0, nextRamp: 0, nextGap: 0
   };
 }
 export const mult = s => Math.min(5, 1 + Math.floor(s.combo / 4));
 export const lead = s => s.y - s.chaser;
 export const metres = s => Math.floor(s.y / 10);
 
-const RANK = { clean: 0, style: 1, crash: 2 };
-function mark(s, kind) { const i = Math.min(9, Math.floor(s.y / FINISH * 10)); if (!s.finished) s.log[i] = Math.max(s.log[i], RANK[kind]); }
 function award(s, type, pts, label) {
   const p = pts * mult(s); s.score += p; s.combo++; s.comboT = 4;
-  if (type !== 'star') mark(s, 'style');
   s.events.push({ type, pts: p, label, x: s.x, y: s.y, z: s.z });
 }
 function crash(s, type, past, hit = null, felled = 'snow') {
   s.mode = type === 'fall' ? 'fall' : 'crash'; s.hold = type === 'fall' ? 1.05 : CRASH; s.z = 0; s.hit = hit; s.felled = felled; s.flat = felled === 'groomer'; s.snowed = false; s.sp = 0;
-  s.crashY = past; s.crashX = s.x; s.combo = 0; s.crashes++; mark(s, 'crash'); s.events.push({ type, x: s.x, y: s.y, z: 0 });
+  s.crashY = past; s.crashX = s.x; s.combo = 0; s.crashes++; s.events.push({ type, x: s.x, y: s.y, z: 0 });
 }
 function launch(s, T, H) {
   const a = s.steer * 1.15, v = T > HOP ? Math.max(s.sp, speedAt(s.y) * .85) : s.sp;
@@ -103,7 +100,7 @@ export function step(s, input) {
     for (const m of H.parts(h, H.clock ? s.time : s.haz[k])) {
       const dx = Math.abs(m.x - s.x), dy = Math.abs(m.y - s.y);
       if ((s.mode === 'ski' || (s.mode === 'air' && s.z < m.tall)) && s.safe <= 0 && dx < m.r + 8 && dy < (m.deep || (m.r + 8) * .7)) {
-        if (h.kind === 'hooks') { s.mode = 'drag'; s.hold = 1.1; s.z = 0; s.sp = 0; s.combo = 0; s.crashes++; s.dragSide = h.side; s.felled = 'hooks'; mark(s, 'crash'); s.events.push({ type: 'hooked', x: s.x, y: s.y }); }
+        if (h.kind === 'hooks') { s.mode = 'drag'; s.hold = 1.1; s.z = 0; s.sp = 0; s.combo = 0; s.crashes++; s.dragSide = h.side; s.felled = 'hooks'; s.events.push({ type: 'hooked', x: s.x, y: s.y }); }
         else crash(s, 'crash', h.kind === 'groomer' ? s.y + 4 : s.y + 26, null, h.kind);
         break;
       }

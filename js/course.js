@@ -104,7 +104,7 @@ function habit(s, out) {
   out.aim = Math.max(-1, Math.min(1, Math.atan2(dx, ahead) / 1.15));
   out.jump = s.mode === 'ski' && ((!!g && g.y - s.y < 9 && g.y - s.y > -8) || (!!s.lurker && s.lurker.t > s.lurker.d - .3 && s.lurker.t < s.lurker.d)); return out;
 }
-function copy(s) { const q = { ...s, events: [], trail: quiet, shed: [], log: [...s.log], haz: { ...s.haz } }; if (s.dog) q.dog = { ...s.dog }; if (s.lurker) q.lurker = { ...s.lurker }; return q; }
+function copy(s) { const q = { ...s, events: [], trail: quiet, shed: [], haz: { ...s.haz } }; if (s.dog) q.dog = { ...s.dog }; if (s.lurker) q.lurker = { ...s.lurker }; return q; }
 function busy(s) { for (let k = s.nextHaz; k < s.course.hazards.length; k++) { const h = s.course.hazards[k]; if (h.y > s.y + 460) return false; if ((HAZARDS[h.kind].parts || h.kind === 'cannon') && s.y < h.y + h.len + 120) return true; } return false; }
 function plan(s) {
   let best = null, bestCost = 1e9; const out = { aim: 0, jump: false };
