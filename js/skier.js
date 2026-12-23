@@ -132,7 +132,8 @@ const Skier = (() => {
         const L = s < 0, [x0, y0] = T(s * (he ? 32.5 : 20), he ? -56 : -60.5), A = 38, B = 39;
         let x2 = px + (L ? p.handLx : p.handRx), y2 = py + (L ? p.handLy : p.handRy), dx = x2 - x0, dy = y2 - y0, d = Math.hypot(dx, dy);
         if (d > A + B - 1) { const q = (A + B - 1) / d; dx *= q; dy *= q; x2 = x0 + dx; y2 = y0 + dy; d = A + B - 1; }
-        const e = Math.atan2(dy, dx) - s * Math.acos(Math.max(-1, Math.min(1, (A * A + d * d - B * B) / (2 * A * d))));
+        const bend = he ? Math.max(-1, Math.min(1, (dy + 17) / 13)) : 1; // hands up: his elbows go out and down, to show off
+        const e = Math.atan2(dy, dx) - s * bend * Math.acos(Math.max(-1, Math.min(1, (A * A + d * d - B * B) / (2 * A * d))));
         const ux = Math.cos(e), uy = Math.sin(e), on = u => [x0 + ux * A * u, y0 + uy * A * u], [ex, ey] = on(1);
         return { s, L, x0, y0, x2, y2, ex, ey, ux, uy, on, up: he ? cap(x0, y0, 15.5, ex, ey, 9.4) + bulge(...on(.55), 13.6) : cap(x0, y0, 9.2, ex, ey, 6.4) };
       });
@@ -174,8 +175,8 @@ const Skier = (() => {
       // upper arms grow out of the shoulders: shared outline, then only the armpit edge is inked
       for (const a of arms) {
         fill(a.up, C.skin);
-        const o = (he ? 12.8 : 7.6) + W / 2, ax = -a.s * a.uy * o, ay = a.s * a.ux * o, [x1, y1] = a.on(.42), [x3, y3] = a.on(.95);
-        ink(`M${n(x1 + ax)} ${n(y1 + ay)}L${n(x3 + ax * .92)} ${n(y3 + ay * .92)}`, W);
+        const o = (he ? 12.8 : 7.6) + W / 2, ax = -a.s * a.uy * o, ay = a.s * a.ux * o, [x1, y1] = a.on(he ? .34 : .42), [x3, y3] = a.on(he ? .66 : .95);
+        ink(`M${n(x1 + ax)} ${n(y1 + ay)}L${n(x3 + ax * (he ? 1 : .92))} ${n(y3 + ay * (he ? 1 : .92))}`, W);
         if (he) { det(under(a.x0, a.y0, 14.6, a.ex, a.ey, 9.4, .4, .9), C.skinShade); const [hx1, hy1] = a.on(.5); det(`M${n(hx1 + a.s * a.uy * 5.500 - a.ux * 6)} ${n(hy1 - a.s * a.ux * 5.500 - a.uy * 6)}l${n(a.ux * 11)} ${n(a.uy * 11)}`, null, '#ffe3c4', 3.4); } else
         det(under(a.x0, a.y0, 9.2, a.ex, a.ey, 6.4, .3, .9), C.skinShade);
       }
