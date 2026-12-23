@@ -94,7 +94,7 @@ test('every course has at least five photographers, all aiming on screen', () =>
 
 test('photos fit what brought her down', async () => {
   const { pick, ENDINGS } = await import('../js/endings.js');
-  for (const cause of new Set(ENDINGS.map(e => e.cause))) { if (['any', 'gap', 'finish', 'all', 'tutorial', 'stars', 'beers', 'togo'].includes(cause)) continue;
+  for (const cause of new Set(ENDINGS.map(e => e.cause))) { if (['any', 'gap', 'finish', 'all', 'tutorial', 'stars', 'beers', 'togo', 'clean', 'hot', 'speed'].includes(cause)) continue;
     for (let i = 0; i < 500; i++) { const e = pick({ by: 'flash', felled: cause }); assert.ok(e.cause === cause || e.rare, `${cause} gave ${e.id}`); } }
   assert.equal(new Set(ENDINGS.map(e => e.id)).size, ENDINGS.length); for (const e of ENDINGS) assert.ok(e.name && e.hint && e.cause, e.id);
 });
@@ -103,13 +103,13 @@ test('an album from before the photo album survives', async () => {
   const { albumOf } = await import('../js/daily.js'), store = { found: ['bats', 'snow'] }; assert.deepEqual(Object.keys(albumOf(store)), ['bats', 'snow']); assert.equal(store.found, undefined);
 });
 
-test('there are forty photos, one from the tutorial and three for collectors, and every hazard has three', async () => {
+test('there are sixty photos, and every hazard has three', async () => {
   const { ENDINGS } = await import('../js/endings.js'), { ALL } = await import('../js/hazards.js');
-  assert.equal(ENDINGS.length, 44); for (const k of ALL) assert.equal(ENDINGS.filter(e => e.cause === k).length, 3, k);
+  assert.equal(ENDINGS.length, 60); for (const k of ALL) assert.equal(ENDINGS.filter(e => e.cause === k).length, 3, k);
 });
 
 test('every hazard turns up equally often, three a day', async () => {
-  const { ALL, hazardsFor } = await import('../js/hazards.js'), n = {}; for (let d = 8; d < 8 + 80; d++) { const h = hazardsFor(d); assert.equal(new Set(h).size, 3); for (const k of h) n[k] = (n[k] || 0) + 1; }
+  const { ALL, hazardsFor } = await import('../js/hazards.js'), n = {}; for (let d = ALL.length; d < ALL.length * 11; d++) { const h = hazardsFor(d); assert.equal(new Set(h).size, 3); for (const k of h) n[k] = (n[k] || 0) + 1; }
   for (const k of ALL) assert.equal(n[k], 30);
 });
 
@@ -152,27 +152,27 @@ test('every course has forty stars, beers on bar days, and none of either past t
 });
 test('the photo rules: only what the run qualified for, new before old, the finest feat or else the most common', async () => {
   const { pick, qualified, ENDINGS } = await import('../js/endings.js'), course = { stars: 40, beers: 12 }, no = () => .999, have = (...skip) => Object.fromEntries(ENDINGS.filter(e => !skip.includes(e.id)).map(e => [e.id, {}]));
-  const best = { by: 'flash', finished: true, stars: 40, beers: 12, course }, ids = (s, a) => qualified(s, a, no).map(e => e.id);
+  const best = { by: 'flash', finished: true, stars: 40, beers: 12, course, clean: true, hot: true }, ids = (s, a) => qualified(s, a, no).map(e => e.id);
   // only what she did
   assert.deepEqual(ids({ by: 'flash', felled: 'snow', stars: 39, beers: 5, course }), ['snow']); assert.deepEqual(ids({ by: 'flash', felled: 'snow', stars: 0, beers: 0, course: { stars: 40, beers: 0 } }), ['snow']);
-  assert.deepEqual(ids({ ...best, felled: 'snow' }), ['snow', 'chic', 'podium', 'apresski', 'superstar']);
+  assert.deepEqual(ids({ ...best, felled: 'snow' }), ['snow', 'chic', 'onfire', 'podium', 'cereal', 'apresski', 'superstar']);
   // several new ones: the finest feat first, one run at a time, then the common one
-  const album = { party: {}, falsestart: {} }, order = []; for (let i = 0; i < 5; i++) { const e = pick({ ...best, felled: 'snow' }, album, '', no); album[e.id] = {}; order.push(e.id); } assert.deepEqual(order, ['superstar', 'apresski', 'podium', 'chic', 'snow']);
+  const album = { party: {}, falsestart: {} }, order = []; for (let i = 0; i < 7; i++) { const e = pick({ ...best, felled: 'snow' }, album, '', no); album[e.id] = {}; order.push(e.id); } assert.deepEqual(order, ['superstar', 'cereal', 'apresski', 'podium', 'onfire', 'chic', 'snow']);
   assert.equal(pick({ by: 'flash' }, {}).id, 'plain');
   // never an old one while there is a new one, whatever luck says
-  for (const id of ['moose', 'podium', 'superstar', 'chic', 'apresski']) for (let i = 0; i < 200; i++) assert.equal(pick(best, have(id, 'party'), 'plain').id, id);
+  for (const id of ['moose', 'podium', 'superstar', 'chic', 'apresski', 'cereal', 'onfire']) for (let i = 0; i < 200; i++) assert.equal(pick(best, have(id, 'party'), 'plain').id, id);
   // nothing new, but a feat: the finest one again, even twice in a row
-  for (let i = 0; i < 300; i++) { assert.equal(pick(best, have(), 'superstar').id, 'superstar'); assert.equal(pick({ ...best, stars: 39, beers: 7 }, have(), 'podium').id, 'podium'); assert.equal(pick({ ...best, felled: 'snow' }, have('snow', 'party')).id, 'snow'); }
+  for (let i = 0; i < 300; i++) { assert.equal(pick(best, have(), 'superstar').id, 'superstar'); assert.equal(pick({ ...best, stars: 39, beers: 7, clean: false }, have(), 'podium').id, 'podium'); assert.equal(pick({ ...best, felled: 'snow' }, have('snow', 'party')).id, 'snow'); }
   // nothing new and no feat: one of those the run qualified for, and not the same as last time
   for (let i = 0; i < 500; i++) { const e = pick({ by: 'gap', felled: 'snow' }, have(), 'bats'); assert.ok(['gap', 'any'].includes(e.cause)); assert.notEqual(e.id, 'bats'); }
 });
 test('luck grows with the album, from impossible to certain', async () => {
   const { pick, luck, qualified, FEATS, ENDINGS } = await import('../js/endings.js'), rest = ENDINGS.filter(e => e.cause !== 'any' && e.id !== 'party'), lucky = ENDINGS.filter(e => e.cause === 'any');
-  assert.equal(lucky.length, 3); const album = {}; let before = -1; assert.equal(luck(album), 0);
+  assert.equal(lucky.length, 4); const album = {}; let before = -1; assert.equal(luck(album), 0);
   for (let i = 0; i < 2000; i++) assert.ok(qualified({ by: 'flash' }, {}).every(e => e.cause === 'slope'));
   for (const e of rest) { assert.ok(luck(album) > before); before = luck(album); album[e.id] = {}; } assert.equal(luck(album), 1);
   // only the lucky ones and the last one missing: every run brings a new one, however it ends
-  for (const by of ['gap', 'flash', 'chaser']) { const a = { ...album }, got = []; for (let i = 0; i < 4; i++) { const e = pick({ by }, a); a[e.id] = {}; got.push(e.id); } assert.deepEqual(got.slice(0, 3).sort(), lucky.map(e => e.id).sort()); assert.equal(got[3], 'party'); }
+  for (const by of ['gap', 'flash', 'chaser']) { const a = { ...album }, got = []; for (let i = 0; i < 5; i++) { const e = pick({ by }, a); a[e.id] = {}; got.push(e.id); } assert.deepEqual(got.slice(0, 4).sort(), lucky.map(e => e.id).sort()); assert.equal(got[4], 'party'); }
   assert.ok(luck(Object.fromEntries(ENDINGS.map(e => [e.id, {}]))) < .03);
   // a new common one still goes before a lucky one, and a feat before both
   delete album.moose; for (let i = 0; i < 300; i++) assert.equal(pick({ by: 'flash' }, album).id, 'moose'); delete album.podium; assert.equal(pick({ by: 'flash', finished: true }, album).id, 'podium');
@@ -186,4 +186,20 @@ test('caught at any moment after hitting a tree, she is photographed as the snow
   for (let wait = 1; wait < 80; wait += 3) { const o = { kind: 'tree', x: 0, y: 60, s: .8, r: 9, tall: 44 }, s = create({ things: [o], ramps: [], gaps: [], lurkers: [] }); let n = 0;
     while (s.mode !== 'caught' && s.tick < 300) { if (s.mode === 'crash' && ++n === wait) s.chaser = s.y + 50; step(s, { aim: 0 }); }
     assert.equal(s.mode, 'caught'); assert.equal(s.felled, 'snow'); assert.ok(s.snowed, `after ${wait} ticks`); assert.deepEqual(s.shed, [o]); }
+});
+
+test('a run without a fall, a long time at x5 and a crash at full speed are all noticed', () => {
+  const day = [1, 2, 3, 4, 5, 6].map(d => bot(courseFor(d))); assert.ok(day.every(s => s.clean && !s.fast)); assert.ok(day.some(s => s.hot));
+  const run = (tree, from) => { const s = create({ things: [{ kind: 'tree', x: 0, y: tree, s: .8, r: 9, tall: 44 }], ramps: [], gaps: [], lurkers: [] }); s.y = s.py = from; s.sp = speedAt(from); while (!s.crashes) { s.chaser = s.y - 700; step(s, { aim: 0 }); } return s; };
+  assert.equal(run(12000, 11000).fast, true); assert.equal(run(5000, 4000).fast, false); const s = run(FINISH - 300, FINISH - 900); while (!s.finished) { s.chaser = s.y - 700; step(s, { aim: 0 }); } assert.equal(s.clean, false);
+  const t = create({ things: [], ramps: [], gaps: [], lurkers: [] }); t.combo = 16; for (let i = 0; i < 60 * 16; i++) { t.comboT = 4; t.chaser = t.y - 700; if (i === 600) t.combo = 3; if (i === 610) t.combo = 16; step(t, { aim: 0 }); } assert.equal(t.hot, false, 'a break starts it over');
+});
+test('the ticket waits for the ordinary photos of the same crash', async () => {
+  const { pick } = await import('../js/endings.js'); assert.equal(pick({ by: 'flash', felled: 'snow', fast: true }, {}, '', () => .9).id, 'snow'); assert.equal(pick({ by: 'flash', felled: 'snow', fast: true }, { snow: {} }, '', () => .9).id, 'ticket');
+});
+test('every photo is explained in the album', async () => {
+  const { howTo } = await import('../js/guide.js'), { ENDINGS } = await import('../js/endings.js'); for (const e of ENDINGS) for (const a of [{}, { [e.id]: {} }]) { const t = howTo(e, a, 5); assert.ok(t.length && t.every(q => typeof q === 'string' && q.length > 8 && !/undefined|NaN/.test(q)), `${e.id}: ${t}`); }
+});
+test('children on skis can be hopped, and there is always a gap in the snake', async () => {
+  const { HAZARDS } = await import('../js/hazards.js'); for (let t = 1; t < 3; t += .1) { const p = HAZARDS.school.parts({ x: 0, y: 0, side: 1 }, t).filter(m => Math.abs(m.x) < 120); assert.ok(p.every(m => m.i === 0 || m.tall < 32)); for (let i = 1; i < p.length; i++) assert.ok(Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y) > 38); }
 });

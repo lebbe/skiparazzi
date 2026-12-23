@@ -79,6 +79,9 @@ export function generate(day, salt = 0) {
         while (xx < 275) { if (Math.abs(xx - px) > 52) { const q = rand(), kind = q < .56 ? 'table' : q < .8 ? 'barrel' : 'tuba'; things.push({ kind, bar: 1, x: xx, y: yy + R(-9, 9), s: 1, r: kind === 'table' ? 25 : 13, tall: kind === 'tuba' ? 44 : 13, look: Math.floor(rand() * 4) }); } xx += R(84, 118); }
         if (h.y + h.len < FINISH) things.push({ kind: 'star', mug: 1, x: px, y: yy }); }
     }
+    const side = (kind, yy, d, r, tall) => { const x = Math.max(-278, Math.min(278, path(yy) + d * 185)); things.push({ kind, haz: h.kind, x, y: yy, s: 1, r, tall, side: d, look: Math.floor(rand() * 4) }); };
+    if (h.kind === 'sauna') { h.side = h.x > 0 ? -1 : 1; side('hut', h.y + 50, -h.side, 27, 90); side('hole', h.y + 190, h.side, 30, 3); }
+    if (h.kind === 'snowball') for (const d of [-1, 1]) side('fort', h.y + 215, d, 27, 34);
     if (h.kind === 'cannon') { h.cx = Math.max(-275, Math.min(275, path(h.y + 200) + h.side * 165)); things.push({ kind: 'cannon', x: h.cx, y: h.y + 200, s: 1, r: 26, tall: 60, side: h.side }); for (let i = 0; i < 9; i++) { const yy = h.y + 70 + i * 44, xx = path(yy) - h.side * R(66, 118); if (Math.abs(xx) < 300) tree(xx, yy, { s: R(.55, .75) }); } keep.push([h.y, h.y + h.len]); }
   }
   for (const z of zones) {

@@ -3,6 +3,7 @@ import { ENDINGS, TOTAL } from './endings.js';
 import { create } from './sim.js';
 import { snap, polaroid, show, share, shareLabel, holdTip, text, link, siteURL } from './share.js';
 import { dayNumber } from './daily.js';
+import { howTo, RULES_OF_ALBUM } from './guide.js';
 
 const $ = id => document.getElementById(id), num = n => n.toLocaleString('en-US');
 let album = {}, keep = () => {}, watcher, shown = null;
@@ -22,8 +23,8 @@ function draw() {
   watcher = new IntersectionObserver(list => { for (const q of list) if (q.isIntersecting) { watcher.unobserve(q.target); paint(q.target); } }, { root: wall, rootMargin: '200px' });
   for (const e of ENDINGS) {
     const got = album[e.id], b = document.createElement('button'), pic = document.createElement(got ? 'canvas' : 'i'); b.className = `${got ? '' : 'no'}${e.rare ? ' rare' : ''}${got && got.seen === 0 ? ' new' : ''}`; if (e.frame) b.style.background = e.frame;
-    if (got) { pic.width = pic.height = 1; pic.dataset.id = e.id; b.onclick = () => enlarge(e); watcher.observe(pic); } else { pic.textContent = '?'; b.disabled = true; }
-    b.append(pic, got ? e.name : e.hint); wall.append(b);
+    if (got) { pic.width = pic.height = 1; pic.dataset.id = e.id; b.onclick = () => enlarge(e); watcher.observe(pic); } else { pic.textContent = '?'; b.onclick = () => unknown(e); }
+    b.append(pic, got ? e.name : e.hint); if (!got) { const p = document.createElement('span'); p.className = 'pill'; p.textContent = 'How?'; b.append(p); } wall.append(b);
   }
   $('tally').textContent = `${Object.keys(album).length} of ${TOTAL}`;
 }
@@ -31,16 +32,25 @@ function paint(cv) {
   const e = ENDINGS.find(q => q.id === cv.dataset.id), size = Math.min(360, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1))), p = snap(stage(e, album[e.id].theme), e, size);
   cv.width = cv.height = size; cv.getContext('2d').drawImage(p, 0, 0);
 }
+// The box that explains: how to get one photo, or the rules for all of them
+function explain(title, lines) { const h = $('howto'); h.firstElementChild.textContent = title; h.lastElementChild.replaceChildren(...lines.map(t => { const li = document.createElement('li'); li.textContent = t; return li; })); h.hidden = false; $('big').classList.add('asking'); }
+function layer(photo, e) { // what the enlarged view holds: a photo, a question mark, or only text
+  const b = $('big'); b.classList.remove('asking'); b.querySelector('img').hidden = !photo; b.querySelector('.unknown').hidden = photo || !e; b.querySelector('.tip').hidden = !photo || !holdTip; $('reshare').hidden = $('ask').hidden = !photo; $('howto').hidden = true; b.querySelector('p').textContent = ''; b.scrollTop = 0;
+}
+function unknown(e) { shown = null; layer(false, e); explain(e.hint, howTo(e, album)); $('big').hidden = false; history.pushState({ photo: 1 }, ''); }
+$('rules').onclick = () => { shown = null; layer(false, null); explain('How the album works', RULES_OF_ALBUM); $('big').hidden = false; history.pushState({ photo: 1 }, ''); };
 async function enlarge(e) {
+  $('ask').onclick = () => { if ($('howto').hidden) explain('How to get it', howTo(e, album)); else { $('howto').hidden = true; $('big').classList.remove('asking'); } };
+ 
   const i = infoOf(e); album[e.id].seen = 1; keep(); shown = null; const c = await polaroid(stage(e, i.theme), i, e); c.words = text(i); c.url = i.tries && i.day === dayNumber() ? link(i.day, i.score) : siteURL(); shown = c;
-  const img = $('big').querySelector('img'); show(img, c); img.alt = `Polaroid: ${e.name}`;
+  layer(true, e); const img = $('big').querySelector('img'); show(img, c); img.alt = `Polaroid: ${e.name}`;
   $('big').querySelector('p').textContent = i.day ? `${e.name}. Course #${i.day}, ${num(i.score)} points` : e.name; $('big').hidden = false; history.pushState({ photo: 1 }, '');
 }
 export function open(a, save) { album = a; keep = save; $('big').hidden = true; $('gallery').hidden = false; draw(); history.pushState({ album: 1 }, ''); }
 
 // The phone's back button closes one layer at a time
 addEventListener('popstate', () => { if (!$('big').hidden) { $('big').hidden = true; draw2(); } else if (isOpen()) { $('gallery').hidden = true; for (const id in album) album[id].seen = 1; keep(); } });
-const draw2 = () => document.querySelectorAll('#wall .new').forEach(b => { if (album[b.firstChild.dataset.id].seen) b.classList.remove('new'); });
+const draw2 = () => document.querySelectorAll('#wall .new').forEach(b => { if (album[b.firstChild.dataset.id]?.seen) b.classList.remove('new'); });
 $('close').onclick = $('back').onclick = () => history.back();
 $('big').onclick = e => { if (e.target === $('big')) history.back(); };
 $('reshare').onclick = async e => { if (!shown) return; const b = e.currentTarget, r = await share(shown, shown.words, shown.url); if (r !== 'cancelled') { b.textContent = { shared: 'Shared!', copied: 'Text copied', failed: 'Hold the photo to save' }[r]; setTimeout(() => { b.textContent = shareLabel; }, 2200); } };

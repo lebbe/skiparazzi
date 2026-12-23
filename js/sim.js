@@ -5,6 +5,8 @@ import { restart } from './tutorial.js';
 export const DT = 1 / 60, FINISH = 20000, EDGE = 300;
 export const HOP = .66, REST = .25, AIR = 1.15, POP = 1.35;
 export const CRASH = 1.35, COVER = .42; // seconds on the ground, and when the snow comes down
+export const HEAT = 15; // seconds in a row at x5 to be on fire
+export const SPEEDING = 10000; // from here on, crashing at full speed is a matter for the police
 export const START_LEAD = 620, MAX_LEAD = 760;
 // range: how close she must be when he shoots. warn: the least warning she gets, in seconds. gap: seconds between flashes.
 // How early he pops out differs from one to the next (o.aim), so jumping on sight is not always enough.
@@ -17,7 +19,7 @@ export function create(course) {
   return {
     course: { hazards: [], ...course }, tick: 0, time: 0, mode: 'ski', x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, vx: 0, vy: 0, sp: 150, steer: 0, sway: 0,
     at: 0, airT: 0, airH: 0, rest: 0, want: 0, hold: 0, safe: 0, crashY: 0, crashX: 0,
-    chaser: -START_LEAD, over: 0, finished: false, score: 0, combo: 0, comboT: 0, by: '', crashes: 0, hit: null, felled: '', haz: {}, dog: null, wind: 0, flat: false, nextHaz: 0, shed: [], snowed: false, lastFlash: -9, lurker: null, stars: 0, beers: 0,
+    chaser: -START_LEAD, over: 0, finished: false, score: 0, combo: 0, comboT: 0, by: '', crashes: 0, hit: null, felled: '', haz: {}, dog: null, wind: 0, flat: false, nextHaz: 0, shed: [], snowed: false, lastFlash: -9, lurker: null, stars: 0, beers: 0, heat: 0, hot: false, clean: false, fast: false,
     trail: [], events: [], next: 0, nextRamp: 0, nextGap: 0
   };
 }
@@ -33,6 +35,7 @@ function award(s, type, pts, label) {
   s.events.push({ type, pts: p, label, x: s.x, y: s.y, z: s.z });
 }
 function crash(s, type, past, hit = null, felled = 'snow') {
+  s.fast = type === 'crash' && s.y >= SPEEDING && s.sp >= speedAt(s.y) * .9;
   s.mode = type === 'fall' ? 'fall' : 'crash'; s.hold = type === 'fall' ? 1.05 : CRASH; s.z = 0; s.hit = hit; s.felled = felled; s.flat = felled === 'groomer'; s.snowed = false; s.sp = 0;
   s.crashY = past; s.crashX = s.x; s.combo = 0; s.crashes++; s.events.push({ type, x: s.x, y: s.y, z: 0 });
 }
@@ -55,6 +58,7 @@ export function step(s, input) {
   const c = s.course, V = speedAt(s.y);
   if (s.safe > 0) s.safe -= DT; if (s.rest > 0) s.rest -= DT; s.want = input.jump ? .16 : s.want - DT;
   if (s.comboT > 0 && (s.comboT -= DT) <= 0) s.combo = 0;
+  if (mult(s) < 5) s.heat = 0; else if ((s.heat += DT) >= HEAT && !s.hot) { s.hot = true; award(s, 'all', 500, 'ON FIRE!'); }
 
   if (s.mode === 'drag' || s.mode === 'lick') { // hooked by the lift and taken back up, or washed by a dog
     s.hold -= DT; s.steer *= .9; if (s.mode === 'drag') { s.y -= 165 * DT; s.x -= 60 * s.dragSide * DT; }
@@ -114,7 +118,7 @@ export function step(s, input) {
         else crash(s, 'crash', h.kind === 'groomer' ? s.y + 4 : s.y + 26, null, h.kind);
         break;
       }
-      const id = `h${k}_${m.i}`; if (!s[id] && s.y > m.y && s.mode !== 'crash') { s[id] = 1; if (dx < m.r + 40 && s.safe <= 0 && (s.mode === 'ski' || s.mode === 'air')) award(s, 'dodge', 100, H.call); }
+      const id = `h${k}_${m.i}`; if (!s[id] && s.y > m.y && s.mode !== 'crash') { s[id] = 1; if (!m.part && dx < m.r + 40 && s.safe <= 0 && (s.mode === 'ski' || s.mode === 'air')) award(s, 'dodge', 100, H.call); }
     }
   }
   if (s.dog && !s.dog.done) {
@@ -132,7 +136,7 @@ export function step(s, input) {
       continue;
     }
     if (s.mode === 'ski' || (s.mode === 'air' && s.z < o.tall)) {
-      if (s.safe <= 0 && dx < o.r + 8 && dy < (o.r + 8) * .62) { crash(s, 'crash', o.y + 18, o, o.bar ? 'bar' : s.wind > 0 || o.kind === 'cannon' ? 'cannon' : 'snow'); break; }
+      if (s.safe <= 0 && dx < o.r + 8 && dy < (o.r + 8) * .62) { crash(s, 'crash', o.y + 18, o, o.bar ? 'bar' : o.haz || (s.wind > 0 || o.kind === 'cannon' ? 'cannon' : 'snow')); break; }
       if (s.safe <= 0 && s.py <= o.y && s.y > o.y && dx < o.r + 27) award(s, 'near', 50, 'CLOSE CALL');
     } else if (s.mode === 'air' && o.kind === 'table' && s.py <= o.y && s.y > o.y && dx < 42) award(s, 'over', 100, 'TABLE DANCE');
     else if (s.mode === 'air' && o.kind === 'tree' && s.py <= o.y && s.y > o.y && dx < 24) award(s, 'over', 75, 'TREE HOPPER');
@@ -158,8 +162,9 @@ export function step(s, input) {
     if (l.t > l.d + .7) s.lurker = null;
   }
 
-  if (!s.finished && s.y >= FINISH) { s.finished = true; award(s, 'finish', 1000, 'FINISH!'); }
+  if (!s.finished && s.y >= FINISH) { s.finished = true; award(s, 'finish', 1000, 'FINISH!'); if (!s.crashes) { s.clean = true; award(s, 'all', 1000, 'NOT ONE FALL!'); } }
   if (s.finished) s.over += DT;
+  if (s.py < 0 && s.y >= 0) s.crashes = 0; // what happened in the tutorial stays there
 
   if (s.y < 0) { s.chaser = s.y - START_LEAD; s.trail.push(s.x, s.y, s.z, s.steer); return s; } // he waits at the start line
 

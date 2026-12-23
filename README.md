@@ -35,6 +35,7 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/snowwoman.js` | What she looks like after a crash. |
 | `js/endings.js` | Every photo in the album, and how one is chosen. |
 | `js/album.js` | The photo album. |
+| `js/guide.js` | How to get each photo, as the album explains it. |
 | `js/art.js` | Small drawing kit shared by game and photos. |
 | `js/share.js` | Polaroid, share text and challenge links. |
 | `js/daily.js` | Day number, attempts, best score and streak. |
@@ -48,9 +49,9 @@ Course #1 is 22 December 2026, and the course changes at local midnight.
 
 ## Hazards and photos
 
-Each day draws three of the eight hazards in `js/hazards.js`: the Apres ski bar, the snowboard gang, paparazzi in disguise, snowplough tourists, a runaway ski lift, a St Bernard, a snow groomer and a snow cannon. Within every eight days each one turns up three times.
+Each day draws three of the twelve hazards in `js/hazards.js`: the Apres ski bar, the snowboard gang, paparazzi in disguise, snowplough tourists, a runaway ski lift, a St Bernard, a snow groomer, a snow cannon, influencers with selfie sticks, a ski school, a sauna club and a snowball war. Within every twelve days each one turns up three times.
 
-There are forty photos, plus one that only the tutorial can give and three for collectors: every star, every beer, and half the beers to go. The last thing that knocked her over (`s.felled`) decides which ones a run can give, so players can go hunting for the ones they miss. One run gives one photo, and only one it has qualified for. A new photo always beats one already in the album, and of several new ones she gets the finest feat (stars, beers, finish, beer to go), or else the most common. With nothing new, she gets her finest feat again. The three lucky photos can't come with an empty album; the odds grow with it and reach 1 when only they are left. The last photo comes when all the others are found. `js/endings.js` is the full list, with spoilers.
+There are sixty photos: three for each hazard, some for crevasses and open snow, one that only the tutorial can give, six feats, four lucky ones and the last one. The album explains how to get each of them (`js/guide.js`), so keep that text true when the rules change. The last thing that knocked her over (`s.felled`) decides which ones a run can give, so players can go hunting for the ones they miss. One run gives one photo, and only one it has qualified for. A new photo always beats one already in the album, and of several new ones she gets the finest feat (stars, a run without a fall, beers, finish, fifteen seconds at x5, beer to go), or else the most common. With nothing new, she gets her finest feat again. The lucky photos can't come with an empty album; the odds grow with it and reach 1 when only they are left. The last photo comes when all the others are found. `js/endings.js` is the full list, with spoilers.
 
 **After any change to `sim.js`, `course.js` or `hazards.js`, run `npm run salts`.** It lets the test skier find a safe course for every day and stores the answer in `js/salts.js`, so phones do not have to. The table covers 730 days. After that the phone works it out itself.
 

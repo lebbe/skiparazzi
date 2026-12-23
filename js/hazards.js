@@ -12,12 +12,25 @@ export const HAZARDS = {
   dog: { name: 'St Bernard', len: 420, near: 430, yard: 70 },
   groomer: { name: 'snow groomer', len: 700, near: 640, yard: 185, call: 'BEEP BEEP!',
     parts: (h, t) => h.lesson ? [0, 1, 2].map(i => ({ i, x: h.x + (i - 1) * 112, y: h.y + (i % 2) * 34 + Math.sin(t * 2 + i) * 5, r: 46, deep: 30, tall: 90 })) : [{ i: 0, x: h.x + Math.sin(t * .9) * 36 * h.side, y: h.y + 420 - t * 95, r: 46, deep: 30, tall: 90 }] },
-  cannon: { name: 'snow cannon', len: 520 }
+  cannon: { name: 'snow cannon', len: 520 },
+  // two of them, filming a 360. The stick sweeps round at knee height
+  influencer: { name: 'influencers', len: 420, near: 470, yard: 185, call: 'PHOTOBOMB!',
+    parts: (h, t) => [0, 1].flatMap(k => { const d = k ? 1 : -1, x = h.x + d * h.side * 62, y = h.y + 70 + k * 190, a = t * 1.9 * d + k * 2, at = q => ({ x: x + Math.cos(a) * q, y: y + Math.sin(a) * q * .5 });
+      return [{ i: k * 4, x, y, r: 11, tall: 40, tip: at(88) }, ...[1, 2, 3].map(n => ({ i: k * 4 + n, ...at(24 + n * 21), r: 5, tall: 18, part: 1 }))]; }) },
+  // a teacher and eight pupils, one long snake across the slope. Low enough to jump
+  school: { name: 'ski school', len: 560, near: 470, yard: 215, call: 'PIZZA! FRIES!',
+    parts: (h, t) => Array.from({ length: 9 }, (_, i) => { const q = t + 1.3 - i * .32; return { i, x: h.x - h.side * (q > 0 ? 205 * Math.cos(q * 1.05) : 205 - q * 120), y: h.y + 40 + Math.max(0, q) * 62, r: i ? 9 : 11, tall: i ? 22 : 40, dir: h.side * (Math.sin(Math.max(0, q) * 1.05) < 0 ? -1 : 1) }; }) },
+  // out of the sauna, across the slope, into the hole in the ice
+  sauna: { name: 'sauna club', len: 440, near: 460, yard: 200, call: 'NICE TOWEL!',
+    parts: (h, t) => [0, 1, 2, 3].map(i => ({ i, u: (t - .9 - i * .25) * 250 })).filter(m => m.u > 0 && m.u < 460).map(m => ({ ...m, x: h.x + h.side * (m.u - 240), y: h.y + 70 + m.i * 62, r: 11, tall: 40, dir: h.side })) },
+  // two forts, throwing in turn. Duck is not an option, but jump is
+  snowball: { name: 'snowball war', len: 470, yard: 135, clock: 1, call: 'MISSED ME!',
+    parts: (h, t) => [0, 1, 2, 3, 4].map(i => ({ i, u: (t * .75 + i * .2) % 1 / .72, d: i % 2 ? 1 : -1 })).filter(m => m.u < 1).map(m => ({ ...m, x: h.x + m.d * (m.u * 360 - 180), y: h.y + 60 + m.i * 75, r: 8, tall: 24, z: 10 + Math.sin(m.u * Math.PI) * 14 })) }
 };
-export const ALL = ['bar', 'boarders', 'disguise', 'plow', 'hooks', 'dog', 'groomer', 'cannon'];
+export const ALL = ['bar', 'boarders', 'disguise', 'plow', 'hooks', 'dog', 'groomer', 'cannon', 'influencer', 'school', 'sauna', 'snowball'];
 
 function shuffle(list, seed) { const a = [...list]; let q = seed * 7919 + 13; for (let i = a.length - 1; i > 0; i--) { q = (q * 1103515245 + 12345) & 0x7fffffff; const j = q % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-// Three a day. Within a round every one turns up equally often, and neighbouring days have nothing in common once there are eight.
+// Three a day. Within a round every one turns up equally often, and neighbouring days have nothing in common once there are eight or more.
 export function hazardsFor(day) {
   const n = ALL.length, round = Math.floor(day / n), i = day % n, a = shuffle(ALL, round);
   return [...new Set([a[i], a[(i + 3) % n], a[(i + 5) % n], ...a])].slice(0, 3);

@@ -76,6 +76,10 @@ function drawMover(c, h, m, now, th) {
   blob(c, 0, 2, m.r * 1.7, 5, th.shade); c.scale(K, K);
   if (h.kind === 'boarders') { c.scale(m.dir, 1); cast.boarder(c, m.i, now); }
   if (h.kind === 'groomer') cast.groomer(c, now);
+  if (h.kind === 'influencer') cast.influencer(c, m.i / 4, [(m.tip.x - m.x) / K, (m.tip.y - m.y) / K - 58], now);
+  if (h.kind === 'school') m.i ? cast.kid(c, m.i - 1, now) : cast.teacher(c, { arms: m.dir > 0 ? [[-64, -96], [58, -186]] : [[-58, -186], [64, -96]] });
+  if (h.kind === 'sauna') { c.scale(m.dir, 1); cast.sprinter(c, m.i, now); }
+  if (h.kind === 'snowball') { c.translate(0, -m.z / K); cast.snowball(c); }
   if (h.kind === 'plow') cast.plough(c, m.i, now);
   if (h.kind === 'hooks') { c.translate(0, 26); cast.hook(c, Math.sin(now * 2.6 + m.i * 2) * 9); }
 }
@@ -107,6 +111,9 @@ export function drawScene(c, s, view, opt = {}) {
   // fresh corduroy behind the groomer
   (s.course.hazards || []).forEach((h, k) => { if (h.kind !== 'groomer' || h.lesson || s.haz[k] === undefined || h.y > B || h.y + 500 < T) return; const t = s.haz[k], y = h.y + 420 - t * 95; c.strokeStyle = th.track; c.lineWidth = 2.6; c.beginPath(); for (let i = -7; i <= 7; i++) for (let v = 0; v <= 14; v++) { const q = Math.max(0, t - v * .45), x = h.x + Math.sin(q * .9) * 36 * h.side + i * 7.4, yy = h.y + 420 - q * 95; v ? c.lineTo(x, yy + (v === 14 ? 120 : 0)) : c.moveTo(x, y); } c.stroke(); });
   for (const h of s.course.hazards || []) if (h.kind === 'bar' && h.y < B + 40 && h.y + h.len > T - 40) drawDeck(c, h);
+
+  // how far the selfie sticks reach
+  (s.course.hazards || []).forEach((h, k) => { if (big || h.kind !== 'influencer' || s.haz[k] === undefined || h.y > B || h.y + h.len < T) return; for (const m of HAZARDS.influencer.parts(h, s.haz[k])) if (m.tip) { c.lineWidth = 3; c.strokeStyle = '#ff3fa4'; c.setLineDash([8, 8]); c.beginPath(); c.ellipse(m.x, m.y, 92, 46, 0, 0, 7); c.stroke(); c.setLineDash([]); } });
 
   // her tracks
   const tr = s.trail; c.strokeStyle = th.track; c.lineWidth = 3.4;
@@ -145,6 +152,7 @@ export function drawScene(c, s, view, opt = {}) {
     }
     if (o.bar) { add(o.y, () => { c.save(); c.translate(o.x, o.y); c.scale(K * 1.02, K * 1.02); o.kind === 'table' ? cast.table(c, o.look) : o.kind === 'barrel' ? cast.barrel(c) : cast.tuba(c, now + o.x); c.restore(); }); continue; }
     if (o.kind === 'cannon') { const on = blowing(now); add(o.y, () => { c.save(); c.translate(o.x, o.y); blob(c, 0, 0, 24, 6, th.shade); c.scale(-o.side * K * 1.25, K * 1.25); cast.cannon(c, now, on); c.restore(); }); if (!big) add(o.y + 200, () => { for (let i = 0; i < 46; i++) { const q = (i * .137 + now * (.9 + (i % 5) * .13)) % 1, live = blowing(now - q * .7); if (!live) continue; const x = o.x - o.side * (28 + q * 330), y = o.y - 40 + Math.sin(i * 2.4) * (12 + q * 165) + q * 20; blob(c, x, y, 3 + q * 9, 3 + q * 9, th.track); blob(c, x, y - 1, 2 + q * 8, 2 + q * 8, '#fff'); } }); continue; }
+    if (o.haz) { add(o.kind === 'hole' ? o.y - 30 : o.y, () => { c.save(); c.translate(o.x, o.y); if (o.kind !== 'hole') blob(c, 0, 0, 34, 7, th.shade); c.scale(K, K); o.kind === 'hut' ? cast.hut(c, now) : o.kind === 'hole' ? cast.hole(c, now) : cast.fort(c, o.look, o.side, now); c.restore(); }); continue; }
     if (o.kind !== 'tree') { add(o.y, () => drawRock(c, o, th)); continue; }
     if (o === s.hit && s.mode === 'crash' && !s.snowed) { // the tree shakes, then lets go of its snow
       const e = CRASH - s.hold, k = Math.max(0, (e - COVER * .45) / (COVER * .55));
@@ -170,7 +178,7 @@ export function drawScene(c, s, view, opt = {}) {
   // everyone who moves
   (s.course.hazards || []).forEach((h, k) => {
     const H = HAZARDS[h.kind]; if (big || !H.parts || h.y > B + 300 || h.y + h.len < T - 700 || (H.near && s.haz[k] === undefined)) return;
-    for (const m of H.parts(h, H.clock ? s.time : s.haz[k])) if (m.x > L - 60 && m.x < R + 60 && m.y > T - 20 && m.y < B + 90) add(m.y, () => { c.save(); c.translate(m.x, m.y); drawMover(c, h, m, now, th); c.restore(); });
+    for (const m of H.parts(h, H.clock ? s.time : s.haz[k])) if (!m.part && m.x > L - 60 && m.x < R + 60 && m.y > T - 20 && m.y < B + 90) add(m.y, () => { c.save(); c.translate(m.x, m.y); drawMover(c, h, m, now, th); c.restore(); });
   });
   // solid forest along both sides
   for (let j = Math.floor(T / 38); j < B / 38 + 3; j++) for (const d of [-1, 1]) { const q = Math.abs(Math.sin(j * 91.7 + d) * 9973) % 1, x = d * (EDGE + 42 + q * 26 + (j % 2) * 34), y = j * 38; if (x > L - 50 && x < R + 50) add(y, () => drawTree(c, { x, y, s: .8 + q * .2, look: j & 3 }, th)); }

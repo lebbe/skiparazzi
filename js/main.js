@@ -1,5 +1,5 @@
 import { courseFor } from './course.js';
-import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD } from './sim.js';
+import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD, HEAT } from './sim.js';
 import { drawScene, Effects } from './scene.js';
 import { dayNumber, msToNext, load, save, today, record, albumOf } from './daily.js';
 import { ENDINGS, pick, TOTAL } from './endings.js';
@@ -123,7 +123,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sou
 
 const shown = {}, put = (id, v) => { if (shown[id] !== v) { shown[id] = v; $(id).textContent = v; } };
 function hud() {
-  put('score', num(s.score)); put('dist', `${num(metres(s))} m`); put('stars', `${s.stars}/${s.course.stars}`); $('beerbox').hidden = !s.course.beers; put('beers', `${s.beers}/${s.course.beers}`); const m = mult(s); $('mult').hidden = m < 2; put('mult', `x${m}`);
+  put('score', num(s.score)); put('dist', `${num(metres(s))} m`); put('stars', `${s.stars}/${s.course.stars}`); $('beerbox').hidden = !s.course.beers; put('beers', `${s.beers}/${s.course.beers}`); const m = mult(s); $('mult').hidden = m < 2; put('mult', `x${m}`); if (m === 5 && !s.hot) { let i = $('mult').querySelector('i'); if (!i) $('mult').append(i = document.createElement('i')); i.style.transform = `scaleX(${Math.min(1, s.heat / HEAT)})`; } else $('mult').querySelector('i')?.remove();
   const l = Math.max(0, lead(s)), near = l < 260; $('lead').firstElementChild.style.transform = `scaleX(${Math.min(1, l / MAX_LEAD)})`; $('lead').classList.toggle('near', near);
   put('leadtext', near ? 'He is right behind you!' : s.finished ? 'He is getting faster' : s.y < 1800 ? 'Lead on the paparazzo' : '');
 }

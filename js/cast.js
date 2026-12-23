@@ -1,5 +1,5 @@
 // Everyone else on the mountain. All drawn with their feet at 0,0 in the same units as the skier (she is 237 tall).
-import { INK, shape, flat, line, oval, put, limb } from './art.js';
+import { INK, shape, flat, line, oval, put, limb, words } from './art.js';
 
 const O = 9; // outline
 // A person in full 1990s ski gear. Hands and feet are positions; everything else is wardrobe.
@@ -13,7 +13,7 @@ export function person(c, o = {}) {
     if (mullet) shape(c, 'M-28 -112C-40 -84 -38 -62 -30 -54L-14 -64H14L30 -54C38 -62 40 -84 28 -112Z', hair, O);
     for (const q of back) q();
     shape(c, 'M-32 8C-36 -30 -41 -60 -30 -74Q0 -86 30 -74C41 -60 36 -30 32 8Q0 16 -32 8Z', suit, O);
-    flat(c, 'M-37 -44L-18 -56L0 -43L18 -56L37 -44V-27L18 -39L0 -26L-18 -39L-36 -27Z', suit2); line(c, 'M0 -78V10', INK, 3);
+    flat(c, 'M-37 -44L-18 -56L0 -43L18 -56L37 -44V-27L18 -39L0 -26L-18 -39L-36 -27Z', suit2); if (!bare) line(c, 'M0 -78V10', INK, 3);
     for (const q of front) q();
     put(c, 0, -104, 1, head, () => {
       flat(c, 'M-9 14H9V34H-9Z', skin); for (const s of [-1, 1]) oval(c, s * 27, 0, 6, 8, skin, O - 2);
@@ -109,3 +109,37 @@ export function cannon(c, t = 0, on = 1) {
   for (const x of [-34, 30]) line(c, `M0 -58L${x} -2`, INK, 20), line(c, `M0 -58L${x} -2`, '#c5cbe0', 9); shape(c, 'M-22 -10H22V4H-22Z', '#6b6a8c', O - 1);
   put(c, 0, -92, 1, -10 + (on ? Math.sin(t * 30) : 0), () => { shape(c, 'M-62 -34Q-76 0 -62 34L58 48V-48Z', '#ffe14d', O + 1); flat(c, 'M-20 -40L0 -42V42L-20 40Z', INK); shape(c, 'M58 -52H76V52H58Z', '#ee1c36', O); line(c, 'M-62 -20H-40M-64 0H-38M-62 20H-40', INK, 6); });
 }
+
+// ---- influencers, ski school, sauna club, snowball war ----
+export const heart = (c, x, y, k, f = '#ff3f6c', w = 6) => put(c, x, y, k, 0, () => shape(c, 'M0 18C-34 -4 -24 -32 0 -15C24 -32 34 -4 0 18Z', f, w));
+export const phone = (c, x, y, k = 1, a = 0) => put(c, x, y, k, a, () => { shape(c, 'M-13 -24H13V24H-13Z', '#2b2a44', 8); flat(c, 'M-9 -19H9V17H-9Z', '#8fe0f0'); flat(c, 'M-7 17L0 2L8 17Z', '#fff'); });
+export const STARLETS = [{ suit: '#ff9ac4', suit2: '#ffffff', pants: '#ff9ac4', hair: '#4a2536', mullet: 1, shades: '#7a35e0', glove: '#ffffff', mouth: 'grin' }, { suit: '#bfa6ff', suit2: '#ffe14d', pants: '#bfa6ff', hair: '#1f1b2e', mullet: 1, skin: '#a86b48', shades: '#ff3fa4', glove: '#ffffff', mouth: 'grin' }];
+// tip: where the phone is, in the same units, seen from her feet
+export function influencer(c, i, tip = [150, -60], t = 0) {
+  const far = tip[1] < -36, d = Math.hypot(tip[0], tip[1] + 100) || 1, hand = [tip[0] / d * 58, -100 + (tip[1] + 100) / d * 40], stick = () => { line(c, `M${hand[0].toFixed(1)} ${hand[1].toFixed(1)}L${tip[0].toFixed(1)} ${tip[1].toFixed(1)}`, INK, 15); line(c, `M${hand[0].toFixed(1)} ${hand[1].toFixed(1)}L${tip[0].toFixed(1)} ${tip[1].toFixed(1)}`, '#ff3fa4', 7); phone(c, tip[0], tip[1], 1.25, tip[0] * .12); };
+  if (far) stick(); const right = tip[0] > 0; person(c, { ...STARLETS[i % 2], head: right ? 7 : -7, arms: right ? [[-52, -138 + Math.sin(t * 5) * 6], hand] : [hand, [52, -138 + Math.sin(t * 5) * 6]] }); if (!far) stick();
+}
+const VEST = ['#7a35e0', '#12c4c9', '#ee1c36', '#3456d8', '#ff3fa4', '#2f8f5a', '#4b2fa8', '#ff7a1a'];
+export function kid(c, i, t = 0, o = {}) {
+  const w = Math.sin(t * 7 + i * 1.3); if (o.skis !== 0) for (const s of [-1, 1]) put(c, s * 17, -3, 1, s * 64, () => shape(c, 'M-34 -5H28Q42 -3 42 0Q42 4 28 6H-34Z', VEST[(i + 3) % 8], 7), s);
+  put(c, 0, 0, .64, 0, () => { person(c, { suit: '#ffe14d', suit2: '#ff7a1a', pants: VEST[i % 8], hat: 'beanie', hatC: VEST[(i + 2) % 8], hair: ['#e8c04a', '#6b3b22', '#1f1b2e', '#b4442a'][i % 4], skin: ['#f2b48c', '#8d5a3c', '#f6c9a4', '#c98a5e'][i % 4], mouth: ['smile', 'open', 'grin'][i % 3], arms: [[-58, -112 - w * 16], [58, -112 + w * 16]], ...o }); });
+}
+export const teacher = (c, o = {}) => person(c, { suit: '#ee1c36', suit2: '#ffffff', pants: '#26264a', hat: 'band', hatC: '#ee1c36', hair: '#e8c04a', shades: '#ff8a1f', mouth: 'smile', arms: [[-64, -96], [58, -186]], ...o });
+const TOWEL = ['#ffffff', '#12c4c9', '#ff9ac4', '#ffe14d'];
+export function bather(c, i, o = {}) {
+  const skin = ['#f6b9a0', '#8d5a3c', '#f2b48c', '#c98a5e'][i % 4]; person(c, { suit: skin, suit2: skin, pants: skin, skin, glove: skin, boot: skin, bare: 1, hair: ['#b4442a', '#1f1b2e', '#c5cbe0', '#6b3b22'][i % 4], tash: i % 2 === 0 ? 1 : 0, hat: ['', 'band', 'bald', ''][i % 4], hatC: '#fff', mouth: 'open', ...o });
+  const [hx, hy] = o.hip || [0, -86]; put(c, hx, hy, 1, (o.lean || 0) * .4, () => { shape(c, 'M-37 -10Q0 0 37 -10L42 44Q0 54 -42 44Z', TOWEL[i % 4], O); line(c, 'M-39 30Q0 40 39 30', i % 4 ? '#ffffff' : '#ee1c36', 6); });
+}
+export function sprinter(c, i, t = 0) { const w = Math.sin(t * 17 + i * 2) * 1; bather(c, i, { hip: [4, -84], lean: 12, feet: [[-14 + w * 34, -Math.max(0, w) * 26], [14 - w * 34, -Math.max(0, -w) * 26]], arms: [[-52 + w * 10, -96 - w * 26], [66, -110 + w * 26]] }); for (const s of [0, 1, 2]) line(c, `M${-56 - s * 16} ${-150 - s * 26}q-10 -10 0 -20`, '#ffffff', 7); }
+export function hut(c, t = 0) {
+  for (let i = 0; i < 3; i++) { const q = (t * .4 + i / 3) % 1; c.globalAlpha *= .8 - q * .7; oval(c, 44 + Math.sin(q * 5 + i) * 10, -250 - q * 90, 14 + q * 16, 13 + q * 14, '#ffffff', 0); c.globalAlpha = 1; }
+  shape(c, 'M30 -200V-250H60V-190Z', '#8b92b5', O); shape(c, 'M-78 0V-130H78V0Z', '#b06a35', O); for (const y of [-26, -52, -78, -104]) line(c, `M-74 ${y}H74`, '#7d4722', 5); shape(c, 'M-100 -122L0 -222L100 -122L84 -106L0 -190L-84 -106Z', '#ffffff', O); flat(c, 'M-60 -132L0 -190L60 -132Z', '#c97b34'); shape(c, 'M-26 0V-88H26V0Z', '#5b3522', 7); oval(c, 14, -42, 4, 4, '#ffe14d', 0); c.textAlign = 'center'; words(c, 'SAUNA', 0, -118, 32); c.textAlign = 'left';
+}
+export function hole(c, t = 0) {
+  oval(c, 0, 0, 92, 36, '#dff4ff', O); oval(c, 0, 2, 74, 26, '#2c7fb8', 6); const w = Math.sin(t * 3) * 6; line(c, `M${-40 + w} 4q12 -7 24 0M${8 - w} 12q12 -7 24 0`, '#a9e6ff', 5); for (const x of [40, 62]) line(c, `M${x} 18V-46`, INK, 15), line(c, `M${x} 18V-46`, '#d9975a', 7); for (const y of [-30, -10]) line(c, `M40 ${y}H62`, '#d9975a', 7);
+}
+export function fort(c, look = 0, side = 1, t = 0) {
+  const up = Math.sin(t * 4.7 + side) * 12; put(c, 0, -46 - up * .4, .82, 0, () => person(c, side > 0 ? { ...GANG[look % 3], arms: [[-52, -96], [60, -172 + up]] } : { ...TOURISTS[look % 5], arms: [[-60, -172 + up], [52, -96]] }));
+  shape(c, 'M-76 0V-52H-46V-68H-18V-52H18V-68H46V-52H76V0Q0 12 -76 0Z', '#ffffff', O); line(c, 'M-72 -26H72M-34 -50V-28M16 -50V-28M-54 -24V0M-8 -24V4M40 -24V0', '#b9c8ee', 5); line(c, 'M-62 -52V-130', INK, 12); line(c, 'M-62 -52V-130', '#d9975a', 5); shape(c, 'M-62 -130L-14 -116L-62 -98Z', side > 0 ? '#ff3fa4' : '#12c4c9', 7);
+}
+export const snowball = (c, r = 20) => { oval(c, 0, 0, r, r, '#ffffff', 8); line(c, `M${-r * .4} ${r * .5}Q${r * .4} ${r * .6} ${r * .6} ${-r * .1}`, '#b9c8ee', 5); };
