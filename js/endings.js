@@ -1,6 +1,7 @@
 // Every last picture there is. What brought her down decides which ones she can get.
 import Skier from './skier.js';
 import Paparazzo from './paparazzo.js';
+import * as cast from './cast.js';
 import { INK, shape, flat, line, oval, put, limb, words } from './art.js';
 
 // Everything here is drawn on a 1000 x 1000 picture.
@@ -66,6 +67,14 @@ function troll(c) {
 }
 const steam = c => { c.globalAlpha = .5; for (const [x, y] of [[170, 470], [380, 380], [610, 400], [850, 450]]) line(c, `M${x} ${y}q34 -40 0 -80t0 -80`, '#fff', 20); c.globalAlpha = 1; };
 
+// ---- the terrace, late ----
+function party(c) {
+  c.fillStyle = '#2b1b5e'; c.fillRect(0, 0, 1000, 1000); const f = ['#ff3fa4', '#12c4c9', '#c6ff2e', '#ff7a1a', '#7a5cff']; c.globalAlpha = .34; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; c.fillStyle = f[i % 5]; c.beginPath(); c.moveTo(500, 90); c.lineTo(500 + Math.cos(a) * 1400, 90 + Math.sin(a) * 1400); c.lineTo(500 + Math.cos(a + .3) * 1400, 90 + Math.sin(a + .3) * 1400); c.fill(); } c.globalAlpha = 1;
+  flat(c, 'M0 760H1000V1000H0Z', '#8a5236'); for (let y = 800; y < 1000; y += 48) line(c, `M0 ${y}H1000`, '#6d3e27', 6); line(c, 'M500 0V34', INK, 10); oval(c, 500, 92, 62, 62, '#c5cbe0', 12); for (let i = 0; i < 14; i++) { c.fillStyle = i % 3 ? '#fff' : f[i % 5]; c.fillRect(456 + (i % 5) * 19, 58 + Math.floor(i / 5) * 24, 13, 15); }
+  for (let i = 0; i < 9; i++) oval(c, 60 + i * 110, 30 + Math.sin(i / 8 * Math.PI) * 60, 13, 17, f[i % 5], 6);
+}
+function gangWall(c) { c.globalAlpha = .9; flat(c, 'M0 0H1000V150L820 230L640 120L470 250L300 140L130 240L0 160Z', '#ff3fa4'); flat(c, 'M0 0H1000V70L820 150L640 40L470 170L300 60L130 160L0 80Z', '#12c4c9'); c.globalAlpha = 1; }
+
 // ---- up on the slope, over a picture of the real place ----
 function moose(c) {
   for (const s of [-1, 1]) shape(c, `M${s * 80} -330C${s * 130} -400 ${s * 150} -420 ${s * 190} -420C${s * 180} -470 ${s * 196} -520 ${s * 224} -528C${s * 232} -490 ${s * 240} -470 ${s * 262} -470C${s * 270} -510 ${s * 300} -540 ${s * 330} -536C${s * 322} -500 ${s * 330} -470 ${s * 350} -456C${s * 370} -480 ${s * 400} -480 ${s * 412} -462C${s * 392} -380 ${s * 300} -320 ${s * 200} -330C${s * 160} -334 ${s * 130} -320 ${s * 110} -290Z`, '#e3c08a', 14);
@@ -122,6 +131,36 @@ export const ENDINGS = [
   { id: 'thumb', cause: 'slope', hint: 'Not his best work.', name: 'His finest work', heads: ['His finest work yet', 'Fired by Monday'], draw(c, scene) {
     scene(); her(c, { ...Skier.POSES.pose }, 560, 950, 800); c.save(); c.translate(120, 1010); c.rotate(24 * Math.PI / 180);
     shape(c, 'M-240 260C-260 -160 -250 -520 -20 -540C200 -530 230 -200 210 260Z', '#f0b48c', 16); flat(c, 'M120 -470C200 -380 226 -160 206 260H110C140 0 160 -260 120 -470Z', '#d98d6a'); shape(c, 'M-150 -330C-150 -500 100 -500 104 -330C106 -230 60 -200 -24 -200C-110 -200 -150 -230 -150 -330Z', '#ffd9c2', 11); line(c, 'M-110 -350C-104 -430 -60 -450 -20 -452', '#fff', 17); line(c, 'M-150 -90Q-20 -40 120 -90M-140 -40Q-20 10 116 -40', '#d98d6a', 11); c.restore(); } },
+  { id: 'dance', cause: 'bar', name: 'Table dance', hint: 'Dancing where people eat.', heads: ['The table has filed a complaint', 'It is only half past eleven'], draw(c) {
+    party(c); put(c, 175, 900, 1.9, -4, () => cast.person(c, { ...cast.GANG[0], arms: [[-50, -210], [62, -120]] })); cast.mug(c, 82, 500, 1.9, -12); put(c, 855, 905, 1.9, 4, () => cast.person(c, { suit: '#12c4c9', suit2: '#ff7a1a', hat: 'beanie', hatC: '#ee1c36', tash: 1, arms: [[-62, -120], [52, -214]], mouth: 'open' })); cast.mug(c, 952, 498, 1.9, 12);
+    put(c, 512, 985, 2.5, 0, () => cast.table(c, 2)); her(c, { ...Skier.POSES.trick, gear: 0, hip: 112, footLx: -14, footLy: -6, footRx: 14, footRy: -20, hairUp: 58, mouth: 'open' }, 512, 868, 640); } },
+  { id: 'fondue', cause: 'bar', name: 'Fondue accident', hint: 'Something smells of cheese.', heads: ['Waiter, there is a star in my fondue', 'Very gouda. Sorry.'], draw(c) {
+    party(c); put(c, 160, 760, 1.75, 0, () => cast.person(c, { suit: '#c6ff2e', suit2: '#7a35e0', hat: 'band', hatC: '#ff3fa4', mouth: 'open', arms: [[-60, -96], [70, -150]] })); put(c, 850, 760, 1.75, 0, () => cast.person(c, { ...cast.GANG[1], mouth: 'open', arms: [[-72, -160], [60, -96]] }));
+    her(c, { ...Skier.POSES.jump, gear: 0, hairUp: 20, mouth: 'oh', footLx: 0, footRx: 0, footLy: -60, footRy: -60 }, 500, 1000, 780); shape(c, 'M190 640H810C826 860 720 985 500 985C280 985 174 860 190 640Z', '#d5333f', 16); flat(c, 'M700 680H790C796 840 720 950 600 968C680 900 706 800 700 680Z', '#a81f33'); line(c, 'M808 700H930', INK, 58); line(c, 'M808 700H930', '#8a5236', 34);
+    shape(c, 'M176 640C176 590 330 568 500 568S824 590 824 640C824 670 780 664 772 700C764 740 736 736 734 696C730 668 690 676 684 712C676 780 640 776 640 716C638 678 400 678 390 710C384 760 350 752 350 706C348 676 300 676 292 730C284 786 252 776 254 712C254 670 176 690 176 640Z', '#ffd23c', 14); flat(c, 'M230 630C260 604 380 594 470 592C380 606 300 616 250 640Z', '#fff2a8');
+    for (const [x, y, a] of [[395, 600, -28], [640, 606, 24]]) put(c, x, y, 1.5, a, () => { line(c, 'M0 10V-150', INK, 14); line(c, 'M0 10V-150', '#c5cbe0', 6); shape(c, 'M-22 -16H22V24H-22Z', '#e2a75a', 8); }); for (const [x, y] of [[430, 470], [562, 500]]) shape(c, `M${x} ${y}q-16 -34 4 -52q26 14 16 52q-2 26 -10 26t-10 -26z`, '#ffd23c', 7); } },
+  { id: 'sing', cause: 'bar', name: 'Sing-along', hint: 'He knows all the words.', heads: ['The troll knows all the words', 'Terrible. Encore!'], draw(c) {
+    party(c); put(c, 690, 700, .98, 0, () => troll(c)); put(c, 160, 900, 2, 0, () => cast.tuba(c)); her(c, { ...Skier.POSES.pose, gear: 0, mouth: 'open', heading: 0, handLx: -72, handLy: -60, handRx: 66, handRy: -106 }, 425, 930, 600); cast.mug(c, 590, 432, 1.7, 8); cast.mug(c, 945, 600, 2.6, 14);
+    for (const [x, y, k, f] of [[330, 150, 1.5, '#ffe14d'], [560, 100, 1.1, '#ff3fa4'], [900, 170, 1.4, '#c6ff2e'], [110, 330, 1.2, '#12c4c9']]) put(c, x, y, k, 8, () => { line(c, 'M14 20V-50L52 -60V8', INK, 20); oval(c, 0, 22, 17, 13, f, 9); oval(c, 38, 10, 17, 13, f, 9); line(c, 'M14 20V-50L52 -60V8', f, 7); }); shape(c, 'M-20 890H1020V1020H-20Z', '#d99a62', 12); for (const x of [80, 880, 660]) cast.mug(c, x, 965, 1.8, x % 7 - 3); } },
+
+  { id: 'mohawk', cause: 'boarders', name: 'New haircut', hint: 'A gang, and a pair of clippers.', heads: ['It is not a phase, Mum', 'New look, same bruises'], draw(c, scene) {
+    scene(); gangWall(c); put(c, 170, 930, 2, -4, () => cast.person(c, { ...cast.GANG[0], arms: [[-56, -90], [70, -168]] })); put(c, 850, 930, 2, 4, () => cast.person(c, { ...cast.GANG[2], mouth: 'grin', arms: [[-72, -160], [56, -90]] })); her(c, { ...Skier.POSES.glide, gear: 0, mohawk: 1, mouth: 'smile', handLx: -84, handLy: -78, handRx: 58, handRy: -14 }, 510, 960, 760); } },
+  { id: 'pipe', cause: 'boarders', name: 'Stuck in the halfpipe', hint: 'Boots up in the halfpipe.', heads: ['Nailed it. Literally.', 'Judges: 9.5, 9.5, ouch'], draw(c) {
+    c.fillStyle = '#8fd4ff'; c.fillRect(0, 0, 1000, 1000); oval(c, 800, 170, 90, 90, '#ffe14d', 0); shape(c, 'M-40 360H190C230 760 400 820 520 820S800 760 830 360H1040V1040H-40Z', '#f7fbff', 14); flat(c, 'M190 360C230 760 400 820 520 820S800 760 830 360H780C750 690 640 760 520 760S270 690 240 360Z', '#cfdcf6');
+    her(c, { ...Skier.POSES.trick, rot: 180, gear: 1, hairUp: 20, hip: 104, mouth: 'oh' }, 520, 850, 570); shape(c, 'M240 1020C240 800 300 700 380 690C400 610 470 620 500 590C560 560 610 600 640 650C720 650 760 760 800 1020Z', '#fff', 12); flat(c, 'M300 1000C330 850 420 800 520 800S720 850 740 1000Z', '#e6eefc'); for (const [x, y, r] of [[300, 610, 14], [735, 590, 18], [250, 690, 9], [790, 700, 11]]) oval(c, x, y, r, r, '#fff', 7);
+    put(c, 112, 366, 1.35, 0, () => cast.person(c, { ...cast.GANG[1], arms: [[-58, -90], [84, -120]], mouth: 'open', shades: '' })); put(c, 915, 366, 1.35, 0, () => cast.person(c, { ...cast.GANG[0], arms: [[-70, -190], [58, -90]] })); put(c, 800, 240, 1, 0, () => { }); put(c, 905, 95, 1, 8, () => { shape(c, 'M-62 -44H62V44H-62Z', '#fff', 10); words(c, '9.5', -54, 26, 66, '#ee1c36'); }); } },
+  { id: 'boss', cause: 'boarders', name: 'The new leader', hint: 'They needed someone in charge.', heads: ['Under new management', 'Nobody messes with the Powder Posse'], draw(c, scene) {
+    scene(); gangWall(c); put(c, 250, 830, 1.8, 0, () => cast.person(c, { ...cast.GANG[1], arms: [[-46, -100], [20, -126]] })); put(c, 775, 830, 1.8, 0, () => cast.person(c, { ...cast.GANG[0], arms: [[-20, -126], [46, -100]] })); put(c, 885, 965, 1.9, 5, () => cast.person(c, { ...cast.GANG[2], hip: [0, -60], arms: [[-52, -74], [62, -150]] }));
+    put(c, 150, 965, 2, 0, () => cast.boombox(c)); her(c, { ...Skier.POSES.glide, gear: 0, handLx: 14, handLy: -46, handRx: -14, handRy: -38, mouth: 'grit', head: -5, stance: 24, hairUp: 6 }, 515, 985, 850); put(c, 515, 985 - 850 * .985, 1, -8, () => { shape(c, 'M-104 96C-112 -34 104 -34 102 96Q0 60 -104 96Z', '#c6ff2e', 13); shape(c, 'M92 80C160 66 196 96 188 118C150 126 120 116 90 114Z', '#c6ff2e', 12); words(c, 'BOSS', -72, 58, 58, '#ff3fa4'); }); } },
+
+  { id: 'treesuit', cause: 'disguise', name: 'Branch manager', hint: 'That tree has feet.', heads: ['Local tree arrested', 'His bark was worse'], draw(c, scene) {
+    scene(); put(c, 690, 940, 3.3, 5, () => cast.costume(c, 1, .01, 0, 0, 1)); her(c, { ...Skier.POSES.glide, gear: 0, mouth: 'open', look: .8, handLx: -44, handLy: -8, handRx: 78, handRy: -66, head: 4 }, 265, 950, 740); words(c, '?!', 380, 210, 150, '#ffe14d'); } },
+  { id: 'twoinone', cause: 'disguise', name: 'Two in one', hint: 'One snowman, four legs.', heads: ['It takes two to be this stupid', 'Front half resigned'], draw(c, scene) {
+    scene(); put(c, 350, 930, 3, -7, () => { for (const s of [-1, 1]) { limb(c, [[s * 26, -40], [s * 34, -8]], '#4d4866', 13, 11); oval(c, s * 42, -6, 17, 9, '#352c4c', 8); } cast.costume(c, 2, .01, 0, 0, 1); });
+    him(c, { ...Paparazzo.POSES.pants, handLy: -96, handRy: -40, handRx: 50, mouth: 'open' }, 780, 960, 2.6, -1); her(c, { ...Skier.POSES.crash, gear: 0, stars: 0, mouth: 'open', puff: 0 }, 580, 1010, 380); } },
+  { id: 'moosekiss', cause: 'disguise', name: 'True love', hint: 'Someone fell for the costume.', heads: ['Wedding planned for spring', 'He did say he loved nature'], draw(c, scene) {
+    scene(); put(c, 270, 950, 3.3, 8, () => cast.costume(c, 1, .01, 0, 0, 1)); put(c, 675, 520, .98, 52, () => moose(c)); for (const [x, y, k] of [[430, 210, 1.5], [545, 110, 1], [330, 90, .8], [610, 260, .7]]) put(c, x, y, k, -8, () => shape(c, 'M0 34C-60 -6 -34 -50 0 -20C34 -50 60 -6 0 34Z', '#ee1c36', 10)); her(c, { ...Skier.POSES.pose, gear: 0, mouth: 'open' }, 850, 1000, 400); } },
+
   { id: 'ufo', cause: 'any', hint: 'Look up. Rarely.', name: 'Close encounter', rare: 1 / 40, heads: ['Out of this world exclusive!', 'She finally lost him'], draw(c, scene) {
     scene(); c.globalAlpha = .66; c.fillStyle = '#140f45'; c.fillRect(0, 0, 1000, 1000); c.globalAlpha = 1; for (let i = 0; i < 40; i++) oval(c, (i * 397) % 1000, (i * i * 53 + i * 91) % 540, 2 + i % 4, 2 + i % 4, '#fff', 0);
     c.globalAlpha = .5; flat(c, 'M360 190H640L860 960H140Z', '#c8ffb0'); c.globalAlpha = .45; flat(c, 'M430 190H570L700 960H300Z', '#f4ffd9'); c.globalAlpha = 1; oval(c, 500, 950, 330, 34, '#e9ffd0', 0);

@@ -3,6 +3,7 @@ import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD } from './sim.j
 import { drawScene, Effects } from './scene.js';
 import { dayNumber, msToNext, load, save, today, record, albumOf } from './daily.js';
 import { ENDINGS, pick, TOTAL } from './endings.js';
+import { HAZARDS } from './hazards.js';
 import * as gallery from './album.js';
 import * as sound from './sound.js';
 import { VERSION, newer, update } from './version.js';
@@ -59,7 +60,7 @@ function again() { if (performance.now() - endAt < 450) return; begin(); }
 const buzz = p => { if (!calm && !store.muted) navigator.vibrate?.(p); };
 function react(e) {
   sound.play(e);
-  const big = { ramp: 1, pop: 1, finish: 1, blur: 1 }[e.type];
+  const big = { ramp: 1, pop: 1, finish: 1, blur: 1, dog: 1 }[e.type];
   if (e.pts) { if (e.type === 'star') fx.sparks(e.x, e.y - e.z - 12); else fx.word(`${e.label} +${num(e.pts)}`, 0, 0, big ? '#ffe14d' : '#ffffff', big ? 25 : 20); }
   if (e.type === 'land') { fx.snow(e.x, e.y, e.big ? 16 : 7, e.big ? 130 : 80); if (e.big) shake = .5; }
   if (e.type === 'hop' || e.type === 'ramp' || e.type === 'pop') fx.snow(e.x, e.y, 6);
@@ -125,6 +126,7 @@ async function check() { const v = await newer(); if (v && (state === 'start' ||
 $('update').onclick = e => { e.currentTarget.textContent = 'Updating'; update(); };
 
 reset(); albumButton(); speaker(); check(); sound.mute(!!store.muted);
+$('today').textContent = `Today: ${course.today.map(k => HAZARDS[k].name).join(', ')}`;
 $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
 { const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }
 new ResizeObserver(resize).observe(stage); resize(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);

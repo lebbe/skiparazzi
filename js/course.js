@@ -1,4 +1,5 @@
 // Today's mountain. The route is laid first and everything else is placed around it, then a bot skis it before you do.
+import { HAZARDS, hazardsFor } from './hazards.js';
 import { FINISH, AIR, POP, hopLength, speedAt, create, step } from './sim.js';
 
 export const END = FINISH + 15000;
@@ -10,17 +11,18 @@ function hash(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ 
 
 export function generate(day, salt = 0) {
   const rand = rng(hash(`skiparazzi/${day}/${salt}`)), R = (a, b) => a + (b - a) * rand(), pick = a => a[Math.floor(rand() * a.length)];
-  const ramps = [], gaps = [], lurkers = [], things = [], zones = [], straights = [], keep = [];
+  const today = hazardsFor(day), ramps = [], gaps = [], lurkers = [], hazards = [], yards = [], things = [], zones = [], straights = [], keep = [];
 
   // 1. what happens where
-  let y = 900, last = '', since = 0;
+  let y = 900, last = '', since = 0, sinceHaz = 1, turn = 0;
   while (y < END - 1500) {
     const hard = Math.min(1, y / FINISH);
-    let kind; do kind = since > 2 && y > 1600 && last !== 'lurk' ? 'lurk' : pick(['ramp', 'ramp', 'gap', 'gap', 'lurk', 'lurk', 'forest', 'rocks', 'stars']); while (kind === last || (kind === 'gap' && y < 2200) || (kind === 'lurk' && y < 1600));
-    last = kind; since = kind === 'lurk' ? 0 : since + 1; let len = 0;
+    let kind; do kind = since > 2 && y > 1600 && last !== 'lurk' && last !== 'disguise' ? 'lurk' : sinceHaz > 1 && !HAZARDS[last] ? today[turn++ % today.length] : pick(['ramp', 'ramp', 'gap', 'gap', 'lurk', 'lurk', 'forest', 'rocks', 'stars']); while (kind === last || (kind === 'gap' && y < 2200) || (kind === 'lurk' && y < 1600));
+    last = kind; since = kind === 'lurk' || kind === 'disguise' ? 0 : since + 1; sinceHaz = HAZARDS[kind] ? 0 : sinceHaz + 1; let len = 0;
     if (kind === 'ramp') { len = 150 + speedAt(y) * POP + 160; straights.push([y, y + len]); ramps.push({ y: y + 150 }); }
     if (kind === 'gap') { const w = hopLength(y) * R(.42, .56 + .04 * hard); len = 190 + w + 210; straights.push([y, y + len]); gaps.push({ y: y + 190, len: w, wob: R(0, 9) }); keep.push([y + 10, y + len]); }
-    if (kind === 'lurk') { len = 560; const aim = R(.5, Math.min(1.02, 455 / speedAt(y))); lurkers.push({ y: y + 420, aim, early: Math.min(60, 415 - speedAt(y) * aim), side: rand() < .5 ? -1 : 1, off: R(68, 112), id: lurkers.length }); }
+    if (HAZARDS[kind] && kind !== 'disguise') { const H = HAZARDS[kind]; len = H.len; hazards.push({ kind, y: y + (H.near ? 90 : 30), len: H.len - 60, side: rand() < .5 ? -1 : 1 }); if (H.yard) yards.push([y - 20, y + len + 60, H.yard]); if (kind === 'bar') straights.push([y, y + 1]); }
+    if (kind === 'lurk' || kind === 'disguise') { len = 560; const aim = R(.5, Math.min(1.02, 455 / speedAt(y))); lurkers.push({ y: y + 420, aim, early: Math.min(60, 415 - speedAt(y) * aim), side: rand() < .5 ? -1 : 1, off: kind === 'disguise' ? R(48, 80) : R(68, 112), disguise: kind === 'disguise' ? 1 + Math.floor(rand() * 2) : 0, id: lurkers.length }); }
     if (kind === 'forest' || kind === 'rocks') { len = R(550, 850); zones.push({ kind, a: y, b: y + len }); }
     if (kind === 'stars') { len = 460; zones.push({ kind, a: y, b: y + len, amp: R(-38, 38) }); }
     y += len + R(150, 380) * (1.25 - hard * .5);
@@ -46,6 +48,7 @@ export function generate(day, salt = 0) {
     if (yy < 520 || Math.abs(x) > 318 || (yy > FINISH - 160 && yy < FINISH + 260)) return false;
     if (Math.abs(x - path(yy)) < clear + r) return false;
     for (const [a, b] of keep) if (yy > a && yy < b) return false;
+    for (const [a, b, w] of yards) if (yy > a && yy < b && Math.abs(x - path(yy)) < w) return false;
     for (const l of lurkers) if (l.ok && yy > l.y - 30 && yy < l.y + 130 && Math.abs(x - l.x) < 78) return false; // he must be seen
     for (const q of ramps) {
       const d = yy - q.y, reach = speedAt(q.y) * POP + 130;
@@ -59,11 +62,22 @@ export function generate(day, salt = 0) {
 
   for (const l of lurkers) {
     l.x = path(l.y) + l.side * l.off; if (Math.abs(l.x) > 270) l.x = path(l.y) - l.side * l.off;
+    if (l.disguise) { l.ok = Math.abs(l.x) < 280; continue; }
     if (free(l.x, l.y, 10, 40)) { tree(l.x, l.y, { s: .92, lurker: l.id }); l.ok = true; }
   }
   for (const r of ramps) { // trees to fly over, for those who take the ramp
     const v = speedAt(r.y) * AIR; for (let i = 0; i < 4; i++) tree(r.x + (i - 1.5) * 44 + R(-8, 8), r.y + v * R(.36, .5), { s: R(.55, .7) });
     for (let i = 0; i < 6; i++) things.push({ kind: 'star', x: r.x, y: r.y + v * (.2 + i * .11), lift: 1 });
+  }
+  for (const h of hazards) {
+    h.x = path(h.y + (HAZARDS[h.kind].near ? 40 : h.len / 2));
+    if (h.kind === 'bar') { // tables, barrels and a brass band, with a way through
+      keep.push([h.y - 30, h.y + h.len + 40]);
+      for (let r = 0; r < 6; r++) { const yy = h.y + 34 + r * 72, px = path(yy); let xx = -262 + (r % 2) * 38;
+        while (xx < 275) { if (Math.abs(xx - px) > 52) { const q = rand(), kind = q < .56 ? 'table' : q < .8 ? 'barrel' : 'tuba'; things.push({ kind, bar: 1, x: xx, y: yy + R(-9, 9), s: 1, r: kind === 'table' ? 25 : 13, tall: kind === 'tuba' ? 44 : 13, look: Math.floor(rand() * 4) }); } xx += R(84, 118); }
+        if (r % 2) things.push({ kind: 'star', mug: 1, x: px, y: yy }); }
+    }
+    if (h.kind === 'cannon') { h.cx = Math.max(-275, Math.min(275, path(h.y + 200) + h.side * 165)); things.push({ kind: 'cannon', x: h.cx, y: h.y + 200, s: 1, r: 26, tall: 60, side: h.side }); for (let i = 0; i < 9; i++) { const yy = h.y + 70 + i * 44, xx = path(yy) - h.side * R(92, 150); if (Math.abs(xx) < 300) tree(xx, yy, { s: R(.55, .75) }); } keep.push([h.y, h.y + h.len]); }
   }
   for (const z of zones) {
     const n = z.kind === 'stars' ? 9 : Math.round((z.b - z.a) / (z.kind === 'forest' ? 17 : 34));
@@ -78,21 +92,38 @@ export function generate(day, salt = 0) {
   }
   for (let i = 0; i < 5; i++) things.push({ kind: 'star', x: path(260 + i * 50), y: 260 + i * 50 });
   things.sort((a, b) => a.y - b.y);
-  return { day, salt, things, ramps, gaps, lurkers: lurkers.filter(l => l.ok), path, theme: Math.floor(rand() * 4) };
+  return { day, salt, things, ramps, gaps, hazards, today, lurkers: lurkers.filter(l => l.ok), path, theme: Math.floor(rand() * 4) };
 }
 
-// Skis the safe route, hops the crevasses and jumps when a paparazzo pops out. Returns the state at the finish, or at the first crash.
+// The test skier. On open snow it follows the safe route, hops crevasses and times the photographers.
+// Among moving things it looks a second ahead, tries a few ways through and takes the best.
+const quiet = { length: 0, push() {} }, TRIES = [0, -.35, .35, -.75, .75, -1.2, 1.2];
+function habit(s, out) {
+  const ahead = 62, dx = s.course.path(s.y + ahead) - s.x, g = s.course.gaps[s.nextGap];
+  out.aim = Math.max(-1, Math.min(1, Math.atan2(dx, ahead) / 1.15));
+  out.jump = s.mode === 'ski' && ((!!g && g.y - s.y < 9 && g.y - s.y > -8) || (!!s.lurker && s.lurker.t > s.lurker.d - .3 && s.lurker.t < s.lurker.d)); return out;
+}
+function copy(s) { const q = { ...s, events: [], trail: quiet, shed: [], log: [...s.log], haz: { ...s.haz } }; if (s.dog) q.dog = { ...s.dog }; if (s.lurker) q.lurker = { ...s.lurker }; return q; }
+function busy(s) { for (let k = s.nextHaz; k < s.course.hazards.length; k++) { const h = s.course.hazards[k]; if (h.y > s.y + 460) return false; if ((HAZARDS[h.kind].parts || h.kind === 'cannon') && s.y < h.y + h.len + 120) return true; } return false; }
+function plan(s) {
+  let best = null, bestCost = 1e9; const out = { aim: 0, jump: false };
+  for (const hop of [false, true]) for (const off of TRIES) {
+    if (hop && (off || s.mode !== 'ski')) continue;
+    const q = copy(s); let bad = 0;
+    for (let i = 0; i < 66 && !bad; i++) { habit(q, out); if (i < 20) { out.aim = Math.max(-1, Math.min(1, out.aim + off)); if (hop && i === 0) out.jump = true; } step(q, out); if (q.crashes || q.mode === 'caught') bad = 1000 - i * 5; }
+    const cost = bad + Math.abs(off) * 12 + (hop ? 9 : 0) + Math.abs(q.x - s.course.path(q.y)) * .25; if (cost < bestCost) { bestCost = cost; best = { off, hop }; }
+  }
+  return best;
+}
 export function bot(course) {
-  const s = create(course), aim = { aim: 0, jump: false };
+  const s = create(course), out = { aim: 0, jump: false }; let way = null;
   while (s.y < FINISH + 3000 && s.mode !== 'caught' && !s.crashes && s.tick < 12000) {
-    const ahead = 62, dx = course.path(s.y + ahead) - s.x, g = course.gaps[s.nextGap];
-    aim.aim = Math.max(-1, Math.min(1, Math.atan2(dx, ahead) / 1.15));
-    aim.jump = s.mode === 'ski' && ((!!g && g.y - s.y < 9 && g.y - s.y > -8) || (!!s.lurker && s.lurker.t > s.lurker.d - .3 && s.lurker.t < s.lurker.d));
-    step(s, aim);
+    let hop = false; if (busy(s)) { if (s.tick % 6 === 0 || !way) { way = plan(s); hop = way.hop; } } else way = null;
+    habit(s, out); if (way) { out.aim = Math.max(-1, Math.min(1, out.aim + way.off)); out.jump ||= hop; } step(s, out);
   }
   return s;
 }
 export function courseFor(day) {
-  for (let salt = 0; salt < 40; salt++) { const c = generate(day, salt); const s = bot(c); if (!s.crashes && s.finished) return c; }
+  for (let salt = 0; salt < 60; salt++) { const c = generate(day, salt), s = bot(c); if (!s.crashes && s.finished) return c; }
   return generate(day, 0);
 }

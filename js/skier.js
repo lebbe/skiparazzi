@@ -16,7 +16,7 @@ const Skier = (() => {
     heading: 0, hip: 102, hipX: 0, lean: 0, twist: 0, head: 0, look: 0, rot: 0,
     footLx: 0, footLy: 0, footRx: 0, footRy: 0, stance: 16, skiL: 0, skiR: 0, pitchL: 0, pitchR: 0, knee: 5, kneeUp: 0,
     handLx: -64, handLy: -9, handRx: 64, handRy: -9, poleL: -20, poleR: 20,
-    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0, gear: 1
+    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0, gear: 1, mohawk: 0
   };
   const P = o => Object.assign({}, BASE, o);
   const POSES = {
@@ -95,7 +95,8 @@ const Skier = (() => {
       const T = (x, y) => { const k = p.lean * R; return [px + x * Math.cos(k) - y * Math.sin(k), py + x * Math.sin(k) + y * Math.cos(k)]; };
       const [nx, ny] = T(0, -76);
       const hx = p.hairX, hu = p.hairUp;
-      at(nx, ny, p.lean * .4 + p.head, () => {
+      if (p.mohawk) at(nx, ny, p.lean * .4 + p.head, () => { group([-34, -17, 0, 17, 34].map((q, i) => { const r = (q - 90) * R, l = 88 - Math.abs(q) * .5, x = Math.cos(r), y = Math.sin(r); return [`M${n(-y * 11 + x * 14)} ${n(-33 + x * 11 + y * 14)}L${n(x * l)} ${n(-33 + y * l)}L${n(y * 11 + x * 14)} ${n(-33 - x * 11 + y * 14)}Z`, i % 2 ? '#c6ff2e' : '#ff3fa4']; })); });
+      else at(nx, ny, p.lean * .4 + p.head, () => {
         const lock = (x0, y0, w, tx, ty, bow, side = Math.sign(x0) || -1) => { // ribbon from the scalp to a tip; hairUp swings it out and up
           const r = -side * hu * 1.55 * R, vx = tx - x0, vy = ty - y0;
           const x1 = x0 + vx * Math.cos(r) - vy * Math.sin(r) + hx * 1.15, y1 = y0 + vx * Math.sin(r) + vy * Math.cos(r);

@@ -28,6 +28,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 #start{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(56px + env(safe-area-inset-top)) 20px calc(34px + env(safe-area-inset-bottom))}
 #start h1{font:400 clamp(50px,17vw,84px)/.95 "Lilita One",sans-serif;margin:0;color:var(--red);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;transform:rotate(-3deg)}
 #start .day{margin-top:14px;background:var(--ink);color:#fff;border-radius:99px;padding:5px 16px}
+#today{margin-top:8px;font-size:15px;max-width:330px;text-wrap:balance;-webkit-text-stroke:5px #fff;paint-order:stroke fill}
 #dare{margin-top:10px;background:var(--sun);border-radius:12px;padding:8px 16px;font-size:18px}
 #how{margin-top:auto;background:#ffffffeb;border:3px solid var(--ink);border-radius:18px;padding:14px 18px;width:min(100%,360px);display:grid;gap:7px;text-align:left}
 #how div{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:baseline}

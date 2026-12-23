@@ -1,6 +1,8 @@
 // Draws the mountain. The same function draws the game and the Polaroid, so the photo shows exactly what happened.
 import Skier from './skier.js';
 import Paparazzo from './paparazzo.js';
+import * as cast from './cast.js';
+import { HAZARDS, WIND, blowing } from './hazards.js';
 import { snowwoman } from './snowwoman.js';
 import { FINISH, EDGE, LURK, CRASH, COVER } from './sim.js';
 
@@ -53,6 +55,12 @@ function drawSign(c, x, y) {
   c.save(); c.translate(x, y); c.lineWidth = 5; c.strokeStyle = INK; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -22); c.stroke(); c.fillStyle = '#ffe14d'; c.beginPath(); c.moveTo(0, -56); c.lineTo(20, -22); c.lineTo(-20, -22); c.closePath(); c.stroke(); c.fill();
   c.lineWidth = 4.4; c.beginPath(); c.moveTo(0, -43); c.lineTo(0, -34); c.moveTo(0, -28.4); c.lineTo(0, -28); c.stroke(); c.restore();
 }
+// floorboards of the après-ski terrace
+function drawDeck(c, h) {
+  const a = h.y - 14, b = h.y + h.len + 6; c.lineWidth = 6; c.strokeStyle = INK; c.fillStyle = '#d99a62'; c.beginPath(); c.roundRect(-302, a, 604, b - a, 12); c.stroke(); c.fill();
+  c.strokeStyle = '#b87a45'; c.lineWidth = 3; c.beginPath(); for (let y = a + 24; y < b; y += 24) { c.moveTo(-298, y); c.lineTo(298, y); } c.stroke();
+  const f = ['#ff3fa4', '#ffe14d', '#12c4c9', '#c6ff2e', '#ff7a1a']; c.lineWidth = 3; c.strokeStyle = INK; for (const y of [a, b]) { c.beginPath(); c.moveTo(-302, y - 40); for (let i = 0; i < 6; i++) c.quadraticCurveTo(-252 + i * 101, y - 22, -201 + i * 101, y - 40); c.stroke(); for (let i = 0; i < 24; i++) { const u = (i + .5) / 24 * 6, v = u % 1, yy = y - 40 + 36 * v * (1 - v); c.fillStyle = f[i % 5]; c.beginPath(); c.moveTo(-302 + u * 101 - 8, yy); c.lineTo(-302 + u * 101 + 8, yy); c.lineTo(-302 + u * 101, yy + 17); c.closePath(); c.fill(); c.stroke(); } }
+}
 function drawFinish(c) {
   const y = FINISH, w = EDGE + 22; c.save(); c.translate(0, y);
   for (let i = 0; i < 44; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? INK : '#fff'; c.fillRect(-w + i * w * 2 / 44, j * 12 - 12, w * 2 / 44 + .5, 12); }
@@ -62,6 +70,11 @@ function drawArch(c) {
   const w = 150; c.save(); c.translate(0, FINISH); c.lineWidth = 6; c.strokeStyle = INK; c.fillStyle = '#ee1c36';
   for (const x of [-w, w]) { c.beginPath(); c.rect(x - 8, -150, 16, 152); c.stroke(); c.fill(); }
   c.beginPath(); c.roundRect(-w - 16, -186, w * 2 + 32, 48, 10); c.stroke(); c.fill(); c.fillStyle = '#fff'; c.font = '30px "Lilita One",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('KEEP RUNNING', 0, -161); c.restore();
+}
+
+function drawMover(c, h, m, now, th) {
+  blob(c, 0, 2, m.r * 1.7, 5, th.shade); c.scale(K, K);
+  if (h.kind === 'boarders') { c.scale(m.dir, 1); cast.boarder(c, m.i, now); }
 }
 
 export function skierPose(s, v, extra = {}) {
@@ -85,6 +98,8 @@ export function drawScene(c, s, view, opt = {}) {
 
   if (T < FINISH + 20 && B > FINISH - 200) drawFinish(c);
 
+  for (const h of s.course.hazards || []) if (h.kind === 'bar' && h.y < B + 40 && h.y + h.len > T - 40) drawDeck(c, h);
+
   // her tracks
   const tr = s.trail; c.strokeStyle = th.track; c.lineWidth = 3.4;
   for (const o of [-6, 6]) { c.beginPath(); let on = false; for (let i = Math.max(0, tr.length - 4 * 220); i < tr.length; i += 8) { if (tr[i + 2] > 0) { on = false; continue; } on ? c.lineTo(tr[i] + o, tr[i + 1]) : c.moveTo(tr[i] + o, tr[i + 1]); on = true; } if (s.mode === 'ski' && on) c.lineTo(px.x + o, px.y); c.stroke(); }
@@ -105,7 +120,7 @@ export function drawScene(c, s, view, opt = {}) {
   const th0 = s.course.things; let lo = 0, hi = th0.length; while (lo < hi) { const m = (lo + hi) >> 1; th0[m].y < T - 8 ? lo = m + 1 : hi = m; }
   for (let i = lo; i < th0.length && th0[i].y < B + 120; i++) {
     const o = th0[i];
-    if (o.kind === 'star') { if (!s['s' + i]) add(o.lift ? o.y + 200 : o.y, () => { const b = Math.sin(now * 5 + i) * 2, up = o.lift ? 74 : 12; if (!o.lift) blob(c, o.x, o.y + 3, 8, 2.6, th.shade); c.save(); c.translate(o.x, o.y - up + b); c.scale(1 - .22 * Math.abs(Math.sin(now * 3 + i)), 1); both(c, S.star, '#ffd21f', 5); c.restore(); }); continue; }
+    if (o.kind === 'star') { if (!s['s' + i]) add(o.lift ? o.y + 200 : o.y, () => { const b = Math.sin(now * 5 + i) * 2, up = o.lift ? 74 : 12; if (!o.lift) blob(c, o.x, o.y + 3, 8, 2.6, th.shade); c.save(); c.translate(o.x, o.y - up + b); c.scale(1 - .22 * Math.abs(Math.sin(now * 3 + i)), 1); if (o.mug) cast.mug(c, 0, 14, .62); else both(c, S.star, '#ffd21f', 5); c.restore(); }); continue; }
     if (o.x < L - 50 || o.x > R + 50) continue;
     if (big && o.y > s.y && o.y - s.y < 120 && Math.abs(o.x - s.x) < 58) continue; // nothing blocks the photo
     if (o.lurker !== undefined) {
@@ -120,6 +135,7 @@ export function drawScene(c, s, view, opt = {}) {
       if (big && mine) { add(o.y, () => drawTree(c, o, th)); continue; } // he is behind the camera now
       const front = act >= .1 || s['p' + o.lurker]; if (!front) add(o.y - .1, pap); add(o.y, () => drawTree(c, o, th, s.shed.includes(o))); if (front) add(o.y + .1, pap); continue;
     }
+    if (o.bar) { add(o.y, () => { c.save(); c.translate(o.x, o.y); c.scale(K * 1.02, K * 1.02); o.kind === 'table' ? cast.table(c, o.look) : o.kind === 'barrel' ? cast.barrel(c) : cast.tuba(c, now + o.x); c.restore(); }); continue; }
     if (o.kind !== 'tree') { add(o.y, () => drawRock(c, o, th)); continue; }
     if (o === s.hit && s.mode === 'crash' && !s.snowed) { // the tree shakes, then lets go of its snow
       const e = CRASH - s.hold, k = Math.max(0, (e - COVER * .45) / (COVER * .55));
@@ -129,6 +145,18 @@ export function drawScene(c, s, view, opt = {}) {
     }
     add(o.y, () => drawTree(c, o, th, s.shed.includes(o)));
   }
+  // paparazzi dressed as something else: they stand right by the route, with no tree to hide behind
+  for (const o of s.course.lurkers) if (o.disguise && o.y > T - 10 && o.y < B + 90 && !(big && s.lurker?.o === o)) {
+    const act = s.lurker?.o === o ? s.lurker.t : -1, D = act < 0 ? 1 : s.lurker.d, f = act - D, up = act < 0 ? 0 : Math.min(1, act * 6) * (1 - Math.max(0, Math.min(1, (f - .4) * 4)));
+    add(o.y, () => { blob(c, o.x, o.y, 22, 5, th.shade); if (s['p' + o.id]) { Paparazzo.draw(c, { ...Paparazzo.POSES.pants, handLy: -88 + Math.sin(now * 18) * 8, hatUp: 26 }, o.x, o.y, K); return; }
+      c.save(); c.translate(o.x, o.y); c.scale(K * 1.05, K * 1.05); c.rotate(act < 0 ? Math.sin(now * 2 + o.x) * .03 : 0); cast.costume(c, o.disguise, up, f >= 0 && f < .18 ? 1 - f * 2 : 0, act < 0 ? Math.max(0, Math.sin(now * 4 + o.x)) : 0); c.restore();
+      if (act >= 0 && act < D) { c.font = '34px "Lilita One",sans-serif'; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = INK; c.strokeText('!', o.x, o.y - 98); c.fillStyle = '#ffe14d'; c.fillText('!', o.x, o.y - 98); } });
+  }
+  // everyone who moves
+  (s.course.hazards || []).forEach((h, k) => {
+    const H = HAZARDS[h.kind]; if (big || !H.parts || h.y > B + 300 || h.y + h.len < T - 700 || (H.near && s.haz[k] === undefined)) return;
+    for (const m of H.parts(h, H.clock ? s.time : s.haz[k])) if (m.x > L - 60 && m.x < R + 60 && m.y > T - 20 && m.y < B + 90) add(m.y, () => { c.save(); c.translate(m.x, m.y); drawMover(c, h, m, now, th); c.restore(); });
+  });
   // solid forest along both sides
   for (let j = Math.floor(T / 38); j < B / 38 + 3; j++) for (const d of [-1, 1]) { const q = Math.abs(Math.sin(j * 91.7 + d) * 9973) % 1, x = d * (EDGE + 42 + q * 26 + (j % 2) * 34), y = j * 38; if (x > L - 50 && x < R + 50) add(y, () => drawTree(c, { x, y, s: .8 + q * .2, look: j & 3 }, th)); }
 
