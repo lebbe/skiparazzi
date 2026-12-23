@@ -58,7 +58,7 @@ export function step(s, input) {
     if (s.mode === 'crash' && !s.flat && !s.snowed && CRASH - s.hold >= COVER) { s.snowed = true; if (s.hit?.kind === 'tree') s.shed.push(s.hit); s.events.push({ type: 'cover', x: s.x, y: s.y }); }
     if (s.mode === 'crash') s.y += (s.crashY - s.y) * .06;
     if (s.hold <= 0 && s.mode === 'fall') return caught(s, 'gap');
-    if (s.hold <= 0) { s.y = s.py = Math.max(s.y, s.crashY); if (s.snowed) s.events.push({ type: 'shake', x: s.x, y: s.y }); s.snowed = s.flat = false; if (s.felled === 'snow') s.felled = ''; s.mode = 'ski'; s.safe = 1.1; s.sp = V * .35; }
+    if (s.hold <= 0) { s.y = s.py = Math.max(s.y, s.crashY); if (s.snowed) s.events.push({ type: 'shake', x: s.x, y: s.y }); s.snowed = s.flat = false; if (s.felled === 'snow') s.felled = s.dog?.met ? 'dog' : ''; /* she forgets the tree, but not the dog */ s.mode = 'ski'; s.safe = 1.1; s.sp = V * .35; }
   } else if (s.mode === 'air') {
     s.at += DT; s.x += s.vx * DT; s.y += s.vy * DT;
     const p = Math.min(1, s.at / s.airT); s.z = 4 * s.airH * p * (1 - p);
@@ -96,9 +96,9 @@ export function step(s, input) {
   while (s.nextHaz < c.hazards.length && c.hazards[s.nextHaz].y + c.hazards[s.nextHaz].len + 300 < s.y) s.nextHaz++;
   for (let k = s.nextHaz; k < c.hazards.length && c.hazards[k].y < s.y + 700; k++) {
     const h = c.hazards[k], H = HAZARDS[h.kind];
-    if (H.near && s.haz[k] === undefined) { if (h.y - s.y > H.near) continue; s.haz[k] = 0; s.events.push({ type: 'enter', kind: h.kind, x: h.x, y: h.y }); if (h.kind === 'dog') s.dog = { x: h.side * 330, y: h.y + 90, t: 0, done: 0 }; }
+    if (H.near && s.haz[k] === undefined) { if (h.y - s.y > H.near) continue; s.haz[k] = 0; s.events.push({ type: 'enter', kind: h.kind, x: h.x, y: h.y }); if (h.kind === 'dog') s.dog = { x: h.side * 330, y: h.y + 90, t: 0, done: 0, met: s.dog?.met }; }
     else if (H.near) s.haz[k] += DT;
-    if (h.kind === 'cannon') { const u = s.y - h.y; if (u > WIND.a && u < WIND.b && blowing(s.time) && (s.mode === 'ski' || s.mode === 'air')) { s.x -= h.side * WIND.push * DT; if (s.wind <= 0) s.events.push({ type: 'gust', x: s.x, y: s.y }); s.wind = .7; } }
+    if (h.kind === 'cannon') { const u = s.y - h.y; if (u > WIND.a && u < WIND.b && blowing(s.time) && (s.mode === 'ski' || s.mode === 'air')) { s.x -= h.side * WIND.push * DT; if (s.wind <= 1.35) s.events.push({ type: 'gust', x: s.x, y: s.y }); s.wind = 1.8; } }
     if (!H.parts) continue;
     for (const m of H.parts(h, H.clock ? s.time : s.haz[k])) {
       const dx = Math.abs(m.x - s.x), dy = Math.abs(m.y - s.y);
@@ -112,7 +112,7 @@ export function step(s, input) {
   }
   if (s.dog && !s.dog.done) {
     const d = s.dog, ahead = s.y + 30, dx = s.x - d.x, dy = ahead - d.y, l = Math.hypot(dx, dy) || 1, v = V * .92; d.t += DT; if (d.t < 4.5) { d.x += dx / l * v * DT; d.y += dy / l * v * DT; d.dir = Math.sign(dx) || 1; } else d.done = 1;
-    if (Math.hypot(s.x - d.x, s.y - d.y) < 34 && s.mode === 'ski') { d.done = 2; s.mode = 'lick'; s.hold = .7; s.sp = 0; s.felled = 'dog'; s.dragSide = 0; s.chaser = Math.min(s.chaser, s.y - MAX_LEAD - 120); award(s, 'dog', 100, 'GOOD BOY! BIG LEAD!'); }
+    if (Math.hypot(s.x - d.x, s.y - d.y) < 34 && s.mode === 'ski') { d.done = 2; d.met = 1; s.mode = 'lick'; s.hold = .7; s.sp = 0; s.felled = 'dog'; s.dragSide = 0; s.chaser = Math.min(s.chaser, s.y - MAX_LEAD - 120); award(s, 'dog', 100, 'GOOD BOY! BIG LEAD!'); }
   }
 
   // trees, rocks, stars
