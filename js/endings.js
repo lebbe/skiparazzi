@@ -244,16 +244,15 @@ export const ENDINGS = [
     flat(c, 'M0 700Q240 640 500 690T1000 670V1000H0Z', '#fff'); flat(c, 'M0 820Q300 770 620 830T1000 810V1000H0Z', '#dfe3ff');
     c.textAlign = 'center'; c.lineJoin = 'round'; c.font = '172px "Lilita One",sans-serif'; c.lineWidth = 26; c.strokeStyle = INK; c.strokeText('APRES CHIC', 500, 170, 930); words(c, 'APRES CHIC', 500, 170, 172, '#ff5fa2', undefined, 930); c.textAlign = 'left';
     her(c, { ...Skier.POSES.pose, gear: 0, heading: 0, mouth: 'smile', handLx: -40, handLy: -8, handRx: 60, handRy: -110 }, 330, 975, 700);
-    for (const x of [550, 842]) line(c, `M${x} 880L${x + (x < 700 ? -14 : 14)} 1010`, INK, 42), line(c, `M${x} 880L${x + (x < 700 ? -14 : 14)} 1010`, '#a8683a', 24); shape(c, 'M500 858H892L904 896H488Z', '#d9975a', 13); line(c, 'M520 874H870', '#a8683a', 5);
-    put(c, 612, 858, 1, 0, () => { // the flask: steel, narrow neck, handle, and its cup beside it
+    for (const x of [550, 690]) line(c, `M${x} 880L${x + (x < 600 ? -14 : 14)} 1010`, INK, 42), line(c, `M${x} 880L${x + (x < 600 ? -14 : 14)} 1010`, '#a8683a', 24); shape(c, 'M500 858H740L752 896H488Z', '#d9975a', 13); line(c, 'M520 874H720', '#a8683a', 5);
+    put(c, 612, 858, 1, 0, () => { // the flask: steel, with a narrow neck and a handle
       line(c, 'M50 -178H104V-52H50', INK, 38); line(c, 'M50 -178H104V-52H50', '#33415e', 20);
       shape(c, 'M-34 -302H34V-250H-34Z', '#eef2fa', 12); for (const y of [-288, -272]) line(c, `M-32 ${y}H32`, '#8b95ad', 6);
       shape(c, 'M-34 -254H34C36 -236 62 -230 62 -204V-6Q62 0 54 0H-54Q-62 0 -62 -6V-204C-62 -230 -36 -236 -34 -254Z', '#c3ccdd', 13); flat(c, 'M-55 -198H55V-30H-55Z', '#d8232f'); line(c, 'M-58 -198H58M-58 -30H58', INK, 7);
       flat(c, 'M-55 -128H55V-112H-55ZM-55 -104H55V-96H-55Z', '#ffe14d'); flat(c, 'M-42 -190H-24V-38H-42Z', '#ffffff66'); flat(c, 'M34 -194H55V-34H34Z', '#1c123522');
     });
-    put(c, 800, 858, 1, 0, () => { line(c, 'M44 -66H72V-22H44', INK, 28); line(c, 'M44 -66H72V-22H44', '#d8232f', 13); shape(c, 'M-52 -88H52L44 0H-44Z', '#d8232f', 13); shape(c, 'M-52 -88H52L50 -68H-50Z', '#c3ccdd', 8); });
     line(c, 'M604 436C618 450 612 490 612 556', INK, 40); line(c, 'M604 436C618 450 612 490 612 556', '#ffb52e', 26); line(c, 'M610 466V540', '#ffe08a', 7); shape(c, 'M572 566C562 544 586 534 598 546C606 532 626 536 630 546C648 538 662 556 650 570C656 596 634 600 632 580C620 588 600 586 590 578C586 588 576 584 572 566Z', '#fff', 9);
-    put(c, 500, 392, 3.2, 112, () => cast.mug(c, 0, 0, 1), -1); put(c, 128, 985, 1.05, 0, () => cast.dog(c, { sit: 1, look: -14 })); } },
+    put(c, 500, 392, 3.2, 112, () => cast.mug(c, 0, 0, 1), -1); put(c, 876, 915, 1.05, 0, () => cast.dog(c, { sit: 1, look: -14 }), -1); } },
   { id: 'podium', cause: 'finish', name: 'On the podium', hint: 'Reach the finish. Really.', heads: ['First, last and only finisher', 'Gold! And a lifetime supply of cheese'], draw(c, scene) {
     scene(); for (let i = 0; i < 60; i++) put(c, (i * 173) % 1000, (i * i * 29 + i * 47) % 620, 1, i * 37, () => { c.fillStyle = ['#ff3fa4', '#12c4c9', '#c6ff2e', '#ffe14d', '#7a35e0'][i % 5]; c.fillRect(-10, -5, 20, 10); });
     shape(c, 'M60 790H360V1020H60Z', '#c5cbe0', 13); shape(c, 'M640 830H940V1020H640Z', '#d9975a', 13); shape(c, 'M345 690H655V1020H345Z', '#ffd23c', 14); words(c, '1', 462, 880, 160, '#fff'); words(c, '2', 172, 940, 120, '#fff'); words(c, '3', 756, 965, 110, '#fff');
