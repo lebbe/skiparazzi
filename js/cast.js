@@ -94,3 +94,18 @@ export function dog(c, { run = 0, tongue = 1, sit = 0, look = 0 } = {}) { // fac
     if (tongue) { shape(c, 'M22 12C20 40 30 52 42 46C52 38 46 20 42 8Z', '#ff6f86', 6); } oval(c, 56, -14, 11, 9, INK, 0); oval(c, 12, -24, 6, 7, INK, 0); oval(c, 14, -26, 2, 2, '#fff', 0); line(c, 'M-2 6Q26 20 50 0', INK, 5); });
   shape(c, 'M44 -84C56 -70 86 -68 98 -80L100 -70C86 -56 54 -58 40 -74Z', '#ee1c36', 6); put(c, 72, -52, 1, 6, () => { shape(c, 'M-26 -16C-32 -6 -32 6 -26 16H26C32 6 32 -6 26 -16Z', '#b06a35', O - 1); line(c, 'M-14 -16V16M14 -16V16', '#6b6a8c', 6); flat(c, 'M-4 -9H4V-3H10V5H4V11H-4V5H-10V-3H-4Z', '#fff'); });
 }
+
+// The groomer comes uphill, so she sees the front: blade, lights and a driver who has been up since four
+export function groomer(c, t = 0, who = 1) {
+  const b = Math.sin(t * 22) * 1.5; c.save(); c.translate(0, b);
+  for (const s of [-1, 1]) { shape(c, `M${s * 96} -10H${s * 140}Q${s * 150} -40 ${s * 140} -86H${s * 96}Z`, '#3b3a55', O + 1); for (let i = 0; i < 4; i++) { const y = -18 - ((i * 19 + t * 60) % 76); line(c, `M${s * 100} ${y}H${s * 140}`, '#8b89ad', 6); } }
+  shape(c, 'M-98 -34H98V-108Q0 -120 -98 -108Z', '#ee1c36', O + 1); flat(c, 'M-94 -58H94V-46H-94Z', '#ffe14d'); shape(c, 'M-66 -108L-56 -196H56L66 -108Z', '#ee1c36', O + 1); shape(c, 'M-52 -118L-45 -184H45L52 -118Z', '#bdf0ff', O - 2); flat(c, 'M-46 -124L-40 -178H-22L-34 -124Z', '#fff');
+  if (who) { oval(c, 0, -142, 19, 19, '#f0b48c', 6); shape(c, 'M-20 -148C-22 -170 22 -170 20 -148Z', '#3f7a4c', 5); for (const s of [-1, 1]) line(c, `M${s * 4} -146h${s * 9}`, INK, 4); shape(c, 'M0 -138C-6 -142 -14 -138 -16 -133C-8 -130 -4 -132 0 -134C4 -132 8 -130 16 -133C14 -138 6 -142 0 -138Z', '#6b3b22', 3); }
+  for (const s of [-1, 1]) { oval(c, s * 74, -84, 14, 14, '#fff6b0', 7); oval(c, s * 40, -206, 11, 9, '#fff6b0', 6); } oval(c, 0, -206, 12, 10, Math.sin(t * 7) > 0 ? '#ff9d1f' : '#c96a00', 6); c.restore();
+  shape(c, 'M-160 -6Q-150 -48 -140 -50H140Q150 -48 160 -6Q0 10 -160 -6Z', '#ffb52e', O + 1); for (let x = -120; x <= 120; x += 40) line(c, `M${x} -44L${x * 1.04} -6`, '#d9860f', 7);
+}
+// The snow cannon points right
+export function cannon(c, t = 0, on = 1) {
+  for (const x of [-34, 30]) line(c, `M0 -58L${x} -2`, INK, 20), line(c, `M0 -58L${x} -2`, '#c5cbe0', 9); shape(c, 'M-22 -10H22V4H-22Z', '#6b6a8c', O - 1);
+  put(c, 0, -92, 1, -10 + (on ? Math.sin(t * 30) : 0), () => { shape(c, 'M-62 -34Q-76 0 -62 34L58 48V-48Z', '#ffe14d', O + 1); flat(c, 'M-20 -40L0 -42V42L-20 40Z', INK); shape(c, 'M58 -52H76V52H58Z', '#ee1c36', O); line(c, 'M-62 -20H-40M-64 0H-38M-62 20H-40', INK, 6); });
+}

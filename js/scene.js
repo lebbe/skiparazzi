@@ -75,11 +75,13 @@ function drawArch(c) {
 function drawMover(c, h, m, now, th) {
   blob(c, 0, 2, m.r * 1.7, 5, th.shade); c.scale(K, K);
   if (h.kind === 'boarders') { c.scale(m.dir, 1); cast.boarder(c, m.i, now); }
+  if (h.kind === 'groomer') cast.groomer(c, now);
   if (h.kind === 'plow') cast.plough(c, m.i, now);
   if (h.kind === 'hooks') { c.translate(0, 26); cast.hook(c, Math.sin(now * 2.6 + m.i * 2) * 9); }
 }
 
 export function skierPose(s, v, extra = {}) {
+  if (s.flat) return { ...Skier.POSES.trick, gear: 1, mouth: 'oh', heading: 0 };
   if (s.mode === 'drag') return { ...Skier.POSES.crash, gear: 1, puff: 0, stars: 0, skiL: -8, skiR: 8, pitchL: 20, pitchR: 16, footLx: -14, footRx: 14, footLy: 26, footRy: 30, kneeUp: 0, hip: 50, rot: Math.sin(s.time * 16) * 7, hairUp: 62, mouth: 'open', handLx: -58, handLy: -110, handRx: 58, handRy: -106 };
   if (s.mode === 'lick') return { ...Skier.POSES.crash, gear: 1, puff: 0, stars: 0, mouth: 'open', head: 10 };
   if (s.mode === 'crash' || (s.mode === 'caught' && (s.lastMode === 'crash' || s.lastMode === 'fall'))) { const o = { ...Skier.POSES.crash, gear: 0 }; o.hip += Math.sin(s.time * 30) * Math.max(0, s.hold - .9) * 8; return o; }
@@ -102,6 +104,8 @@ export function drawScene(c, s, view, opt = {}) {
 
   if (T < FINISH + 20 && B > FINISH - 200) drawFinish(c);
 
+  // fresh corduroy behind the groomer
+  (s.course.hazards || []).forEach((h, k) => { if (h.kind !== 'groomer' || s.haz[k] === undefined || h.y > B || h.y + 500 < T) return; const t = s.haz[k], y = h.y + 420 - t * 95; c.strokeStyle = th.track; c.lineWidth = 2.6; c.beginPath(); for (let i = -7; i <= 7; i++) for (let v = 0; v <= 14; v++) { const q = Math.max(0, t - v * .45), x = h.x + Math.sin(q * .9) * 36 * h.side + i * 7.4, yy = h.y + 420 - q * 95; v ? c.lineTo(x, yy + (v === 14 ? 120 : 0)) : c.moveTo(x, y); } c.stroke(); });
   for (const h of s.course.hazards || []) if (h.kind === 'bar' && h.y < B + 40 && h.y + h.len > T - 40) drawDeck(c, h);
 
   // her tracks
@@ -140,6 +144,7 @@ export function drawScene(c, s, view, opt = {}) {
       const front = act >= .1 || s['p' + o.lurker]; if (!front) add(o.y - .1, pap); add(o.y, () => drawTree(c, o, th, s.shed.includes(o))); if (front) add(o.y + .1, pap); continue;
     }
     if (o.bar) { add(o.y, () => { c.save(); c.translate(o.x, o.y); c.scale(K * 1.02, K * 1.02); o.kind === 'table' ? cast.table(c, o.look) : o.kind === 'barrel' ? cast.barrel(c) : cast.tuba(c, now + o.x); c.restore(); }); continue; }
+    if (o.kind === 'cannon') { const on = blowing(now); add(o.y, () => { c.save(); c.translate(o.x, o.y); blob(c, 0, 0, 24, 6, th.shade); c.scale(-o.side * K * 1.25, K * 1.25); cast.cannon(c, now, on); c.restore(); }); if (!big) add(o.y + 200, () => { for (let i = 0; i < 46; i++) { const q = (i * .137 + now * (.9 + (i % 5) * .13)) % 1, live = blowing(now - q * .7); if (!live) continue; const x = o.x - o.side * (28 + q * 330), y = o.y - 40 + Math.sin(i * 2.4) * (12 + q * 165) + q * 20; blob(c, x, y, 3 + q * 9, 3 + q * 9, th.track); blob(c, x, y - 1, 2 + q * 8, 2 + q * 8, '#fff'); } }); continue; }
     if (o.kind !== 'tree') { add(o.y, () => drawRock(c, o, th)); continue; }
     if (o === s.hit && s.mode === 'crash' && !s.snowed) { // the tree shakes, then lets go of its snow
       const e = CRASH - s.hold, k = Math.max(0, (e - COVER * .45) / (COVER * .55));
@@ -184,6 +189,7 @@ export function drawScene(c, s, view, opt = {}) {
     if (s.snowed) { const left = s.mode === 'caught' ? 1 : s.hold, wob = Math.sin(now * (left < .35 ? 48 : 9)) * (left < .35 ? 9 : 4); blob(c, px.x, px.y + 2, 24, 6, th.shade); Skier.paint(c, snowwoman(big ? { wob: 5 } : { wob, line: 5.6, small: true }), px.x, px.y, K * 1.05); return; }
     if (s.safe > 0 && s.mode === 'ski' && Math.floor(s.safe * 12) % 2 && !big) c.globalAlpha = .45;
     blob(c, px.x, px.y + 2, SIZE * (.25 - Math.min(.1, px.z / 900)), 5, s.mode === 'air' ? '#8fa3dc' : th.shade);
+    if (s.flat) { c.save(); c.translate(px.x, px.y + 6); const w = 1 + Math.sin(now * 18) * .02; c.scale(1.25 * w, .34); Skier.draw(c, skierPose(s, px), 0, 0, SIZE, { line: 5.2 }); c.restore(); c.strokeStyle = th.track; c.lineWidth = 2.4; c.beginPath(); for (let i = -4; i <= 4; i++) { c.moveTo(px.x + i * 11, px.y - 26); c.lineTo(px.x + i * 11, px.y + 10); } c.stroke(); return; }
     Skier.draw(c, skierPose(s, px, opt.pose), px.x, px.y - px.z, SIZE, big ? { line: 4.6 } : s.mode === 'crash' || s.mode === 'caught' ? { line: 5.2 } : undefined); c.globalAlpha = 1;
   });
   list.sort((a, b) => a.y - b.y); for (const q of list) q.f();
