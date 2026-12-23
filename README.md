@@ -1,4 +1,6 @@
-# Skiparazzi
+# Paparaski
+
+First called Skiparazzi. The repository, the storage key and the course seed keep the old name on purpose.
 
 A mobile ski game with a new mountain every day. Drag to steer, release to jump, and stay ahead of the paparazzo for as long as you can. One clear photo and the run is over. The run ends in a Polaroid you can share.
 
@@ -13,7 +15,7 @@ npm test       # checks the rules and the courses, needs Node 20 or later
 
 Opening `index.html` straight from disk does not work, because browsers block JavaScript modules there.
 
-Add `?debug` to the address to reach the running game as `window.skiparazzi` in the console.
+Add `?debug` to the address to reach the running game as `window.paparaski` in the console.
 
 ## Deploy
 

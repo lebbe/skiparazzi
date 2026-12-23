@@ -166,4 +166,4 @@ $('today').textContent = `Today: ${course.today.map(k => HAZARDS[k].name).join('
 $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
 { const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }
 new ResizeObserver(resize).observe(stage); resize(); new ResizeObserver(place).observe($('her')); place(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
-if (new URLSearchParams(location.search).has('debug')) window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, input, get state() { return state; } };
+if (new URLSearchParams(location.search).has('debug')) window.paparaski = window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, input, get state() { return state; } };

@@ -1,4 +1,4 @@
-/* Skiparazzi – the star. One rig, two renderers (canvas for the game, SVG for the Polaroid).
+/* Paparaski – the star. One rig, two renderers (canvas for the game, SVG for the Polaroid).
    Units: 0,0 is the snow between her boots, y is negative upwards, she is about 237 units tall.
    heading: degrees, 0 = straight down the screen, positive = towards screen right. */
 const Skier = (() => {

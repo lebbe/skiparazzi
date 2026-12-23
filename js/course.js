@@ -11,6 +11,7 @@ function rng(seed) { // mulberry32
 function hash(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 
 export function generate(day, salt = 0) {
+  // the old name of the game: change this word and every course changes
   const rand = rng(hash(`skiparazzi/${day}/${salt}`)), R = (a, b) => a + (b - a) * rand(), pick = a => a[Math.floor(rand() * a.length)];
   const today = hazardsFor(day), ramps = [], gaps = [], lurkers = [], hazards = [], yards = [], things = [], zones = [], straights = [], keep = [];
 
