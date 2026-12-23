@@ -159,3 +159,9 @@ test('collecting everything earns its own photo, however the run ends', async ()
   assert.notEqual(pick({ by: 'gap', stars: 3, beers: 5, course }).id, 'chic'); assert.equal(pick({ by: 'gap', stars: 40, beers: 3, course }).id, 'superstar'); assert.equal(pick({ by: 'flash', stars: 39, beers: 12, course }).id, 'apresski'); assert.equal(earned({ stars: 40, beers: 12, course }).length, 3); assert.equal(pick({ by: 'flash', stars: 40, beers: 12, course }).id, 'apresski'); assert.equal(pick({ by: 'flash', stars: 9, beers: 6, course }).id, 'chic');
   assert.equal(earned({ stars: 39, beers: 0, course: { stars: 40, beers: 0 } }).length, 0);
 });
+
+test('caught at any moment after hitting a tree, she is photographed as the snowwoman', () => {
+  for (let wait = 1; wait < 80; wait += 3) { const o = { kind: 'tree', x: 0, y: 60, s: .8, r: 9, tall: 44 }, s = create({ things: [o], ramps: [], gaps: [], lurkers: [] }); let n = 0;
+    while (s.mode !== 'caught' && s.tick < 300) { if (s.mode === 'crash' && ++n === wait) s.chaser = s.y + 50; step(s, { aim: 0 }); }
+    assert.equal(s.mode, 'caught'); assert.equal(s.felled, 'snow'); assert.ok(s.snowed, `after ${wait} ticks`); assert.deepEqual(s.shed, [o]); }
+});

@@ -41,7 +41,12 @@ function launch(s, T, H) {
   s.sp = v; s.vx = Math.sin(a) * v; s.vy = s.y < 0 ? 200 : Math.cos(a) * v; s.mode = 'air'; s.at = 0; s.airT = T; s.airH = H;
 }
 
-function caught(s, by) { s.by = by; s.lastMode = s.mode; s.mode = 'caught'; s.events.push({ type: 'caught', by, x: s.x, y: s.y, z: s.z }); return s; }
+// If he comes while the snow is still on its way down from the tree, it lands at once: the photo is always the finished snowwoman.
+function bury(s) { s.snowed = true; if (s.hit?.kind === 'tree') s.shed.push(s.hit); }
+function caught(s, by) {
+  if (s.mode === 'crash' && s.felled === 'snow' && !s.snowed) bury(s);
+  s.by = by; s.lastMode = s.mode; s.mode = 'caught'; s.events.push({ type: 'caught', by, x: s.x, y: s.y, z: s.z }); return s;
+}
 
 // input: aim -1..1, jump (finger released)
 export function step(s, input) {
@@ -56,7 +61,7 @@ export function step(s, input) {
     if (s.hold <= 0) { s.mode = 'ski'; s.safe = 1; s.sp = V * .5; }
   } else if (s.mode === 'crash' || s.mode === 'fall') {
     s.hold -= DT; s.steer *= .9;
-    if (s.mode === 'crash' && !s.flat && !s.snowed && CRASH - s.hold >= COVER) { s.snowed = true; if (s.hit?.kind === 'tree') s.shed.push(s.hit); s.events.push({ type: 'cover', x: s.x, y: s.y }); }
+    if (s.mode === 'crash' && !s.flat && !s.snowed && CRASH - s.hold >= COVER) { bury(s); s.events.push({ type: 'cover', x: s.x, y: s.y }); }
     if (s.mode === 'crash') s.y += (s.crashY - s.y) * .06;
     if (s.hold <= 0 && s.mode === 'fall') return caught(s, 'gap');
     if (s.hold <= 0) { s.y = s.py = Math.max(s.y, s.crashY); if (s.snowed) s.events.push({ type: 'shake', x: s.x, y: s.y }); s.snowed = s.flat = false; if (s.felled === 'snow') s.felled = s.dog?.met ? 'dog' : ''; /* she forgets the tree, but not the dog */ s.mode = 'ski'; s.safe = 1.1; s.sp = V * .35;
