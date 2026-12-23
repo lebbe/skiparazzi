@@ -21,7 +21,7 @@ function draw() {
   const wall = $('wall'); wall.textContent = ''; watcher?.disconnect();
   watcher = new IntersectionObserver(list => { for (const q of list) if (q.isIntersecting) { watcher.unobserve(q.target); paint(q.target); } }, { root: wall, rootMargin: '200px' });
   for (const e of ENDINGS) {
-    const got = album[e.id], b = document.createElement('button'), pic = document.createElement(got ? 'canvas' : 'i'); b.className = `${got ? '' : 'no'}${e.rare ? ' rare' : ''}${got && got.seen === 0 ? ' new' : ''}`;
+    const got = album[e.id], b = document.createElement('button'), pic = document.createElement(got ? 'canvas' : 'i'); b.className = `${got ? '' : 'no'}${e.rare ? ' rare' : ''}${got && got.seen === 0 ? ' new' : ''}`; if (e.frame) b.style.background = e.frame;
     if (got) { pic.width = pic.height = 1; pic.dataset.id = e.id; b.onclick = () => enlarge(e); watcher.observe(pic); } else { pic.textContent = '?'; b.disabled = true; }
     b.append(pic, got ? e.name : e.hint); wall.append(b);
   }
@@ -32,7 +32,7 @@ function paint(cv) {
   cv.width = cv.height = size; cv.getContext('2d').drawImage(p, 0, 0);
 }
 async function enlarge(e) {
-  const i = infoOf(e); album[e.id].seen = 1; keep(); shown = null; const c = await polaroid(stage(e, i.theme), i, e); c.words = text(i); c.url = i.day === dayNumber() ? link(i.day, i.score) : siteURL(); shown = c;
+  const i = infoOf(e); album[e.id].seen = 1; keep(); shown = null; const c = await polaroid(stage(e, i.theme), i, e); c.words = text(i); c.url = i.tries && i.day === dayNumber() ? link(i.day, i.score) : siteURL(); shown = c;
   const img = $('big').querySelector('img'); show(img, c); img.alt = `Polaroid: ${e.name}`;
   $('big').querySelector('p').textContent = i.day ? `${e.name}. Course #${i.day}, ${num(i.score)} points` : e.name; $('big').hidden = false; history.pushState({ photo: 1 }, '');
 }

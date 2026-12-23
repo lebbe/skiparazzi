@@ -40,6 +40,7 @@ const FX = {
   gap: () => tone(330, 660, .22, .16), far: () => tone(500, 750, .2, .13), blur: () => { tone(900, 300, .3, .18, 'sine'); tone(300, 900, .2, .1, 'sine', .2); },
   spot: () => { tone(1250, 1250, .07, .1, 'square'); tone(1250, 1250, .07, .1, 'square', .13); }, flash: () => { hiss(5000, .05, .5, 'highpass'); hiss(2500, .07, .4, 'bandpass', .09); },
   enter: e => { if (e.kind === 'groomer') { for (let i = 0; i < 3; i++) tone(880, 880, .14, .1, 'square', i * .3); } else if (e.kind === 'boarders') tone(180, 420, .3, .12, 'sawtooth'); else if (e.kind === 'dog') { tone(340, 190, .1, .25, 'sawtooth'); } },
+  count: () => tone(620, 620, .1, .16, 'square'), back: () => tone(300, 600, .25, .14, 'sine'),
   dodge: () => tone(600, 1000, .12, .12, 'square'), dog: () => { tone(320, 180, .12, .3, 'sawtooth'); tone(300, 160, .14, .3, 'sawtooth', .2); }, gust: () => hiss(900, .7, .45, 'bandpass'), hooked: () => { tone(300, 900, .5, .2, 'sawtooth'); hiss(1800, .2, .3, 'bandpass'); },
   cover: () => { hiss(380, .35, .9); tone(130, 60, .2, .25, 'sine'); }, shake: () => { for (let i = 0; i < 4; i++) hiss(2600, .06, .22, 'bandpass', i * .06); }, pants: () => { tone(950, 190, .42, .16, 'sine'); tone(120, 90, .12, .25, 'triangle', .43); },
   crash: () => { hiss(500, .5, .8); tone(180, 50, .35, .35); }, fall: () => tone(1100, 110, .9, .2, 'sine'), finish: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .25, .15, 'square', i * .1)),

@@ -43,11 +43,11 @@ export function snap(s, ending, A, on) {
 export async function polaroid(s, info, ending) {
   await Promise.all([document.fonts.load('60px "Permanent Marker"'), document.fonts.load('40px "Lilita One"'), document.fonts.load('800 30px Nunito')]).catch(() => {});
   const W = 1080, H = 1330, B = 54, A = W - B * 2, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  x.fillStyle = ending.rare ? '#ffd84a' : '#fffdf8'; x.fillRect(0, 0, W, H);
+  x.fillStyle = ending.frame || (ending.rare ? '#ffd84a' : '#fffdf8'); x.fillRect(0, 0, W, H);
   x.drawImage(snap(s, ending, A, info.on), B, B); x.strokeStyle = 'rgba(28,18,53,.25)'; x.lineWidth = 2; x.strokeRect(B, B, A, A);
   const fit = (t, size, font, max) => { do x.font = `${size}px ${font}`; while (x.measureText(t).width > max && (size -= 2) > 20); };
   x.textBaseline = 'alphabetic'; x.fillStyle = '#1c1235'; fit(info.head, 66, '"Permanent Marker",cursive', A); x.fillText(info.head, B, B + A + 84);
-  if (info.day) { const line = `#${info.day}   ${num(info.score)} pts   ${num(info.m)} m   try ${info.tries}`; x.fillStyle = '#5a4d78'; fit(line, 44, '"Permanent Marker",cursive', A); x.fillText(line, B, B + A + 152); }
+  if (info.day) { const line = `#${info.day}   ${num(info.score)} pts   ${num(info.m)} m   ${info.tries ? `try ${info.tries}` : 'warm-up'}`; x.fillStyle = '#5a4d78'; fit(line, 44, '"Permanent Marker",cursive', A); x.fillText(line, B, B + A + 152); }
   x.fillStyle = '#ee1c36'; x.font = '800 40px Nunito,sans-serif'; x.fillText(niceURL(), B, H - 48);
   x.textAlign = 'right'; x.fillStyle = '#1c1235'; x.font = '44px "Lilita One",sans-serif'; x.fillText('Skiparazzi', W - B, H - 46);
   return c;
@@ -55,7 +55,7 @@ export async function polaroid(s, info, ending) {
 
 export const link = (day, score) => `${siteURL()}#beat-${Math.floor(score)}-day-${day}`;
 // Short on purpose: the headline and the rest are on the picture
-export const text = i => i.day ? `${num(i.score)} points in Skiparazzi #${i.day}. ${i.day === dayNumber() ? 'Beat me:' : 'Try today\'s course:'}` : 'Skiparazzi, a new mountain every day:';
+export const text = i => i.tries === 0 ? 'I didn\'t even make it to the start line in Skiparazzi. Can you?' : i.day ? `${num(i.score)} points in Skiparazzi #${i.day}. ${i.day === dayNumber() ? 'Beat me:' : 'Try today\'s course:'}` : 'Skiparazzi, a new mountain every day:';
 
 // Some browsers can only pass on text. There the button says so, and holding the photo does the rest.
 const files = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();

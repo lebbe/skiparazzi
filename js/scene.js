@@ -66,10 +66,10 @@ function drawFinish(c) {
   for (let i = 0; i < 44; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? INK : '#fff'; c.fillRect(-w + i * w * 2 / 44, j * 12 - 12, w * 2 / 44 + .5, 12); }
   c.restore();
 }
-function drawArch(c) {
-  const w = 150; c.save(); c.translate(0, FINISH); c.lineWidth = 6; c.strokeStyle = INK; c.fillStyle = '#ee1c36';
+function drawArch(c, at = FINISH, word = 'KEEP RUNNING') {
+  const w = 150; c.save(); c.translate(0, at); c.lineWidth = 6; c.strokeStyle = INK; c.fillStyle = '#ee1c36';
   for (const x of [-w, w]) { c.beginPath(); c.rect(x - 8, -150, 16, 152); c.stroke(); c.fill(); }
-  c.beginPath(); c.roundRect(-w - 16, -186, w * 2 + 32, 48, 10); c.stroke(); c.fill(); c.fillStyle = '#fff'; c.font = '30px "Lilita One",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('KEEP RUNNING', 0, -161); c.restore();
+  c.beginPath(); c.roundRect(-w - 16, -186, w * 2 + 32, 48, 10); c.stroke(); c.fill(); c.fillStyle = '#fff'; c.font = '30px "Lilita One",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(word, 0, -161); c.restore();
 }
 
 function drawMover(c, h, m, now, th) {
@@ -105,7 +105,7 @@ export function drawScene(c, s, view, opt = {}) {
   if (T < FINISH + 20 && B > FINISH - 200) drawFinish(c);
 
   // fresh corduroy behind the groomer
-  (s.course.hazards || []).forEach((h, k) => { if (h.kind !== 'groomer' || s.haz[k] === undefined || h.y > B || h.y + 500 < T) return; const t = s.haz[k], y = h.y + 420 - t * 95; c.strokeStyle = th.track; c.lineWidth = 2.6; c.beginPath(); for (let i = -7; i <= 7; i++) for (let v = 0; v <= 14; v++) { const q = Math.max(0, t - v * .45), x = h.x + Math.sin(q * .9) * 36 * h.side + i * 7.4, yy = h.y + 420 - q * 95; v ? c.lineTo(x, yy + (v === 14 ? 120 : 0)) : c.moveTo(x, y); } c.stroke(); });
+  (s.course.hazards || []).forEach((h, k) => { if (h.kind !== 'groomer' || h.lesson || s.haz[k] === undefined || h.y > B || h.y + 500 < T) return; const t = s.haz[k], y = h.y + 420 - t * 95; c.strokeStyle = th.track; c.lineWidth = 2.6; c.beginPath(); for (let i = -7; i <= 7; i++) for (let v = 0; v <= 14; v++) { const q = Math.max(0, t - v * .45), x = h.x + Math.sin(q * .9) * 36 * h.side + i * 7.4, yy = h.y + 420 - q * 95; v ? c.lineTo(x, yy + (v === 14 ? 120 : 0)) : c.moveTo(x, y); } c.stroke(); });
   for (const h of s.course.hazards || []) if (h.kind === 'bar' && h.y < B + 40 && h.y + h.len > T - 40) drawDeck(c, h);
 
   // her tracks
@@ -194,6 +194,7 @@ export function drawScene(c, s, view, opt = {}) {
   });
   list.sort((a, b) => a.y - b.y); for (const q of list) q.f();
   if (T < FINISH && B > FINISH - 200) drawArch(c);
+  if (s.course.lesson && T < 0 && B > -200) drawArch(c, 0, 'START');
   if (opt.over) opt.over(c, th);
   c.restore();
 }

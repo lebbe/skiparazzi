@@ -27,6 +27,7 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | --- | --- |
 | `js/sim.js` | The rules and all tuning numbers. Fixed 60 steps a second, no drawing. |
 | `js/course.js` | Builds the day's course from its number, and the bot that test-skis it. |
+| `js/tutorial.js` | The stretch above the start line that new players begin on. |
 | `js/hazards.js` | What else is on the mountain, how it moves, and which three it is today. |
 | `js/cast.js` | Draws everyone else: boarders, tourists, tuba players, the dog. |
 | `js/scene.js` | Draws the mountain, for the game and for the Polaroid. |
@@ -49,7 +50,7 @@ Course #1 is 22 December 2026, and the course changes at local midnight.
 
 Each day draws three of the eight hazards in `js/hazards.js`: the après-ski terrace, the snowboard gang, paparazzi in disguise, snowplough tourists, a runaway ski lift, a St Bernard, a snow groomer and a snow cannon. Within every eight days each one turns up three times.
 
-There are forty photos. The last thing that knocked her over (`s.felled`) decides which ones a run can give, so players can go hunting for the ones they miss. `js/endings.js` is the full list, with spoilers.
+There are forty photos, plus one that only the tutorial can give. The last thing that knocked her over (`s.felled`) decides which ones a run can give, so players can go hunting for the ones they miss. `js/endings.js` is the full list, with spoilers.
 
 **After any change to `sim.js`, `course.js` or `hazards.js`, run `npm run salts`.** It lets the test skier find a safe course for every day and stores the answer in `js/salts.js`, so phones do not have to. The table covers 730 days. After that the phone works it out itself.
 

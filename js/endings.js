@@ -212,6 +212,13 @@ export const ENDINGS = [
     scene(); c.globalAlpha = .66; c.fillStyle = '#140f45'; c.fillRect(0, 0, 1000, 1000); c.globalAlpha = 1; for (let i = 0; i < 40; i++) oval(c, (i * 397) % 1000, (i * i * 53 + i * 91) % 540, 2 + i % 4, 2 + i % 4, '#fff', 0);
     c.globalAlpha = .5; flat(c, 'M360 190H640L860 960H140Z', '#c8ffb0'); c.globalAlpha = .45; flat(c, 'M430 190H570L700 960H300Z', '#f4ffd9'); c.globalAlpha = 1; oval(c, 500, 950, 330, 34, '#e9ffd0', 0);
     her(c, { ...Skier.POSES.trick, mouth: 'oh', hairUp: 88 }, 490, 850, 500, -9); ufo(c, 500, 175); him(c, { ...Paparazzo.POSES.pants, bare: 0, hip: 26, hatUp: 60, camY: -34, mouth: 'open' }, 865, 985, 1.7, -1); } },
+  { id: 'falsestart', cause: 'tutorial', frame: '#7fe9dc', name: 'Did not start', hint: 'Only in the tutorial. Be late.', heads: ['She didn\'t even make it to the start line', 'Race over before it began'], draw(c) {
+    cave(c, { floor: 850, wall: '#2c6a8f', deep: '#153b58', glow: '#8fe0f0', ground: '#dff4ff' });
+    c.fillStyle = '#8fd4ff'; c.fillRect(0, 0, 1000, 300); flat(c, 'M300 290H700L760 850H240Z', '#8fe0f0'); shape(c, 'M-30 270Q160 236 322 276L300 380L262 350L236 470L180 372L128 520L70 390L-30 450Z', '#fff', 13); shape(c, 'M1030 262Q850 232 678 276L706 390L742 352L772 480L830 370L880 500L940 384L1030 440Z', '#fff', 13);
+    for (const x of [262, 738]) line(c, `M${x} 262V40`, INK, 34), line(c, `M${x} 262V40`, '#ee1c36', 17); shape(c, 'M236 26H764V136H236Z', '#ee1c36', 13); c.textAlign = 'center'; words(c, 'START', 500, 116, 96, '#fff'); c.textAlign = 'left';
+    him(c, { ...Paparazzo.POSES.stand, head: 14, camY: -34, mouth: 'open', hatRot: 10 }, 118, 268, 1.12); put(c, 868, 266, .98, 0, () => cast.dog(c, { sit: 1, look: 22 }), -1);
+    put(c, 795, 900, 1, 5, () => { line(c, 'M0 60V-250', INK, 34); line(c, 'M0 60V-250', '#a8683a', 17); shape(c, 'M-104 -330H104V-226H-104Z', '#ffe14d', 11); words(c, 'START', -80, -258, 54, '#fff'); shape(c, 'M0 -424L52 -352H20V-330H-20V-352H-52Z', '#ffe14d', 11); shape(c, 'M-96 -196H96V-112H-96Z', '#fff', 11); words(c, '8 m', -46, -136, 52, '#ee1c36'); });
+    her(c, { ...Skier.POSES.crash, gear: 0, stars: 1, mouth: 'oh' }, 430, 930, 610); put(c, 205, 850, 1.3, -10, () => { shape(c, 'M-52 -52H52V52H-52Z', '#fff', 10); words(c, 'L', -22, 34, 92, '#ee1c36'); }); } },
   { id: 'podium', cause: 'finish', name: 'On the podium', hint: 'Reach the finish. Really.', heads: ['First, last and only finisher', 'Gold! And a lifetime supply of cheese'], draw(c, scene) {
     scene(); for (let i = 0; i < 60; i++) put(c, (i * 173) % 1000, (i * i * 29 + i * 47) % 620, 1, i * 37, () => { c.fillStyle = ['#ff3fa4', '#12c4c9', '#c6ff2e', '#ffe14d', '#7a35e0'][i % 5]; c.fillRect(-10, -5, 20, 10); });
     shape(c, 'M60 790H360V1020H60Z', '#c5cbe0', 13); shape(c, 'M640 830H940V1020H640Z', '#d9975a', 13); shape(c, 'M345 690H655V1020H345Z', '#ffd23c', 14); words(c, '1', 462, 880, 160, '#fff'); words(c, '2', 172, 940, 120, '#fff'); words(c, '3', 756, 965, 110, '#fff');
@@ -235,7 +242,7 @@ export const TOTAL = ENDINGS.length;
 // Which picture does this run get? Rare ones first, then whatever goes with the last thing that knocked her over.
 // Pictures not found yet are three times as likely, and the same one never comes twice in a row if there is a choice.
 export function pick(s, album = {}, last = '', rand = Math.random) {
-  if (!album.party && ENDINGS.every(e => e.id === 'party' || album[e.id])) return byId.party;
+  if (!album.party && ENDINGS.every(e => e.id === 'party' || e.cause === 'tutorial' || album[e.id])) return byId.party;
   if (s.finished && s.by !== 'gap' && rand() < (album.podium ? .25 : .7)) return byId.podium;
   if (s.by !== 'gap') for (const e of ENDINGS) if (e.rare && e.cause === 'any' && rand() < e.rare) return e;
   const cause = s.by === 'gap' ? 'gap' : s.felled || 'slope';

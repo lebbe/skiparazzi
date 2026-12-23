@@ -4,10 +4,11 @@ import { drawScene, Effects } from './scene.js';
 import { dayNumber, msToNext, load, save, today, record, albumOf } from './daily.js';
 import { ENDINGS, pick, TOTAL } from './endings.js';
 import { HAZARDS } from './hazards.js';
+import { withLesson, say, TOP, JUMP } from './tutorial.js';
 import * as gallery from './album.js';
 import * as sound from './sound.js';
 import { VERSION, newer, update } from './version.js';
-import { details, polaroid, show, share, shareLabel, holdTip, text, link, challenge } from './share.js';
+import { details, polaroid, show, share, shareLabel, holdTip, text, link, siteURL, challenge } from './share.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), cv = $('view'), ctx = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, num = n => Math.floor(n).toLocaleString('en-US');
@@ -15,13 +16,16 @@ const AHEAD = 455, WIDE = 390; // world units: everyone sees equally far down th
 let day, course, store = load(), s, fx = new Effects(), state = 'start', W = 1, H = 1, scale = 1, cx = 0, cy = 0;
 let last = 0, acc = 0, forced = null, caughtT = 0, shake = 0, glare = 0, camX = 0, photo = null, endAt = 0;
 const input = { aim: 0, jump: false };
+// lesson: where in the tutorial the next run starts, or null for an ordinary run. Anyone who has played before has learned it.
+if (store.learned === undefined) store.learned = store.ring = !!(store.allTime || store.tries || Object.keys(albumOf(store)).length);
+let lesson = store.learned ? null : TOP, ringTip = false;
 
 function newDay() { const d = dayNumber(); if (d !== day) { day = d; course = courseFor(d); } today(store, d); }
-function reset() { newDay(); s = create(course); fx = new Effects(); caughtT = shake = glare = 0; camX = 0; acc = 0; input.aim = 0; input.jump = false; }
+function reset() { newDay(); s = create(lesson === null ? course : withLesson(course)); if (lesson !== null) { s.y = s.py = lesson; s.chaser = lesson - 620; } ringTip = false; fx = new Effects(); caughtT = shake = glare = 0; camX = 0; acc = 0; input.aim = 0; input.jump = false; }
 
 function resize() {
   const d = Math.min(devicePixelRatio || 1, 2); W = stage.clientWidth; H = stage.clientHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d);
-  scale = Math.min(W / WIDE, H / 660) * d; cx = cv.width / 2; cy = Math.max(cv.height * .3, cv.height - AHEAD * scale); paint(1);
+  scale = Math.min(W / WIDE, H / 660) * d; cx = cv.width / 2; cy = Math.max(cv.height * .3, cv.height - AHEAD * scale); $('say').style.top = `${(cy + 46 * scale) / d}px`; paint(1);
 }
 
 // ---- thumb: hold and drag to steer, let go to jump ----
@@ -54,8 +58,21 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.key] = 0; if (e.key.startsWith('Arrow') && !keys.ArrowLeft && !keys.ArrowRight) input.aim = 0; });
 
-function begin() { reset(); store.tries++; save(store); state = 'run'; last = 0; $('start').hidden = true; $('end').hidden = true; $('hud').hidden = false; $('version').hidden = $('update').hidden = true; }
-function again() { if (performance.now() - endAt < 450) return; begin(); }
+function begin() {
+  reset(); if (lesson === null) store.tries++; save(store); state = 'run'; last = 0; stage.classList.remove('first'); $('start').hidden = true; $('end').hidden = true; $('hud').hidden = lesson !== null; $('version').hidden = $('update').hidden = true;
+}
+// The first screen of the tutorial: just her and a place to press
+function teach(from) {
+  lesson = from; state = 'start'; intro = 1; stage.classList.add('first'); $('start').hidden = false; $('end').hidden = $('hud').hidden = $('say').hidden = true; reset(); place();
+}
+function again() { if (performance.now() - endAt < 450) return; if (lesson !== null) teach(JUMP); else begin(); }
+// Tells a new player what to do, and hands over to the ordinary game at the start line
+function guide() {
+  if (lesson !== null && s.y > -300 && s.mode !== 'fall' && !store.learned) { store.learned = true; save(store); }
+  if (lesson !== null && s.y >= 0) { lesson = null; store.tries++; save(store); $('hud').hidden = false; }
+  const q = s.course.lesson && say(s, !!finger || keys.ArrowLeft || keys.ArrowRight) || (ringTip ? { text: 'Jump when the ring closes!' } : null), box = $('say'); box.hidden = !q; if (!q) return;
+  const cls = q.arrow ? (q.arrow < 0 ? 'l' : 'r') : q.now ? 'now' : ''; if (box.className !== cls) box.className = cls; const [b, n] = [box.querySelector('b'), box.querySelector('strong')], c = q.count ? String(q.count) : ''; if (b.textContent !== q.text) b.textContent = q.text; if (n.textContent !== c) { n.textContent = c; if (c) sound.play({ type: 'count' }); }
+}
 
 const buzz = p => { if (!calm && !store.muted) navigator.vibrate?.(p); };
 function react(e) {
@@ -65,6 +82,8 @@ function react(e) {
   if (e.type === 'land') { fx.snow(e.x, e.y, e.big ? 16 : 7, e.big ? 130 : 80); if (e.big) shake = .5; }
   if (e.type === 'hop' || e.type === 'ramp' || e.type === 'pop') fx.snow(e.x, e.y, 6);
   if (e.type === 'hooked') { fx.word('GOING UP!', 0, 0, '#ff8d92', 25); fx.snow(e.x, e.y, 12); shake = .7; buzz(50); }
+  if (e.type === 'back') { glare = calm ? .3 : .8; input.aim = 0; if (finger) finger.aim = 0; camX = 0; fx = new Effects(); }
+  if (e.type === 'spot' && !store.ring) { ringTip = true; store.ring = true; save(store); } if (e.type === 'flash') ringTip = false;
   if (e.type === 'cover') { fx.snow(e.x, e.y - 20, 22, 130); shake = Math.max(shake, .5); }
   if (e.type === 'shake') fx.snow(e.x, e.y - 40, 34, 190);
   if (e.type === 'crash') { fx.snow(e.x, e.y, 18, 170); fx.gear(e.x, e.y); shake = 1; buzz(60); }
@@ -73,20 +92,23 @@ function react(e) {
   if (e.type === 'caught') { if (e.by === 'gap') fx.w.length = 0; if (e.by === 'flash') fx.word('CAUGHT ON CAMERA!', 0, 0, '#ff8d92', 25); state = 'caught'; caughtT = 0; glare = e.by === 'gap' ? .3 : calm ? .3 : .9; $('hud').hidden = true; finger = null; buzz([30, 50, 90]); finish(); }
 }
 async function finish() {
-  const run = s, tries = store.tries, old = store.best, score = Math.floor(run.score), best = record(store, score);
-  const album = albumOf(store), ending = forced || pick(run, album, store.lastPhoto), fresh = !album[ending.id], info = details(run, day, tries, ending);
-  if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; store.lastPhoto = ending.id; save(store);
+  $('say').hidden = true; const missed = lesson !== null; $('again').textContent = missed ? 'Try again' : 'Ski again';
+  const run = s, tries = missed ? 0 : store.tries, old = store.best, score = Math.floor(run.score), best = !missed && record(store, score);
+  const album = albumOf(store), ending = forced || missed && ENDINGS.find(e => e.cause === 'tutorial') || pick(run, album, store.lastPhoto), fresh = !album[ending.id], info = details(run, day, tries, ending);
+  if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; if (!missed) store.lastPhoto = ending.id; save(store);
   const c = await polaroid(run, info, ending); if (s !== run) return;
-  photo = c; photo.words = text(info); photo.url = link(day, score); show($('photo'), c); const count = Object.keys(album).length;
-  $('album').textContent = `${ending.rare ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${ending.name}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${ending.name}. ${num(score)} points, ${num(metres(run))} metres, try ${tries}.`;
+  photo = c; photo.words = text(info); photo.url = missed ? siteURL() : link(day, score); show($('photo'), c); const count = Object.keys(album).length;
+  $('album').textContent = `${ending.rare ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${ending.name}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${ending.name}. ${num(score)} points, ${num(metres(run))} metres${tries ? `, try ${tries}` : ''}.`;
   const dare = challenge(), v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
   v.children[1].textContent = dare && score <= dare ? `Friend: ${num(dare)}. Your best: ${num(store.best)}.` : best && old ? `Up from ${num(old)}` : `Best today: ${num(store.best)} on try ${store.bestTry}`;
+  if (missed) { v.children[0].textContent = 'So close to the start!'; v.children[1].textContent = 'Let go just before the edge'; }
   setTimeout(() => { if (s !== run) return; state = 'end'; endAt = performance.now(); $('share').textContent = shareLabel; $('end').hidden = false; $('version').hidden = false; albumButton(); clock(); check(); }, 1300);
 }
 function clock() { if (state !== 'end') return; const m = msToNext(), p = n => String(Math.floor(n)).padStart(2, '0'); $('next').textContent = `Course #${day}${store.streak > 1 ? `, day ${store.streak} in a row` : ''}. Next one in ${p(m / 36e5)}:${p(m / 6e4 % 60)}:${p(m / 1e3 % 60)}`; }
 setInterval(clock, 1000);
 const albumButton = () => { $('open').textContent = `Photo album ${Object.keys(albumOf(store)).length}/${TOTAL}`; };
 $('open').onclick = $('album').onclick = () => { sound.unlock(); gallery.open(albumOf(store), () => save(store)); };
+$('learn').onclick = () => { sound.unlock(); teach(TOP); };
 $('again').onclick = () => { sound.unlock(); again(); };
 $('share').onclick = async e => { const b = e.currentTarget, r = await share(photo, photo.words, photo.url); if (r !== 'cancelled') { b.textContent = { shared: 'Shared!', copied: 'Text copied', failed: 'Hold the photo to save' }[r]; setTimeout(() => { b.textContent = shareLabel; }, 2200); } };
 // the button goes round: everything, no music, silence
@@ -103,7 +125,7 @@ const shown = {}, put = (id, v) => { if (shown[id] !== v) { shown[id] = v; $(id)
 function hud() {
   put('score', num(s.score)); put('dist', `${num(metres(s))} m`); const m = mult(s); $('mult').hidden = m < 2; put('mult', `x${m}`);
   const l = Math.max(0, lead(s)), near = l < 260; $('lead').firstElementChild.style.transform = `scaleX(${Math.min(1, l / MAX_LEAD)})`; $('lead').classList.toggle('near', near);
-  put('leadtext', near ? 'He is right behind you!' : s.finished ? 'He is getting faster' : s.time < 6 ? 'Lead on the paparazzo' : '');
+  put('leadtext', near ? 'He is right behind you!' : s.finished ? 'He is getting faster' : s.y < 1800 ? 'Lead on the paparazzo' : '');
 }
 // On the start screen she stands in the free space between the texts, as large as it allows, and nothing covers her.
 let intro = 1, pose = { cy: 0, scale: 1 };
@@ -124,7 +146,7 @@ function frame(now) {
       acc -= DT; step(s, input); input.jump = false; for (const e of s.events) react(e);
       if (s.mode === 'ski' && Math.abs(s.steer) > .45 && s.tick % 3 === 0) fx.snow(s.x - s.steer * 14, s.y + 2, 1, 70, -s.steer * 90);
     }
-    sound.glide(s.sp / 470, s.steer, s.mode === 'ski'); hud();
+    sound.glide(s.sp / 470, s.steer, s.mode === 'ski'); hud(); if (state === 'run') guide();
   } else if (state === 'start') { s.time += dt; } else caughtT += dt;
   if (state !== 'run') sound.glide(0, 0, false);
   sound.music(state === 'run', state === 'run' ? Math.min(1, (mult(s) - 1) / 4 + (s.mode === 'air' ? .25 : 0)) : 0);
@@ -139,7 +161,7 @@ async function check() { const v = await newer(); if (v && (state === 'start' ||
 $('update').onclick = e => { e.currentTarget.textContent = 'Updating'; update(); };
 
 $('share').textContent = $('reshare').textContent = shareLabel; for (const t of document.querySelectorAll('.tip')) t.hidden = !holdTip;
-reset(); albumButton(); speaker(); check();
+stage.classList.toggle('first', lesson !== null); reset(); albumButton(); speaker(); check();
 $('today').textContent = `Today: ${course.today.map(k => HAZARDS[k].name).join(', ')}`;
 $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
 { const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }

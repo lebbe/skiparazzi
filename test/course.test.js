@@ -94,7 +94,7 @@ test('every course has at least five photographers, all aiming on screen', () =>
 
 test('photos fit what brought her down, and rare ones are rare', async () => {
   const { pick, ENDINGS } = await import('../js/endings.js'); let ufo = 0; const N = 20000;
-  for (const cause of new Set(ENDINGS.map(e => e.cause))) { if (['any', 'gap', 'finish', 'all'].includes(cause)) continue;
+  for (const cause of new Set(ENDINGS.map(e => e.cause))) { if (['any', 'gap', 'finish', 'all', 'tutorial'].includes(cause)) continue;
     for (let i = 0; i < 500; i++) { const e = pick({ by: 'flash', felled: cause }); assert.ok(e.cause === cause || e.rare, `${cause} gave ${e.id}`); } }
   for (let i = 0; i < N; i++) { assert.equal(pick({ by: 'gap', felled: 'snow' }).cause, 'gap'); ufo += pick({ by: 'chaser' }).id === 'ufo'; }
   assert.ok(ufo / N > .018 && ufo / N < .032);
@@ -105,10 +105,10 @@ test('an album from before the photo album survives', async () => {
   const { albumOf } = await import('../js/daily.js'), store = { found: ['bats', 'snow'] }; assert.deepEqual(Object.keys(albumOf(store)), ['bats', 'snow']); assert.equal(store.found, undefined);
 });
 
-test('there are forty photos, every hazard has three, and the last one waits for the rest', async () => {
+test('there are forty photos and one from the tutorial, every hazard has three, and the last one waits for the rest', async () => {
   const { pick, ENDINGS } = await import('../js/endings.js'), { ALL } = await import('../js/hazards.js');
-  assert.equal(ENDINGS.length, 40); for (const k of ALL) assert.equal(ENDINGS.filter(e => e.cause === k).length, 3, k);
-  const all = Object.fromEntries(ENDINGS.filter(e => e.id !== 'party').map(e => [e.id, {}])); assert.equal(pick({ by: 'flash' }, all).id, 'party');
+  assert.equal(ENDINGS.length, 41); for (const k of ALL) assert.equal(ENDINGS.filter(e => e.cause === k).length, 3, k);
+  const all = Object.fromEntries(ENDINGS.filter(e => e.id !== 'party' && e.cause !== 'tutorial').map(e => [e.id, {}])); assert.equal(pick({ by: 'flash' }, all).id, 'party');
   delete all.ufo; for (let i = 0; i < 2000; i++) assert.notEqual(pick({ by: 'flash', finished: true }, all).id, 'party');
 });
 
@@ -125,4 +125,28 @@ test('nobody skis through a ring on the ground, at any speed or angle', () => {
     assert.equal(s.by, 'flash', `day ${d}, photographer at ${l.y}, brake ${brake}, from ${from}`); assert.ok(s.time - warned > .45); shots++;
   } }
   assert.ok(shots > 500);
+});
+
+const { withLesson, say, TOP, JUMP, EDGE_Y } = await import('../js/tutorial.js');
+// A pupil who does as told: drags where the arrow points, lets go `late` seconds after being told to
+function pupil(from, { late = .2, lazy = false, steer = 0 } = {}) {
+  const s = create(withLesson(courseFor(2))); s.y = s.py = from; let told = -1, crashes = 0, seen = new Set(), up = false, aim = 0;
+  while (s.mode !== 'caught' && s.y < 60 && s.tick < 6000) {
+    const q = say(s, !up); if (q) seen.add(q.text + (q.count || '')); if (q?.arrow && !lazy) aim = q.arrow * .8; else if (q && !lazy) aim = steer; if (q?.now && told < 0) told = s.time;
+    const jump = !up && told >= 0 && s.time - told >= late; if (jump) up = true; step(s, { aim, jump }); if (s.events.some(e => e.type === 'crash')) { crashes++; if (crashes > 1) break; }
+  }
+  return { s, crashes, seen };
+}
+test('the tutorial: doing as told leads to the start line with no points', () => {
+  for (const late of [0, .1, .2, .3, .42]) for (const steer of [0, .9, -.9]) { const { s, crashes, seen } = pupil(TOP, { late, steer: steer }); if (steer) continue; assert.equal(crashes, 0); assert.ok(s.y >= 0 && s.mode !== 'caught', `late ${late}`); assert.ok(s.score < 8); for (const t of ['Drag your finger left', 'Drag your finger right', 'Release your finger in3', 'Release your finger in2', 'Release your finger in1', 'Release!']) assert.ok(seen.has(t), t); }
+  for (const steer of [.9, -.9]) assert.ok(pupil(JUMP, { steer }).s.y >= 0, `jump while steering ${steer}`);
+});
+test('the tutorial: ignoring it means trying again, and missing the jump gives nothing at all', () => {
+  const lazy = pupil(TOP, { lazy: true }); assert.ok(lazy.crashes > 1 && lazy.s.y < -1900);
+  const { s } = pupil(JUMP, { late: 9 }); assert.equal(s.by, 'gap'); assert.equal(s.score, 0); assert.ok(s.y < 0);
+});
+test('the tutorial leaves time to read: a slow pupil with a second of delay gets through', () => {
+  const s = create(withLesson(courseFor(2))); s.y = s.py = TOP; const said = []; let crashes = 0;
+  while (s.mode !== 'caught' && s.y < EDGE_Y - 80 && s.tick < 6000) { said.push(say(s, true)); const q = said[Math.max(0, said.length - 60)]; step(s, { aim: q?.arrow ? q.arrow * .8 : 0, jump: false }); if (s.events.some(e => e.type === 'crash')) crashes++; }
+  assert.equal(crashes, 0); assert.ok(Math.abs(s.x) < 200, `x ${s.x}`);
 });

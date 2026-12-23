@@ -11,7 +11,7 @@ export const HAZARDS = {
     parts: (h, t) => [0, 1, 2, 3, 4, 5].map(i => { const u = (((i * 107 - t * 130) % 642) + 642) % 642; return { i, x: h.x + (u - 320) * .38 * h.side + Math.sin(t * 2.6 + i * 2) * 15, y: h.y + u, r: 10, tall: 50 }; }) },
   dog: { name: 'St Bernard', len: 420, near: 430, yard: 70 },
   groomer: { name: 'snow groomer', len: 700, near: 640, yard: 185, call: 'BEEP BEEP!',
-    parts: (h, t) => [{ i: 0, x: h.x + Math.sin(t * .9) * 36 * h.side, y: h.y + 420 - t * 95, r: 46, deep: 30, tall: 90 }] },
+    parts: (h, t) => h.lesson ? [0, 1, 2].map(i => ({ i, x: h.x + (i - 1) * 112, y: h.y + (i % 2) * 34 + Math.sin(t * 2 + i) * 5, r: 46, deep: 30, tall: 90 })) : [{ i: 0, x: h.x + Math.sin(t * .9) * 36 * h.side, y: h.y + 420 - t * 95, r: 46, deep: 30, tall: 90 }] },
   cannon: { name: 'snow cannon', len: 520 }
 };
 export const ALL = ['bar', 'boarders', 'disguise', 'plow', 'hooks', 'dog', 'groomer', 'cannon'];

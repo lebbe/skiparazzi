@@ -37,6 +37,27 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 #how b{font:400 19px "Lilita One",sans-serif;color:var(--red)}
 #go{font:400 23px "Lilita One",sans-serif;margin:14px 0 0;-webkit-text-stroke:7px #fff;paint-order:stroke fill}
 
+#learn{justify-self:center;pointer-events:auto;min-height:40px;padding:4px 18px;background:var(--sun);border:3px solid var(--ink,#1c1235);border-radius:12px;font:800 16px Nunito,sans-serif}
+
+/* the first time: a name, a star and a place for the thumb */
+#press{display:none}
+.first #mute,.first #version,.first #update,.first #start>:not(h1,#her,#press){display:none!important}
+.first #start{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.first #press{display:block;position:relative;width:200px;height:186px;flex:none}
+#press p{margin:0;font:400 28px/1 "Lilita One",sans-serif;-webkit-text-stroke:7px #fff;paint-order:stroke fill}
+#press i{position:absolute;left:50px;top:44px;width:100px;height:100px;border:7px solid var(--red);border-radius:50%;background:#fff;animation:ring 1.8s infinite}
+#press svg{position:absolute;left:58px;top:70px;width:84px;animation:thumb 1.8s infinite}
+@keyframes thumb{0%,12%{transform:translate(26px,54px) rotate(9deg)}38%,78%{transform:translate(0,0)}100%{transform:translate(26px,54px) rotate(9deg)}}
+@keyframes ring{0%,34%{transform:scale(1);background:#fff}44%,76%{transform:scale(.86);background:var(--sun)}90%,100%{transform:scale(1);background:#fff}}
+#say{position:absolute;left:0;right:0;text-align:center;pointer-events:none;display:grid;justify-items:center;gap:2px;padding:0 14px}
+#say b{font:400 clamp(24px,7.6vw,34px)/1.1 "Lilita One",sans-serif;-webkit-text-stroke:8px #fff;paint-order:stroke fill}
+#say strong{font:400 84px/1 "Lilita One",sans-serif;color:var(--red);-webkit-text-stroke:12px #fff;paint-order:stroke fill}
+#say strong:empty{display:none}
+#say svg{width:92px;display:none}
+#say.l svg,#say.r svg{display:block;animation:nudge .7s infinite alternate}#say.r svg{scale:-1 1}
+#say.now b{color:var(--red);font-size:52px}
+@keyframes nudge{from{transform:translateX(6px)}to{transform:translateX(-12px)}}
+
 #end{position:absolute;inset:0;background:var(--teal);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));touch-action:manipulation;overflow:auto}
 #photo{display:block;width:auto;max-width:min(100%,430px);height:auto;max-height:calc(100dvh - 290px);background:#fffdf8;box-shadow:0 10px 0 -2px #0b8f97;transform:rotate(-2deg);animation:drop .45s cubic-bezier(.2,1.5,.5,1);-webkit-touch-callout:default}
 @keyframes drop{from{transform:translateY(-60px) rotate(9deg) scale(1.15);opacity:0}}
@@ -71,4 +92,4 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 #pause{position:absolute;inset:0;background:#1c1235c0;color:#fff;display:grid;place-items:center;font:400 34px "Lilita One",sans-serif}
 @media (max-height:700px){#start{padding-top:calc(22px + env(safe-area-inset-top));padding-bottom:calc(28px + env(safe-area-inset-bottom))}#start h1{font-size:clamp(42px,14vw,64px)}#start .day{margin-top:8px}#how{padding:8px 14px;gap:1px;font-size:15px}#how b{font-size:17px}#go{margin-top:8px;font-size:20px}}
 @media (max-height:560px){#today,#dare{font-size:14px;margin-top:4px}#open{margin-top:6px}#how div{display:none}#how{padding:5px 14px}#her{min-height:120px}}
-@media (prefers-reduced-motion:reduce){#photo{animation:none}#mult{transition:none}}
+@media (prefers-reduced-motion:reduce){#photo{animation:none}#mult{transition:none}#press i,#press svg,#say svg{animation:none!important}}
