@@ -54,8 +54,8 @@ export async function polaroid(s, info, ending) {
 }
 
 export const link = (day, score) => `${siteURL()}#beat-${Math.floor(score)}-day-${day}`;
-// Short on purpose, and the same headline as on the picture
-export const text = i => `“${i.head}”\n` + (i.day ? `${num(i.score)} points in Skiparazzi #${i.day}. ${i.day === dayNumber() ? 'Beat me:' : 'Try today\'s course:'}` : 'Skiparazzi, a new mountain every day:');
+// Short on purpose: the headline and the rest are on the picture
+export const text = i => i.day ? `${num(i.score)} points in Skiparazzi #${i.day}. ${i.day === dayNumber() ? 'Beat me:' : 'Try today\'s course:'}` : 'Skiparazzi, a new mountain every day:';
 
 // Some browsers can only pass on text. There the button says so, and holding the photo does the rest.
 const files = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
