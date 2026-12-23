@@ -34,7 +34,8 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/cast.js` | Draws everyone else: boarders, tourists, tuba players, the dog. |
 | `js/scene.js` | Draws the mountain, for the game and for the Polaroid. |
 | `js/skier.js`, `js/paparazzo.js` | The two characters: poseable rigs that render to canvas or SVG. |
-| `js/snowwoman.js` | What she looks like after a crash. |
+| `js/snowwoman.js` | What she, or he, looks like after a crash. |
+| `js/who.js` | Her or him: the choice, the texts that change, and the portraits on the buttons. |
 | `js/endings.js` | Every photo in the album, and how one is chosen. |
 | `js/album.js` | The photo album. |
 | `js/guide.js` | How to get each photo, as the album explains it. |
@@ -48,6 +49,10 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 Course #1 is 22 December 2026, and the course changes at local midnight.
 
 **Changing `course.js` or the speeds in `sim.js` changes every course, including today's.** Raise `RULES` in `daily.js` if old scores no longer compare. Release such changes at midnight, or give the generator a new version from a given day.
+
+## Her and him
+
+Both are drawn by the same rig in `js/skier.js` with the same poses. `Skier.star.who` says who is on, and everything drawn follows it: the game, the Polaroid and the whole album. Photos are earned once and shared. Texts are written and stored as if it were her; `js/who.js` holds the ones that change with him, and a test finds new ones that are missing. In a photo, check both when you add something that touches the head or the hands: he is a little taller and wider.
 
 ## Hazards and photos
 

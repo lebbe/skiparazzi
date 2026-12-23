@@ -31,7 +31,8 @@
     <div id="today"></div>
     <div id="dare" hidden></div>
     <button id="open"></button>
-    <div id="her"></div>
+    <div id="her"><button id="switch"><canvas width="128" height="128"></canvas><span>Switch</span></button></div>
+    <div id="choose"><p>Who is skiing?</p><button data-who="her" aria-label="Play as her"><canvas></canvas></button><button data-who="him" aria-label="Play as him"><canvas></canvas></button></div>
     <div id="how">
       <div><b>Drag</b><span>to steer</span></div>
       <div><b>Release</b><span>to jump</span></div>
@@ -51,7 +52,7 @@
     <p id="next"></p>
   </section>
   <section id="gallery" hidden aria-label="Photo album">
-    <header><h2>Photo album</h2><span id="tally"></span><button id="rules">Rules</button><button id="close">Close</button></header>
+    <header><h2>Album</h2><span id="tally"></span><button id="swap" aria-label="Show the photos with the other star"><canvas width="96" height="96"></canvas></button><button id="rules">Rules</button><button id="close">Close</button></header>
     <div id="wall"></div>
     <div id="big" hidden><img alt=""><i class="unknown" hidden>?</i><p></p><p class="tip" hidden>Hold the photo to save or share it</p><div id="howto" hidden><b></b><ul></ul></div><div class="acts"><button id="reshare">Share photo</button><button id="ask">How?</button><button id="back">Back</button></div></div>
   </section>

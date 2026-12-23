@@ -99,7 +99,7 @@ const Skier = (() => {
       const T = (x, y) => { const k = p.lean * R; return [px + x * Math.cos(k) - y * Math.sin(k), py + x * Math.sin(k) + y * Math.cos(k)]; };
       const [nx, ny] = T(0, he ? -84 : -76);
       const hx = p.hairX, hu = p.hairUp;
-      if (p.mohawk) at(nx, ny, p.lean * .4 + p.head, () => { group([-34, -17, 0, 17, 34].map((q, i) => { const r = (q - 90) * R, l = 88 - Math.abs(q) * .5, x = Math.cos(r), y = Math.sin(r); return [`M${n(-y * 11 + x * 14)} ${n(-33 + x * 11 + y * 14)}L${n(x * l)} ${n(-33 + y * l)}L${n(y * 11 + x * 14)} ${n(-33 - x * 11 + y * 14)}Z`, i % 2 ? '#c6ff2e' : '#ff3fa4']; })); });
+      if (p.mohawk) at(nx, ny, p.lean * .4 + p.head, () => { group([-34, -17, 0, 17, 34].map((q, i) => { const r = (q - 90) * R, l = (he ? 104 : 88) - Math.abs(q) * .5, x = Math.cos(r), y = Math.sin(r); return [`M${n(-y * 11 + x * 14)} ${n(-33 + x * 11 + y * 14)}L${n(x * l)} ${n(-33 + y * l)}L${n(y * 11 + x * 14)} ${n(-33 - x * 11 + y * 14)}Z`, i % 2 ? '#c6ff2e' : '#ff3fa4']; })); });
       else at(nx, ny, p.lean * .4 + p.head, () => {
         const lock = (x0, y0, w, tx, ty, bow, side = Math.sign(x0) || -1) => { // ribbon from the scalp to a tip; hairUp swings it out and up
           const r = -side * hu * 1.55 * R, vx = tx - x0, vy = ty - y0;

@@ -3,6 +3,7 @@ import { metres } from './sim.js';
 import { dayNumber } from './daily.js';
 import { mug } from './cast.js';
 import { flat } from './art.js';
+import { tell } from './who.js';
 
 const HOME = 'https://paparaski.blurt.trade/';
 const onSite = /(^|\.)(blurt\.trade|github\.io)$/.test(location.hostname); // elsewhere, links point to HOME
@@ -48,7 +49,7 @@ export async function polaroid(s, info, ending) {
   x.fillStyle = ending.frame || (ending.rare ? '#ffd84a' : '#fffdf8'); x.fillRect(0, 0, W, H);
   x.drawImage(snap(s, ending, A, info.on), B, B); x.strokeStyle = 'rgba(28,18,53,.25)'; x.lineWidth = 2; x.strokeRect(B, B, A, A);
   const fit = (t, size, font, max) => { do x.font = `${size}px ${font}`; while (x.measureText(t).width > max && (size -= 2) > 20); };
-  x.textBaseline = 'alphabetic'; x.fillStyle = '#1c1235'; fit(info.head, 66, '"Permanent Marker",cursive', A); x.fillText(info.head, B, B + A + 84);
+  x.textBaseline = 'alphabetic'; x.fillStyle = '#1c1235'; const head = tell(info.head); fit(head, 66, '"Permanent Marker",cursive', A); x.fillText(head, B, B + A + 84);
   if (info.day) { const line = `#${info.day}   ${num(info.score)} pts   ${num(info.m)} m   ${info.tries ? `try ${info.tries}` : 'warm-up'}`; const took = info.tries ? loot(x, info, W - B, B + A + 152) : 0; x.fillStyle = '#5a4d78'; fit(line, 44, '"Permanent Marker",cursive', A - took - 10); x.fillText(line, B, B + A + 152); }
   x.fillStyle = '#ee1c36'; x.font = '800 40px Nunito,sans-serif'; x.fillText(niceURL(), B, H - 48);
   x.textAlign = 'right'; x.fillStyle = '#1c1235'; x.font = '44px "Lilita One",sans-serif'; x.fillText('Paparaski', W - B, H - 46);

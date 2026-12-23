@@ -197,6 +197,14 @@ test('a run without a fall, a long time at x5 and a crash at full speed are all 
 test('the ticket waits for the ordinary photos of the same crash', async () => {
   const { pick } = await import('../js/endings.js'); assert.equal(pick({ by: 'flash', felled: 'snow', fast: true }, {}, '', () => .9).id, 'snow'); assert.equal(pick({ by: 'flash', felled: 'snow', fast: true }, { snow: {} }, '', () => .9).id, 'ticket');
 });
+test('him: every text fits, and he shares poses and album with her', async () => {
+  const { HIS, tell, setWho } = await import('../js/who.js'), { default: Skier } = await import('../js/skier.js'), { ENDINGS } = await import('../js/endings.js'), { readFileSync } = await import('node:fs');
+  const all = ENDINGS.flatMap(e => [e.name, e.hint, ...(e.heads || [])]), src = readFileSync(new URL('../js/share.js', import.meta.url), 'utf8') + readFileSync(new URL('../js/endings.js', import.meta.url), 'utf8');
+  for (const k in HIS) assert.ok(src.includes(k.replace(/'/g, "\\'")), `nobody says "${k}" any more`);
+  const others = ['She was filming herself.', 'She raised him better than this']; // about the influencer and his mum
+  setWho('him'); for (const t of all) if (!others.includes(t)) assert.ok(!/\b(she|her|hers|girl|woman|snowwoman|blonde|queen|bikini)\b/i.test(tell(t)), tell(t));
+  for (const k in Skier.POSES) for (const o of [{}, { small: true }]) assert.ok(!/NaN|undefined/.test(Skier.toSVG(Skier.POSES[k], o)), k); const him = Skier.toSVG(Skier.POSES.glide); setWho('her'); assert.notEqual(Skier.toSVG(Skier.POSES.glide), him); assert.equal(tell('Cover girl'), 'Cover girl'); assert.equal(Skier.toSVG(Skier.POSES.glide, { who: 'him' }), him);
+});
 test('every photo is explained in the album', async () => {
   const { howTo } = await import('../js/guide.js'), { ENDINGS } = await import('../js/endings.js'); for (const e of ENDINGS) for (const a of [{}, { [e.id]: {} }]) { const t = howTo(e, a, 5); assert.ok(t.length && t.every(q => typeof q === 'string' && q.length > 8 && !/undefined|NaN/.test(q)), `${e.id}: ${t}`); }
 });

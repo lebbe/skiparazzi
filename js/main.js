@@ -8,6 +8,8 @@ import { withLesson, say, TOP, JUMP } from './tutorial.js';
 import * as gallery from './album.js';
 import * as sound from './sound.js';
 import { VERSION, newer, update } from './version.js';
+import { tell, isHim, setWho, other, onSwitch, portrait } from './who.js';
+import Skier from './skier.js';
 import { details, polaroid, show, share, shareLabel, holdTip, text, link, siteURL, challenge } from './share.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), cv = $('view'), ctx = cv.getContext('2d');
@@ -18,7 +20,7 @@ let last = 0, acc = 0, forced = null, caughtT = 0, shake = 0, glare = 0, camX = 
 const input = { aim: 0, jump: false };
 // lesson: where in the tutorial the next run starts, or null for an ordinary run. Anyone who has played before has learned it.
 if (store.learned === undefined) store.learned = store.ring = !!(store.allTime || store.tries || Object.keys(albumOf(store)).length);
-let lesson = store.learned ? null : TOP, ringTip = false;
+let lesson = store.learned ? null : TOP, ringTip = false, choosing = !store.learned && !store.who; // the very first thing: who is going skiing?
 
 function newDay() { const d = dayNumber(); if (d !== day) { day = d; course = courseFor(d); } today(store, d); }
 function reset() { newDay(); s = create(lesson === null ? course : withLesson(course)); if (lesson !== null) { s.y = s.py = lesson; s.chaser = lesson - 620; } ringTip = false; fx = new Effects(); caughtT = shake = glare = 0; camX = 0; acc = 0; input.aim = 0; input.jump = false; }
@@ -32,7 +34,7 @@ function resize() {
 let finger = null;
 const px2aim = () => 1 / (92 * Math.max(.85, W / WIDE));
 stage.addEventListener('pointerdown', e => {
-  if (e.target.closest('button,#gallery') || state === 'end' || state === 'caught' || finger) return;
+  if (e.target.closest('button,#gallery') || state === 'end' || state === 'caught' || choosing || finger) return;
   sound.unlock();
   if (state === 'pause') { $('pause').hidden = true; sound.rest(false); state = 'run'; last = 0; }
   if (state === 'start') begin();
@@ -54,7 +56,7 @@ addEventListener('keydown', e => {
   if (gallery.isOpen()) return;
   if (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' '].includes(e.key)) e.preventDefault(); if (e.repeat) return; keys[e.key] = 1;
-  if (e.key === ' ' || e.key === 'ArrowUp') { sound.unlock(); if (state === 'start') begin(); else if (state === 'end') again(); else if (state === 'pause') { $('pause').hidden = true; state = 'run'; last = 0; } else input.jump = true; }
+  if (e.key === ' ' || e.key === 'ArrowUp') { sound.unlock(); if (choosing) return; if (state === 'start') begin(); else if (state === 'end') again(); else if (state === 'pause') { $('pause').hidden = true; state = 'run'; last = 0; } else input.jump = true; }
 });
 addEventListener('keyup', e => { keys[e.key] = 0; if (e.key.startsWith('Arrow') && !keys.ArrowLeft && !keys.ArrowRight) input.aim = 0; });
 
@@ -91,14 +93,16 @@ function react(e) {
   if (e.type === 'flash' && e.far < 260) glare = calm ? .25 : .7;
   if (e.type === 'caught') { if (e.by === 'gap') fx.w.length = 0; if (e.by === 'flash') fx.word('CAUGHT ON CAMERA!', 0, 0, '#ff8d92', 25); state = 'caught'; caughtT = 0; glare = e.by === 'gap' ? .3 : calm ? .3 : .9; $('hud').hidden = true; finger = null; buzz([30, 50, 90]); finish(); }
 }
+let retake = null; // draws the last photo again when she and he change places
 async function finish() {
   $('say').hidden = true; const missed = lesson !== null; $('again').textContent = missed ? 'Try again' : 'Ski again';
   const run = s, tries = missed ? 0 : store.tries, old = store.best, score = Math.floor(run.score), best = !missed && record(store, score);
   const album = albumOf(store), ending = forced || missed && ENDINGS.find(e => e.cause === 'tutorial') || pick(run, album, store.lastPhoto), fresh = !album[ending.id], info = details(run, day, tries, ending);
   if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; if (!missed) store.lastPhoto = ending.id; save(store);
   const c = await polaroid(run, info, ending); if (s !== run) return;
+  retake = async () => { const d = await polaroid(run, info, ending); if (s !== run) return; d.words = photo.words; d.url = photo.url; photo = d; show($('photo'), d); $('album').textContent = $('album').textContent.replace(/(^|! )[^!]*\. See all/, `$1${tell(ending.name)}. See all`); };
   photo = c; photo.words = text(info); photo.url = missed ? siteURL() : link(day, score); show($('photo'), c); const count = Object.keys(album).length;
-  $('album').textContent = `${fresh && (ending.rare || ending.bonus) ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${ending.name}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${ending.name}. ${num(score)} points, ${num(metres(run))} metres${tries ? `, try ${tries}` : ''}.`;
+  $('album').textContent = `${fresh && (ending.rare || ending.bonus) ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${tell(ending.name)}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${tell(ending.name)}. ${num(score)} points, ${num(metres(run))} metres${tries ? `, try ${tries}` : ''}.`;
   const dare = challenge(), v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
   v.children[1].textContent = dare && score <= dare ? `Friend: ${num(dare)}. Your best: ${num(store.best)}.` : best && old ? `Up from ${num(old)}` : `Best today: ${num(store.best)} on try ${store.bestTry}`;
   if (missed) { v.children[0].textContent = 'So close to the start!'; v.children[1].textContent = 'Let go just before the edge'; }
@@ -108,6 +112,17 @@ function clock() { if (state !== 'end') return; const m = msToNext(), p = n => S
 setInterval(clock, 1000);
 const albumButton = () => { $('open').textContent = `Photo album ${Object.keys(albumOf(store)).length}/${TOTAL}`; };
 $('open').onclick = $('album').onclick = () => { sound.unlock(); gallery.open(albumOf(store), () => save(store)); };
+// Who is skiing
+onSwitch(who => { store.who = who; save(store); portrait($('switch').firstElementChild, other()); $('switch').setAttribute('aria-label', other() === 'him' ? 'Play as him' : 'Play as her'); if (state === 'start') { place(); paint(1); } if (state === 'end') retake?.(); });
+$('switch').onclick = () => { sound.unlock(); setWho(other()); };
+for (const b of document.querySelectorAll('#choose button')) b.onclick = () => { sound.unlock(); sound.play({ type: 'pop' }); choosing = false; stage.classList.remove('choosing'); setWho(b.dataset.who); teach(TOP); };
+function twins(time) { // the two of them, waiting to be picked
+  for (const b of document.querySelectorAll('#choose button')) {
+    const cv = b.firstElementChild, d = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d), him = b.dataset.who === 'him'; if (!w) continue; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const c = cv.getContext('2d'), size = Math.min(h / 285, w / 158) * 237, q = calm ? 0 : time / 1000, o = { ...Skier.POSES.pose, gear: 0, hairUp: 8 + Math.sin(q * 2.3) * 5, hip: 108 + Math.sin(q * 4) * 1.5, handRy: -126 + Math.sin(q * 5 + (him ? 1 : 0)) * 7 };
+    c.clearRect(0, 0, w, h); Skier.draw(c, him ? o : Skier.mirror({ ...o, hairX: 2 }), w / 2 - (him ? 0 : size * .03), h - size * .1, size, { line: 4.6, who: b.dataset.who });
+  }
+}
 $('learn').onclick = () => { sound.unlock(); teach(TOP); };
 $('again').onclick = () => { sound.unlock(); again(); };
 $('share').onclick = async e => { const b = e.currentTarget, r = await share(photo, photo.words, photo.url); if (r !== 'cancelled') { b.textContent = { shared: 'Shared!', copied: 'Text copied', failed: 'Hold the photo to save' }[r]; setTimeout(() => { b.textContent = shareLabel; }, 2200); } };
@@ -129,15 +144,15 @@ function hud() {
 }
 // On the start screen she stands in the free space between the texts, as large as it allows, and nothing covers her.
 let intro = 1, pose = { cy: 0, scale: 1 };
-function place() { const r = $('her').getBoundingClientRect(), o = stage.getBoundingClientRect(), d = cv.height / (H || 1); if (!r.height) return; pose = { scale: Math.min(scale * 2.2, (r.height - 16) * d / 134), cy: 0 }; pose.cy = (r.top - o.top + r.height / 2) * d + 30 * pose.scale; if (state === 'start') paint(1); }
+function place() { const r = $('her').getBoundingClientRect(), o = stage.getBoundingClientRect(), d = cv.height / (H || 1); if (!r.height) { pose = { scale: scale * 2, cy }; return; } const tall = isHim() ? 142 : 134; pose = { scale: Math.min(scale * 2.2, (r.height - 16) * d / tall), cy: 0 }; pose.cy = (r.top - o.top + r.height / 2) * d + (isHim() ? 34 : 30) * pose.scale; if (state === 'start') paint(1); }
 function paint(k) {
   if (!s) return; const v = { x: s.px + (s.x - s.px) * k, y: s.py + (s.y - s.py) * k, z: s.pz + (s.z - s.pz) * k };
   const j = calm ? 0 : shake * 5 * scale, zoom = state === 'caught' ? 1 + Math.min(.5, caughtT * .5) : 1;
   const e = intro * intro * (3 - 2 * intro), sc = scale + (pose.scale - scale) * e, top = cy + (pose.cy - cy) * e;
-  drawScene(ctx, s, { x: camX, y: v.y - v.z * .25, scale: sc * zoom, cx: cx + (Math.random() - .5) * j, cy: top + (Math.random() - .5) * j, w: cv.width, h: cv.height }, { her: v, caughtT, under: (c, th) => fx.under(c, th), over: (c, th) => fx.draw(c, th, v) });
+  drawScene(ctx, s, { x: camX, y: v.y - v.z * .25, scale: sc * zoom, cx: cx + (Math.random() - .5) * j, cy: top + (Math.random() - .5) * j, w: cv.width, h: cv.height }, { her: v, noHer: choosing, caughtT, under: (c, th) => fx.under(c, th), over: (c, th) => fx.draw(c, th, v) });
 }
 function frame(now) {
-  requestAnimationFrame(frame); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
+  requestAnimationFrame(frame); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; if (choosing) twins(now);
   if (state === 'end' || state === 'pause' || gallery.isOpen()) { sound.music(false); return; }
   if (state === 'run') {
     intro = calm ? 0 : Math.max(0, intro - dt / .7);
@@ -161,7 +176,7 @@ async function check() { const v = await newer(); if (v && (state === 'start' ||
 $('update').onclick = e => { e.currentTarget.textContent = 'Updating'; update(); };
 
 $('share').textContent = $('reshare').textContent = shareLabel; for (const t of document.querySelectorAll('.tip')) t.hidden = !holdTip;
-stage.classList.toggle('first', lesson !== null); reset(); albumButton(); speaker(); check();
+stage.classList.toggle('first', lesson !== null); stage.classList.toggle('choosing', choosing); if (!choosing) setWho(store.who); reset(); albumButton(); speaker(); check();
 $('today').textContent = `Today: ${course.today.map(k => HAZARDS[k].name).join(', ')}`;
 $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
 { const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }

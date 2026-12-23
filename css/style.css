@@ -40,9 +40,21 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 
 #learn{justify-self:center;pointer-events:auto;min-height:40px;padding:4px 18px;background:var(--sun);border:3px solid var(--ink,#1c1235);border-radius:12px;font:800 16px Nunito,sans-serif}
 
+#her{position:relative}
+#switch{position:absolute;right:-8px;bottom:6px;pointer-events:auto;padding:0;min-height:0;background:none;display:grid;justify-items:center;font:800 13px Nunito,sans-serif;-webkit-text-stroke:4px #fff;paint-order:stroke fill}
+#switch canvas,#swap canvas{display:block;border-radius:50%;border:3px solid var(--ink);background:var(--teal)}
+#switch canvas{width:64px;height:64px}#swap{padding:0;min-height:0;background:none;flex:none}#swap canvas{width:46px;height:46px}
+#choose{display:none}
+.choosing #start>:not(h1,#choose){display:none!important}
+.choosing #choose{flex:1;min-height:0;width:100%;display:grid;grid-template:auto minmax(0,340px)/1fr 1fr;align-content:center;gap:20px 12px;padding:18px 0 calc(24px + env(safe-area-inset-bottom));pointer-events:auto}
+#choose p{grid-column:1/-1;margin:0;font:400 28px/1 "Lilita One",sans-serif;-webkit-text-stroke:7px #fff;paint-order:stroke fill}
+#choose button{padding:0;background:#fff;box-shadow:0 6px 0 #1c123540;border:4px solid var(--ink);border-radius:22px;overflow:hidden;min-height:0}
+#choose button:active{background:var(--sun)}
+#choose canvas{display:block;width:100%;height:100%}
+
 /* the first time: a name, a star and a place for the thumb */
 #press{display:none}
-.first #mute,.first #version,.first #update,.first #start>:not(h1,#her,#press){display:none!important}
+.first #mute,.first #version,.first #update,.first #start>:not(h1,#her,#press,#choose),.first #switch{display:none!important}
 .first #start{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .first #press{display:block;position:relative;width:200px;height:186px;flex:none}
 #press p{margin:0;font:400 28px/1 "Lilita One",sans-serif;-webkit-text-stroke:7px #fff;paint-order:stroke fill}

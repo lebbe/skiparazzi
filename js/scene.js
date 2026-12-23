@@ -198,7 +198,7 @@ export function drawScene(c, s, view, opt = {}) {
     if (s.safe > 0 && s.mode === 'ski' && Math.floor(s.safe * 12) % 2 && !big) c.globalAlpha = .45;
     blob(c, px.x, px.y + 2, SIZE * (.25 - Math.min(.1, px.z / 900)), 5, s.mode === 'air' ? '#8fa3dc' : th.shade);
     if (s.flat) { c.save(); c.translate(px.x, px.y + 6); const w = 1 + Math.sin(now * 18) * .02; c.scale(1.25 * w, .34); Skier.draw(c, skierPose(s, px), 0, 0, SIZE, { line: 5.2 }); c.restore(); c.strokeStyle = th.track; c.lineWidth = 2.4; c.beginPath(); for (let i = -4; i <= 4; i++) { c.moveTo(px.x + i * 11, px.y - 26); c.lineTo(px.x + i * 11, px.y + 10); } c.stroke(); return; }
-    Skier.draw(c, skierPose(s, px, opt.pose), px.x, px.y - px.z, SIZE, big ? { line: 4.6 } : s.mode === 'crash' || s.mode === 'caught' ? { line: 5.2 } : undefined); c.globalAlpha = 1;
+    Skier.draw(c, skierPose(s, px, opt.pose), px.x, px.y - px.z, SIZE, big ? { line: 4.6 } : s.mode === 'crash' || s.mode === 'caught' ? { line: 5.2 } : view.scale * SIZE > 270 ? { line: 4.8 } : undefined); c.globalAlpha = 1;
   });
   list.sort((a, b) => a.y - b.y); for (const q of list) q.f();
   if (T < FINISH && B > FINISH - 200) drawArch(c);
