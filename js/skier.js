@@ -153,7 +153,7 @@ const Skier = (() => {
       at(px, py, p.lean, () => {
         const t = p.twist * 4;
         fill(torso, C.skin);
-        det(legs[1].ky > legs[1].qy ? 'M27 1C26 -12 13 -16 13 -24C13 -27 15 -30 17.5 -32C10 -33 7 -27 8 -21C9 -12 19 -9 20 4C22 6 27 5 27 1Z' : 'M23 -8C20 -14 13 -17 13 -24C13 -27 15 -30 17.5 -32C10 -33 7 -27 8 -21C9 -13 15 -10 17 -5Z', C.skinShade);
+        det(legs[1].ky > legs[1].qy ? 'M27 1C26 -12 13 -16 13 -24C13 -27 15 -30 17.5 -32C10 -33 7 -27 8 -21C9 -12 19 -9 20 4C22 6 27 5 27 1Z' : 'M17.4 -10C18 -14 13 -17 13 -24C13 -27 15 -30 17.5 -32C10 -33 7 -27 8 -21C8.500 -14 12 -11 13 -7Z', C.skinShade);
         det(`M${n(-22 + t)} -34Q${n(t)} -14 ${n(22 + t)} -34Z`, C.skinShade);
         det(`M${n(t)} -9.5v3.4`, null, C.skinShade, 2.6);
       });
@@ -167,12 +167,13 @@ const Skier = (() => {
       at(px, py, p.lean, () => {
         const t = p.twist * 4;
         // bikini
-        // Sitting down with her knees up, the sides follow the crease of the thighs and the front shows in full
-        const [ul, ur] = legs.map(l => Math.max(0, Math.min(1, 1 - (l.ky - l.qy) / 16))), side = (q, u) => ({ x: q * (26.6 - 2.1 * u), a: -5 - 4 * u, b: 4 - 8 * u, cx: q * (13 + 3 * u), cy: 8 - u, e: q * (4.6 + 6.4 * u) }), l = side(-1, ul), r = side(1, ur);
-        const band = `M${n(l.x)} ${n(l.a)}Q${n(t)} ${n(6 - 3 * Math.max(ul, ur))} ${n(r.x)} ${n(r.a)}`, cut = `${n(r.x)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} 19.5Q${n(t)} 23 ${n(l.e + t)} 19.5Q${n(l.cx)} ${n(l.cy)} ${n(l.x)} ${n(l.b)}`;
+        // Sitting down with her knees up, the thighs lie in front of it: only the part between the two creases shows
+        const [ul, ur] = legs.map(l => Math.max(0, Math.min(1, 1 - (l.ky - l.qy) / 16))), side = (q, u) => ({ x: q * (26.6 - 9.2 * u), a: -5 - 4 * u, b: 4 - 13 * u, cx: q * (13 - 1.6 * u), cy: 8 - 3 * u, e: q * (4.6 + 3.2 * u) }), l = side(-1, ul), r = side(1, ur);
+        const band = `M${n(l.x)} ${n(l.a)}Q${n(t)} ${n(6 - 5 * Math.max(ul, ur))} ${n(r.x)} ${n(r.a)}`, cut = `${n(r.x)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} 19.5Q${n(t)} 23 ${n(l.e + t)} 19.5Q${n(l.cx)} ${n(l.cy)} ${n(l.x)} ${n(l.b)}`;
         fill(`${band}L${cut}Z`, C.red);
-        det(`M${n(9 + t * .5 + 3.6 * ur)} 13.6L${n(r.e + t)} 19.5Q${n(t)} 23 ${n(l.e + t)} 19.5L${n(-9 + t * .5 - 3.6 * ul)} 13.6Q${n(t)} 18 ${n(9 + t * .5 + 3.6 * ur)} 13.6Z`, C.redShade);
+        det(`M${n(9 + t * .5 + .2 * ur)} 13.6L${n(r.e + t)} 19.5Q${n(t)} 23 ${n(l.e + t)} 19.5L${n(-9 + t * .5 - .2 * ul)} 13.6Q${n(t)} 18 ${n(9 + t * .5 + .2 * ur)} 13.6Z`, C.redShade);
         ink(`${band}M${cut}`, W * .5);
+        for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5) ink(`M${q * 16.4} -17Q${q * 18} -13 ${n(q * 17.4)} -9`, W * .5); // the crease goes on up to the hip
         // bust: skin first, then cups that follow the full outer and lower curve, with a band round the ribs
         for (const q of [-1, 1]) fill(breast(q, t), C.skin);
         det(`M${n(-7 + t)} -58Q${n(t - .5)} -53 ${n(t)} -38Q${n(t + 1)} -53 ${n(8 + t)} -58Q${n(6 + t)} -45 ${n(t + 1)} -38H${n(t - 1)}Q${n(-5 + t)} -45 ${n(-7 + t)} -58Z`, C.skinShade);
