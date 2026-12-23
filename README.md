@@ -56,7 +56,7 @@ Both are drawn by the same rig in `js/skier.js` with the same poses. `Skier.star
 
 ## Hazards and photos
 
-Each day draws three of the twelve hazards in `js/hazards.js`: the Apres ski bar, the snowboard gang, paparazzi in disguise, snowplough tourists, a runaway ski lift, a St Bernard, a snow groomer, a snow cannon, influencers with selfie sticks, a ski school, a sauna club and a snowball war. Within every twelve days each one turns up three times.
+Each day draws three of the twelve hazards in `js/hazards.js`: the après-ski bar, the snowboard gang, paparazzi in disguise, snowplough tourists, a runaway ski lift, a St Bernard, a snow groomer, a snow cannon, influencers with selfie sticks, a ski school, a sauna club and a snowball war. Within every twelve days each one turns up three times.
 
 There are sixty photos: three for each hazard, some for crevasses and open snow, one that only the tutorial can give, six feats, four lucky ones and the last one. The album explains how to get each of them (`js/guide.js`), so keep that text true when the rules change. The last thing that knocked her over (`s.felled`) decides which ones a run can give, so players can go hunting for the ones they miss. One run gives one photo, and only one it has qualified for. A new photo always beats one already in the album, and of several new ones she gets the finest feat (stars, a run without a fall, beers, finish, fifteen seconds at x5, beer to go), or else the most common. With nothing new, she gets her finest feat again. The lucky photos can't come with an empty album; the odds grow with it and reach 1 when only they are left. The last photo comes when all the others are found. `js/endings.js` is the full list, with spoilers.
 
