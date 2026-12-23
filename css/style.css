@@ -71,6 +71,14 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 #say.now b{color:var(--red);font-size:52px}
 @keyframes nudge{from{transform:translateX(6px)}to{transform:translateX(-12px)}}
 
+#stop{position:absolute;right:10px;top:calc(8px + env(safe-area-inset-top));width:48px;min-height:48px;padding:0;background:none;z-index:4}#stop svg{width:28px;display:block;margin:auto}
+#menu{position:absolute;inset:0;z-index:6;background:#1c1235b8;display:flex;padding:14px;overflow:auto;touch-action:pan-y}
+#menu>div{margin:auto;width:min(100%,310px);display:grid;gap:9px;background:var(--teal);border:4px solid var(--ink);border-radius:24px;padding:16px}
+#menu h2{margin:0;text-align:center;font:400 30px/1.1 "Lilita One",sans-serif}
+#menu button{min-height:46px;padding:4px 12px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:9px;background:#fff}
+#menu [data-do=go]{background:var(--red);color:#fff}
+#menu canvas{width:36px;height:36px;border-radius:50%;background:var(--sun)}
+#home{flex:0 0 54px!important;padding:0;background:#fff}#home svg{width:28px;display:block;margin:auto}
 #end{position:absolute;inset:0;background:var(--teal);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));touch-action:manipulation;overflow:auto}
 #photo{display:block;width:auto;max-width:min(100%,430px);height:auto;max-height:calc(100dvh - 290px);background:#fffdf8;box-shadow:0 10px 0 -2px #0b8f97;transform:rotate(-2deg);animation:drop .45s cubic-bezier(.2,1.5,.5,1);-webkit-touch-callout:default}
 @keyframes drop{from{transform:translateY(-60px) rotate(9deg) scale(1.15);opacity:0}}
@@ -105,7 +113,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 #verdict{text-align:center;margin:0}
 #verdict b{display:block;font:400 25px/1.15 "Lilita One",sans-serif}
 #acts{display:flex;gap:12px;width:min(100%,430px)}
-#acts button{flex:1}
+#acts button{flex:1;white-space:nowrap;padding-left:6px;padding-right:6px}
 #again{background:var(--sun)}
 #share{background:var(--red);color:#fff}
 .tip{margin:-4px 0;font-size:15px}

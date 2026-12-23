@@ -47,7 +47,7 @@
     <img id="photo" alt="">
     <button id="album"></button>
     <p id="verdict"><b></b><span></span></p>
-    <div id="acts"><button id="share">Share photo</button><button id="again">Ski again</button></div>
+    <div id="acts"><button id="home" aria-label="Start screen"><svg viewBox="0 0 28 28"><path d="M3 14L14 4L25 14M6.500 12V24H11.500V17H16.500V24H21.500V12" fill="none" stroke="#1c1235" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="share">Share photo</button><button id="again">Ski again</button></div>
     <p class="tip" hidden>Hold the photo to save or share it</p>
     <p id="next"></p>
   </section>
@@ -57,6 +57,17 @@
     <div id="big" hidden><img alt=""><i class="unknown" hidden>?</i><p></p><p class="tip" hidden>Hold the photo to save or share it</p><div id="howto" hidden><b></b><ul></ul></div><div class="acts"><button id="reshare">Share photo</button><button id="ask">How?</button><button id="back">Back</button></div></div>
   </section>
   <div id="pause" hidden>Touch to continue</div>
+  <button id="stop" aria-label="Pause and menu" hidden><svg viewBox="0 0 28 28"><path d="M9 6V22M19 6V22" stroke="#1c1235" stroke-width="6" stroke-linecap="round"/></svg></button>
+  <section id="menu" hidden aria-label="Menu"><div>
+    <h2>Paused</h2>
+    <button data-do="go">Continue</button>
+    <button data-do="restart">Restart</button>
+    <button data-do="album">Photo album</button>
+    <button data-do="who"><canvas width="96" height="96"></canvas><span></span></button>
+    <button data-do="sound"></button>
+    <button data-do="learn">Retry tutorial</button>
+    <button data-do="home">Start screen</button>
+  </div></section>
   <div id="version"></div>
   <button id="update" hidden></button>
   <button id="mute" aria-label="Sound"></button>

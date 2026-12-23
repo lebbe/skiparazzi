@@ -34,7 +34,7 @@ function resize() {
 let finger = null;
 const px2aim = () => 1 / (92 * Math.max(.85, W / WIDE));
 stage.addEventListener('pointerdown', e => {
-  if (e.target.closest('button,#gallery') || state === 'end' || state === 'caught' || choosing || finger) return;
+  if (e.target.closest('button,#gallery,#menu') || state === 'end' || state === 'caught' || choosing || finger) return;
   sound.unlock();
   if (state === 'pause') { $('pause').hidden = true; sound.rest(false); state = 'run'; last = 0; }
   if (state === 'start') begin();
@@ -54,6 +54,8 @@ stage.addEventListener('contextmenu', e => { if (e.target.id !== 'photo') e.prev
 const keys = {};
 addEventListener('keydown', e => {
   if (gallery.isOpen()) return;
+  if (e.key === 'Escape') { if (menuOpen()) history.back(); else openMenu(); return; }
+  if (menuOpen()) return;
   if (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' '].includes(e.key)) e.preventDefault(); if (e.repeat) return; keys[e.key] = 1;
   if (e.key === ' ' || e.key === 'ArrowUp') { sound.unlock(); if (choosing) return; if (state === 'start') begin(); else if (state === 'end') again(); else if (state === 'pause') { $('pause').hidden = true; state = 'run'; last = 0; } else input.jump = true; }
@@ -61,12 +63,46 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.key] = 0; if (e.key.startsWith('Arrow') && !keys.ArrowLeft && !keys.ArrowRight) input.aim = 0; });
 
 function begin() {
-  reset(); if (lesson === null) store.tries++; save(store); state = 'run'; last = 0; stage.classList.remove('first'); $('start').hidden = true; $('end').hidden = true; $('hud').hidden = lesson !== null; $('version').hidden = $('update').hidden = true;
+  reset(); if (lesson === null) store.tries++; save(store); state = 'run'; last = 0; stage.classList.remove('first'); $('start').hidden = true; $('end').hidden = true; $('hud').hidden = lesson !== null; $('stop').hidden = false; $('mute').hidden = true; if (!history.state?.play) history.pushState({ play: 1 }, ''); $('version').hidden = $('update').hidden = true;
 }
 // The first screen of the tutorial: just her and a place to press
 function teach(from) {
-  lesson = from; state = 'start'; intro = 1; stage.classList.add('first'); $('start').hidden = false; $('end').hidden = $('hud').hidden = $('say').hidden = true; reset(); place();
+  lesson = from; state = 'start'; intro = 1; stage.classList.add('first'); $('start').hidden = $('mute').hidden = false; $('end').hidden = $('hud').hidden = $('say').hidden = $('stop').hidden = $('pause').hidden = true; reset(); place();
 }
+// Back to where it all starts. Someone still learning goes to the first press and hold.
+function home() {
+  if (!store.learned) return teach(TOP);
+  lesson = null; state = 'start'; intro = 1; retake = null; finger = null; stage.classList.remove('first'); $('start').hidden = $('mute').hidden = $('version').hidden = false; $('end').hidden = $('hud').hidden = $('say').hidden = $('stop').hidden = $('pause').hidden = true; $('glare').style.opacity = 0;
+  reset(); headline(); albumButton(); place(); check();
+}
+
+// ---- the menu during a run ----
+// The phone's back button follows the screens: start > run > menu > album. So the buttons go back through history too, and then act.
+let then = null; const menuOpen = () => !$('menu').hidden, back = (steps, act) => { then = act; history.go(-steps); };
+function openMenu() {
+  if (state !== 'run' && state !== 'pause' || menuOpen()) return;
+  state = 'pause'; finger = null; input.jump = false; sound.glide(0, 0, false); $('pause').hidden = true; $('menu').hidden = false; menuText(); history.pushState({ play: 1, menu: 1 }, '');
+}
+function menuText() {
+  const b = k => $('menu').querySelector(`[data-do=${k}]`); b('album').textContent = `Photo album ${Object.keys(albumOf(store)).length}/${TOTAL}`; b('who').lastElementChild.textContent = other() === 'him' ? 'Switch to him' : 'Switch to her'; portrait(b('who').firstElementChild, other());
+  b('sound').textContent = { all: 'Sound and music on', fx: 'Sound on, music off', off: 'Sound off' }[store.sound];
+}
+// Leaving a run halfway gives no photo, but the points she has are hers
+const quit = act => back(1, () => { if (lesson === null) { record(store, Math.floor(s.score)); save(store); } act(); });
+const MENU = {
+  go: () => history.back(), album: () => gallery.open(albumOf(store), () => save(store)), who: () => { setWho(other()); menuText(); }, sound: () => { $('mute').onclick(); menuText(); },
+  restart: () => quit(() => lesson === null ? begin() : teach(TOP)), learn: () => quit(() => teach(TOP)), home: () => { const run = lesson === null && Math.floor(s.score); back(2, () => { if (run) { record(store, run); save(store); } home(); }); }
+};
+$('menu').onclick = e => { const b = e.target.closest('button'); if (b) MENU[b.dataset.do](); };
+$('stop').onclick = openMenu;
+$('home').onclick = () => back(1, home);
+addEventListener('popstate', e => {
+  if (then) { const act = then; then = null; $('menu').hidden = true; act(); return; }
+  if (e.state?.menu || e.state?.album) return; // something on top was closed
+  if (menuOpen()) { $('menu').hidden = true; $('pause').hidden = false; if (e.state?.play) return; }
+  if (e.state?.play || state === 'start') return;
+  if (state === 'end') home(); else { history.pushState({ play: 1 }, ''); openMenu(); }
+});
 function again() { if (performance.now() - endAt < 450) return; if (lesson !== null) teach(JUMP); else begin(); }
 // Tells a new player what to do, and hands over to the ordinary game at the start line
 function guide() {
@@ -95,7 +131,7 @@ function react(e) {
 }
 let retake = null; // draws the last photo again when she and he change places
 async function finish() {
-  $('say').hidden = true; const missed = lesson !== null; $('again').textContent = missed ? 'Try again' : 'Ski again';
+  $('say').hidden = $('stop').hidden = true; $('mute').hidden = false; const missed = lesson !== null; $('again').textContent = missed ? 'Try again' : 'Ski again';
   const run = s, tries = missed ? 0 : store.tries, old = store.best, score = Math.floor(run.score), best = !missed && record(store, score);
   const album = albumOf(store), ending = forced || missed && ENDINGS.find(e => e.cause === 'tutorial') || pick(run, album, store.lastPhoto), fresh = !album[ending.id], info = details(run, day, tries, ending);
   if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; if (!missed) store.lastPhoto = ending.id; save(store);
@@ -108,12 +144,16 @@ async function finish() {
   if (missed) { v.children[0].textContent = 'So close to the start!'; v.children[1].textContent = 'Let go just before the edge'; }
   setTimeout(() => { if (s !== run) return; state = 'end'; endAt = performance.now(); $('share').textContent = shareLabel; $('end').hidden = false; $('version').hidden = false; albumButton(); clock(); check(); }, 1300);
 }
+function headline() { // what the start screen says about today
+  $('today').textContent = `Today: ${course.today.map(k => HAZARDS[k].name).join(', ')}`;
+  $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
+}
 function clock() { if (state !== 'end') return; const m = msToNext(), p = n => String(Math.floor(n)).padStart(2, '0'); $('next').textContent = `Course #${day}${store.streak > 1 ? `, day ${store.streak} in a row` : ''}. Next one in ${p(m / 36e5)}:${p(m / 6e4 % 60)}:${p(m / 1e3 % 60)}`; }
 setInterval(clock, 1000);
 const albumButton = () => { $('open').textContent = `Photo album ${Object.keys(albumOf(store)).length}/${TOTAL}`; };
 $('open').onclick = $('album').onclick = () => { sound.unlock(); gallery.open(albumOf(store), () => save(store)); };
 // Who is skiing
-onSwitch(who => { store.who = who; save(store); portrait($('switch').firstElementChild, other()); $('switch').setAttribute('aria-label', other() === 'him' ? 'Play as him' : 'Play as her'); if (state === 'start') { place(); paint(1); } if (state === 'end') retake?.(); });
+onSwitch(who => { store.who = who; save(store); portrait($('switch').firstElementChild, other()); $('switch').setAttribute('aria-label', other() === 'him' ? 'Play as him' : 'Play as her'); if (state === 'start') { place(); paint(1); } if (state === 'end') retake?.(); if (state === 'pause') paint(1); });
 $('switch').onclick = () => { sound.unlock(); setWho(other()); };
 for (const b of document.querySelectorAll('#choose button')) b.onclick = () => { sound.unlock(); sound.play({ type: 'pop' }); choosing = false; stage.classList.remove('choosing'); setWho(b.dataset.who); teach(TOP); };
 function twins(time) { // the two of them, waiting to be picked
@@ -177,8 +217,7 @@ $('update').onclick = e => { e.currentTarget.textContent = 'Updating'; update();
 
 $('share').textContent = $('reshare').textContent = shareLabel; for (const t of document.querySelectorAll('.tip')) t.hidden = !holdTip;
 stage.classList.toggle('first', lesson !== null); stage.classList.toggle('choosing', choosing); if (!choosing) setWho(store.who); reset(); albumButton(); speaker(); check();
-$('today').textContent = `Today: ${course.today.map(k => HAZARDS[k].name).join(', ')}`;
-$('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
+headline(); if (history.state) history.replaceState(null, '');
 { const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }
 new ResizeObserver(resize).observe(stage); resize(); new ResizeObserver(place).observe($('her')); place(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
 if (new URLSearchParams(location.search).has('debug')) window.paparaski = window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, input, get state() { return state; } };

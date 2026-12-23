@@ -76,3 +76,7 @@ There are sixty photos: three for each hazard, some for crevasses and open snow,
 Scores are not verified, so a challenge link can be faked. A global leaderboard needs a server that replays the run.
 
 Fonts: Lilita One, Nunito and Permanent Marker, licences in `fonts/`.
+
+## Menu
+
+The pause button during a run (or Escape, or the phone's back button) opens a menu: continue, restart, album, switch star, sound, tutorial, start screen. The house on the end screen also leads to the start screen. A run that is left halfway keeps its score but gives no photo.
