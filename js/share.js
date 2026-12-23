@@ -64,9 +64,18 @@ export const holdTip = !files && matchMedia('(pointer:coarse)').matches;
 export function challenge() { const m = location.hash.match(/^#beat-(\d{1,9})-day-(\d{1,6})$/); return m && +m[2] === dayNumber() ? +m[1] : 0; }
 
 const toFile = c => new Promise(r => c.toBlob(r, 'image/jpeg', .92));
-// Shows a finished Polaroid. The address is a short blob: one on purpose. With the whole picture packed into the address
-// (a data: URL of half a megabyte), holding a finger on it to share can crash browsers that pass that address along.
-export async function show(img, c) { c.blob = await toFile(c); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(c.blob); }
+// Shows a finished Polaroid. Normally its address is a short blob: one. Browsers without file sharing (DuckDuckGo on Android)
+// leave saving and sharing to a finger held on the photo. They cannot download blob: addresses, and seem to crash when a
+// data: address is very long. So they get a data: address, with a picture small enough to keep it short.
+const SHORT = 90000;
+function small(c) {
+  for (const w of [860, 720, 600]) { const q = document.createElement('canvas'); q.width = w; q.height = Math.round(w * c.height / c.width); const x = q.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, q.width, q.height);
+    for (const k of [.86, .76, .66]) { const u = q.toDataURL('image/jpeg', k); if (u.length < SHORT || (w === 600 && k === .66)) return u; } }
+}
+export async function show(img, c) {
+  c.blob = await toFile(c); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+  img.src = holdTip ? small(c) : URL.createObjectURL(c.blob);
+}
 
 // Returns what happened: 'shared', 'copied', 'cancelled' or 'failed'
 export async function share(canvas, message, url) {
