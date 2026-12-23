@@ -161,7 +161,9 @@ test('the photo rules: only what the run qualified for, new before old, the fine
   assert.equal(pick({ by: 'flash' }, {}).id, 'plain');
   // never an old one while there is a new one, whatever luck says
   for (const id of ['moose', 'podium', 'superstar', 'chic', 'apresski']) for (let i = 0; i < 200; i++) assert.equal(pick(best, have(id, 'party'), 'plain').id, id);
-  // nothing new: one of those the run qualified for, and not the same as last time
+  // nothing new, but a feat: the finest one again, even twice in a row
+  for (let i = 0; i < 300; i++) { assert.equal(pick(best, have(), 'superstar').id, 'superstar'); assert.equal(pick({ ...best, stars: 39, beers: 7 }, have(), 'podium').id, 'podium'); assert.equal(pick({ ...best, felled: 'snow' }, have('snow', 'party')).id, 'snow'); }
+  // nothing new and no feat: one of those the run qualified for, and not the same as last time
   for (let i = 0; i < 500; i++) { const e = pick({ by: 'gap', felled: 'snow' }, have(), 'bats'); assert.ok(['gap', 'any'].includes(e.cause)); assert.notEqual(e.id, 'bats'); }
 });
 test('luck grows with the album, from impossible to certain', async () => {

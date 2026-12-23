@@ -294,8 +294,10 @@ export function qualified(s, album = {}, rand = Math.random) {
 }
 
 // Never one she already has if there is a new one. Of several new ones: the finest feat, or else the most common.
+// With nothing new, the finest feat again, or else any of the others but the last one she got.
 export function pick(s, album = {}, last = '', rand = Math.random) {
-  const list = qualified(s, album, rand), fresh = list.filter(e => !album[e.id]), feat = fresh.filter(e => FEATS.includes(e.id)).sort((a, b) => FEATS.indexOf(b.id) - FEATS.indexOf(a.id))[0];
+  const list = qualified(s, album, rand), fresh = list.filter(e => !album[e.id]);
+  const feat = (fresh.length ? fresh : list).filter(e => FEATS.includes(e.id)).sort((a, b) => FEATS.indexOf(b.id) - FEATS.indexOf(a.id))[0];
   if (feat) return feat;
   if (fresh.length) { const common = fresh.filter(e => !isLuck(e)), pool = common.length ? common : fresh; return pool.find(e => e.id === 'plain') || pool[Math.floor(rand() * pool.length)]; }
   const pool = list.length > 1 ? list.filter(e => e.id !== last) : list; return pool[Math.floor(rand() * pool.length)];
