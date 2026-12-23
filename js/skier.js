@@ -55,6 +55,7 @@ const Skier = (() => {
 
   // ---- shape helpers: all return SVG path strings, which Path2D also understands ----
   const circ = (x, y, r, ry = r) => `M${n(x - r)} ${n(y)}a${n(r)} ${n(ry)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(ry)} 0 1 0 ${n(-2 * r)} 0Z`;
+  const bulge = (x, y, r) => `M${n(x - r)} ${n(y)}a${n(r)} ${n(r)} 0 1 1 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 1 ${n(-2 * r)} 0Z`; // a muscle: turns the same way as cap, so the two can share a path
   function cap(x1, y1, r1, x2, y2, r2) { // tapered limb segment
     const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
     if (d <= Math.abs(r1 - r2) + .1) return r1 > r2 ? circ(x1, y1, r1) : circ(x2, y2, r2);
@@ -62,9 +63,12 @@ const Skier = (() => {
     return `M${p(x1, y1, r1, a + b)}A${n(r1)} ${n(r1)} 0 ${b < Math.PI / 2 ? 1 : 0} 1 ${p(x1, y1, r1, a - b)}L${p(x2, y2, r2, a - b)}A${n(r2)} ${n(r2)} 0 ${b < Math.PI / 2 ? 0 : 1} 1 ${p(x2, y2, r2, a + b)}Z`;
   }
 
+  // Who is on the skis: 'her' or 'him'. Same skeleton and poses, other body.
+  const star = { who: 'her' };
+
   // Builds the drawing as a flat list: {d, f:fill, s:stroke, w:width, m:matrix, x:detail only}
   function build(pose, opt = {}) {
-    const p = Object.assign({}, BASE, pose), W = opt.line || 4.6, small = !!opt.small, out = [];
+    const p = Object.assign({}, BASE, pose), W = opt.line || 4.6, small = !!opt.small, out = [], he = (opt.who || star.who) === 'him';
     let M = [1, 0, 0, 1, 0, 0];
     const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
     const at = (x, y, deg, fn) => { const k = M, c = Math.cos(deg * R), s = Math.sin(deg * R); M = mul(M, [c, s, -s, c, x, y]); fn(); M = k; };
@@ -93,7 +97,7 @@ const Skier = (() => {
 
       // hair behind everything
       const T = (x, y) => { const k = p.lean * R; return [px + x * Math.cos(k) - y * Math.sin(k), py + x * Math.sin(k) + y * Math.cos(k)]; };
-      const [nx, ny] = T(0, -76);
+      const [nx, ny] = T(0, he ? -84 : -76);
       const hx = p.hairX, hu = p.hairUp;
       if (p.mohawk) at(nx, ny, p.lean * .4 + p.head, () => { group([-34, -17, 0, 17, 34].map((q, i) => { const r = (q - 90) * R, l = 88 - Math.abs(q) * .5, x = Math.cos(r), y = Math.sin(r); return [`M${n(-y * 11 + x * 14)} ${n(-33 + x * 11 + y * 14)}L${n(x * l)} ${n(-33 + y * l)}L${n(y * 11 + x * 14)} ${n(-33 - x * 11 + y * 14)}Z`, i % 2 ? '#c6ff2e' : '#ff3fa4']; })); });
       else at(nx, ny, p.lean * .4 + p.head, () => {
@@ -104,8 +108,9 @@ const Skier = (() => {
           const q = (u, v) => `${n(x0 + dx * u - uy * v)} ${n(y0 + dy * u + ux * v)}`;
           return `M${q(0, w)}C${q(.35, w * 1.5 - b)} ${q(.72, w * 1.15 - b)} ${q(1, 0)}C${q(.8, -w * .9 - b * .8)} ${q(.4, -w * 1.5 - b)} ${q(0, -w)}Z`;
         };
-        const L = [lock(-17, -34, 17, -50, 34, -24), lock(17, -34, 17, 49, 31, 24), lock(-9, -30, 17, -28, 50, -16), lock(9, -30, 17, 29, 47, 16), lock(0, -30, 16, 1, 42, 0)];
-        group([...L.map(d => [d, C.hairShade]), [circ(0, -33, 31, 30), C.hairShade]]);
+        const L = he ? [lock(-20, -32, 13, -37, 5, -10), lock(20, -32, 13, 37, 4, 10), lock(-8, -26, 13, -22, 10, -6), lock(8, -26, 13, 22, 10, 6)] : [lock(-17, -34, 17, -50, 34, -24), lock(17, -34, 17, 49, 31, 24), lock(-9, -30, 17, -28, 50, -16), lock(9, -30, 17, 29, 47, 16), lock(0, -30, 16, 1, 42, 0)];
+        group([...L.map(d => [d, C.hairShade]), [he ? circ(0, -43, 25, 24) : circ(0, -33, 31, 30), C.hairShade]]);
+        if (he) { det(lock(-25, -30, 5, -35, 0, -10), C.hair); det(lock(25, -30, 5, 35, -1, 10), C.hair); return; }
         det(lock(-20, -34, 8, -46, 26, -25), C.hair); det(lock(20, -34, 8, 45, 23, 25), C.hair);
       });
 
@@ -115,8 +120,8 @@ const Skier = (() => {
         const kx = (ax + qx) / 2 + f.side * p.knee * .6 + Math.sin(f.h) * p.knee, ky = ay * .44 + qy * .56 - p.kneeUp;
         return { f, ax, ay, qx, qy, kx, ky };
       });
-      const legShape = l => [cap(l.qx, l.qy, 14.5, l.kx, l.ky, 9.6), cap(l.kx, l.ky, 9.6, l.ax, l.ay, 7.6)];
-      const torso = 'M0 -72C8 -72 13 -71 19 -69.5C27 -67 27 -60 23.5 -54C24 -45 21 -37 17.5 -32C14 -29 13 -27 13 -24C13 -16 26 -12 27 1C27 12 14 17 0 18C-14 17 -27 12 -27 1C-26 -12 -13 -16 -13 -24C-13 -27 -14 -29 -17.5 -32C-21 -37 -24 -45 -23.5 -54C-27 -60 -27 -67 -19 -69.5C-13 -71 -8 -72 0 -72Z';
+      const legShape = l => he ? [cap(l.qx + l.f.side * 1.5, l.qy, 17.5, l.kx + l.f.side, l.ky, 13), cap(l.kx + l.f.side, l.ky, 13, l.ax, l.ay, 10.500)] : [cap(l.qx, l.qy, 14.5, l.kx, l.ky, 9.6), cap(l.kx, l.ky, 9.6, l.ax, l.ay, 7.6)];
+      const torso = he ? 'M0 -78C10 -78 15 -75 26 -71C38 -68 42 -60 40 -50C40 -38 31 -29 25 -19C22 -13 25 -8 28 -1C30 12 14 18 0 18C-14 18 -30 12 -28 -1C-25 -8 -22 -13 -25 -19C-31 -29 -40 -38 -40 -50C-42 -60 -38 -68 -26 -71C-15 -75 -10 -78 0 -78Z' : 'M0 -72C8 -72 13 -71 19 -69.5C27 -67 27 -60 23.5 -54C24 -45 21 -37 17.5 -32C14 -29 13 -27 13 -24C13 -16 26 -12 27 1C27 12 14 17 0 18C-14 17 -27 12 -27 1C-26 -12 -13 -16 -13 -24C-13 -27 -14 -29 -17.5 -32C-21 -37 -24 -45 -23.5 -54C-27 -60 -27 -67 -19 -69.5C-13 -71 -8 -72 0 -72Z';
       const breast = (s, t) => { const q = (x, y) => `${n(s * x + t)} ${y}`; return `M${q(.6, -56)}C${q(4, -63)} ${q(14, -66)} ${q(20, -61)}C${q(28, -56)} ${q(31.5, -48)} ${q(30, -41)}C${q(28, -32)} ${q(20, -28.5)} ${q(13, -29)}C${q(6, -29.5)} ${q(1, -34)} ${q(.4, -41)}Z`; };
       const under = (x1, y1, r1, x2, y2, r2, u0 = 0, u1 = 1) => {
         const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1, k = dx < 0 ? -1 : 1, nx = -dy / l * k, ny = dx / l * k;
@@ -124,14 +129,16 @@ const Skier = (() => {
         return cap(...q(u0, 1.7), ...q(u1, 1.4));
       };
       const arms = [-1, 1].map(s => {
-        const L = s < 0, [x0, y0] = T(s * 20, -60.5), A = 38, B = 39;
+        const L = s < 0, [x0, y0] = T(s * (he ? 32.5 : 20), he ? -56 : -60.5), A = 38, B = 39;
         let x2 = px + (L ? p.handLx : p.handRx), y2 = py + (L ? p.handLy : p.handRy), dx = x2 - x0, dy = y2 - y0, d = Math.hypot(dx, dy);
         if (d > A + B - 1) { const q = (A + B - 1) / d; dx *= q; dy *= q; x2 = x0 + dx; y2 = y0 + dy; d = A + B - 1; }
         const e = Math.atan2(dy, dx) - s * Math.acos(Math.max(-1, Math.min(1, (A * A + d * d - B * B) / (2 * A * d))));
         const ux = Math.cos(e), uy = Math.sin(e), on = u => [x0 + ux * A * u, y0 + uy * A * u], [ex, ey] = on(1);
-        return { s, L, x0, y0, x2, y2, ex, ey, ux, uy, on, up: cap(x0, y0, 9.2, ex, ey, 6.4) };
+        return { s, L, x0, y0, x2, y2, ex, ey, ux, uy, on, up: he ? cap(x0, y0, 15.5, ex, ey, 9.4) + bulge(...on(.55), 13.6) : cap(x0, y0, 9.2, ex, ey, 6.4) };
       });
-      at(px, py, p.lean, () => { add(torso, C.line, C.line, W * 2); for (const q of [-1, 1]) add(breast(q, p.twist * 4), C.line, C.line, W * 2); });
+      const nk = 'M-13.500 -16L-14 1Q-17 9 -27 13.500Q0 20 27 13.500Q17 9 14 1L13.500 -16Z';
+      if (he) at(nx, ny, p.lean * .4 + p.head, () => add(nk, C.line, C.line, W * 1.9)); // his neck shares the outline of the shoulders
+      at(px, py, p.lean, () => { add(torso, C.line, C.line, W * 2); if (!he) for (const q of [-1, 1]) add(breast(q, p.twist * 4), C.line, C.line, W * 2); });
       for (const a of arms) add(a.up, C.line, C.line, W * 2);
       for (const l of legs) {
         const s = legShape(l); for (const d of s) add(d, C.line, C.line, W * 2); for (const d of s) fill(d, C.skin);
@@ -153,6 +160,13 @@ const Skier = (() => {
       at(px, py, p.lean, () => {
         const t = p.twist * 4;
         fill(torso, C.skin);
+        if (he) {
+          det('M40 -50C40 -38 31 -29 25 -19C22 -13 25 -8 28 -1L19 -2C15 -14 25 -28 30 -44Z', C.skinShade);
+          for (const q of [-1, 1]) { const g = (x, y) => `${n(q * x + t)} ${y}`; // chest, stomach, and the lines down to the hips
+            det(`M${g(1.5, -43)}C${g(8, -36)} ${g(24, -34)} ${g(32, -49)}C${g(30, -37)} ${g(14, -27.5)} ${g(1.5, -36.5)}Z`, C.skinShade); det(`M${g(9, -62)}Q${g(18, -65)} ${g(24, -59)}`, null, '#ffe3c4', 4);
+            for (const y of [-31, -22, -13]) det(`M${g(3.4, y)}q${q * 4.5} 3.4 ${q * 9} 0`, null, C.skinShade, 2.8); det(`M${g(19.5, -12)}Q${g(16, -4)} ${g(11, 0)}`, null, C.skinShade, 3); }
+          det(`M${n(t)} -61V-42M${n(t)} -35V-10`, null, C.skinShade, 2.8); det(`M${n(t)} -5.6v2.6`, null, C.skinShade, 3); return;
+        }
         det(legs[1].ky > legs[1].qy ? 'M27 1C26 -12 13 -16 13 -24C13 -27 15 -30 17.5 -32C10 -33 7 -27 8 -21C9 -12 19 -9 20 4C22 6 27 5 27 1Z' : 'M17.4 -10C18 -14 13 -17 13 -24C13 -27 15 -30 17.5 -32C10 -33 7 -27 8 -21C8.500 -14 12 -11 13 -7Z', C.skinShade);
         det(`M${n(-22 + t)} -34Q${n(t)} -14 ${n(22 + t)} -34Z`, C.skinShade);
         det(`M${n(t)} -9.5v3.4`, null, C.skinShade, 2.6);
@@ -160,12 +174,21 @@ const Skier = (() => {
       // upper arms grow out of the shoulders: shared outline, then only the armpit edge is inked
       for (const a of arms) {
         fill(a.up, C.skin);
-        const o = 7.6 + W / 2, ax = -a.s * a.uy * o, ay = a.s * a.ux * o, [x1, y1] = a.on(.42), [x3, y3] = a.on(.95);
+        const o = (he ? 12.8 : 7.6) + W / 2, ax = -a.s * a.uy * o, ay = a.s * a.ux * o, [x1, y1] = a.on(.42), [x3, y3] = a.on(.95);
         ink(`M${n(x1 + ax)} ${n(y1 + ay)}L${n(x3 + ax * .92)} ${n(y3 + ay * .92)}`, W);
+        if (he) { det(under(a.x0, a.y0, 14.6, a.ex, a.ey, 9.4, .4, .9), C.skinShade); const [hx1, hy1] = a.on(.5); det(`M${n(hx1 + a.s * a.uy * 5.500 - a.ux * 6)} ${n(hy1 - a.s * a.ux * 5.500 - a.uy * 6)}l${n(a.ux * 11)} ${n(a.uy * 11)}`, null, '#ffe3c4', 3.4); } else
         det(under(a.x0, a.y0, 9.2, a.ex, a.ey, 6.4, .3, .9), C.skinShade);
       }
       at(px, py, p.lean, () => {
         const t = p.twist * 4;
+        if (he) { // swimming trunks, small ones
+          const [ul, ur] = legs.map(l => Math.max(0, Math.min(1, 1 - (l.ky - l.qy) / 16))), side = (q, u) => ({ x: q * (28.600 - 10.500 * u), a: -4 - 3 * u, b: 6.500 - 13.500 * u, cx: q * (15 - 2.500 * u), cy: 10 - 4 * u, e: q * (7 + 1.4 * u) }), l = side(-1, ul), r = side(1, ur);
+          const band = `M${n(l.x)} ${n(l.a)}Q${n(t)} ${n(3 - 3 * Math.max(ul, ur))} ${n(r.x)} ${n(r.a)}`, cut = `${n(r.x)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} 19Q${n(t)} 22 ${n(l.e + t)} 19Q${n(l.cx)} ${n(l.cy)} ${n(l.x)} ${n(l.b)}`;
+          fill(`${band}L${cut}Z`, C.red); det(`M${n(10 + t)} 13L${n(r.e + t)} 19Q${n(t)} 22 ${n(l.e + t)} 19L${n(-10 + t)} 13Q${n(t)} 17 ${n(10 + t)} 13Z`, C.redShade);
+          det(`M${n(l.x + 3)} ${n(l.a + 3.600)}Q${n(t)} ${n(6.6 - 3 * Math.max(ul, ur))} ${n(r.x - 3)} ${n(r.a + 3.600)}`, null, '#ff8d92', 2.2); ink(`${band}M${cut}`, W * .5); det(`M${n(t)} 2.500l-3.500 6M${n(t)} 2.500l3.500 5.500`, null, C.white, 2.2);
+          for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5) ink(`M${q * 21} -15Q${q * 20} -10 ${n(q * 17.6)} -6`, W * .5);
+          return;
+        }
         // bikini
         // Sitting down with her knees up, the thighs lie in front of it: only the part between the two creases shows
         const [ul, ur] = legs.map(l => Math.max(0, Math.min(1, 1 - (l.ky - l.qy) / 16))), side = (q, u) => ({ x: q * (26.6 - 9.2 * u), a: -5 - 4 * u, b: 4 - 13 * u, cx: q * (13 - 1.6 * u), cy: 8 - 3 * u, e: q * (4.6 + 3.2 * u) }), l = side(-1, ul), r = side(1, ur);
@@ -197,13 +220,26 @@ const Skier = (() => {
       // neck and head
       at(nx, ny, p.lean * .4 + p.head, () => {
         const k = p.look * 6;
-        fill('M-7.5 -14L-7.9 -1L-7.6 3Q0 7 7.6 3L7.9 -1L7.5 -14Z', C.skin); fill('M-7.5 -14L-7.7 -4Q0 3.5 7.7 -4L7.5 -14Z', C.skinShade); ink('M-7.6 -10L-7.9 -2L-8.3 2.6M7.6 -10L7.9 -2L8.3 2.6', W * .5);
+        if (he) {
+          fill(nk, C.skin); fill('M-24 11H24V20H-24Z', C.skin); fill('M-13.500 -16L-13.800 0Q0 9 13.800 0L13.500 -16Z', C.skinShade); det('M-10 14Q-6 17 -2.500 17.500M10 14Q6 17 2.500 17.500', null, C.skinShade, 2.6);
+          for (const q of [-1, 1]) { add(circ(q * 26 - k * .6, -29, 5, 7), C.skin, C.line, W * 1.1); det(`M${n(q * 27 - k * .6)} -31v4`, null, C.skinShade, 2.4); }
+        } else {        fill('M-7.5 -14L-7.9 -1L-7.6 3Q0 7 7.6 3L7.9 -1L7.5 -14Z', C.skin); fill('M-7.5 -14L-7.7 -4Q0 3.5 7.7 -4L7.5 -14Z', C.skinShade); ink('M-7.6 -10L-7.9 -2L-8.3 2.6M7.6 -10L7.9 -2L8.3 2.6', W * .5);
         const face = `M-24 -36C-24 -58 24 -58 24 -36C24 -22 ${n(16 + k * .4)} -9 ${n(k * .7)} -6C${n(-16 + k * .4)} -9 -24 -22 -24 -36Z`;
         add(face, C.skin, C.line, W * 1.5);
         det(`M23 -34C23 -22 ${n(16 + k * .4)} -10 ${n(k * .7)} -7C${n(12 + k * .4)} -13 17 -22 18 -34Z`, C.skinShade); det(face, null, C.line, W * 1.5);
+        }
         // mouth
         const X = k, my = -17;
-        if (small) { if (p.mouth === 'open' || p.mouth === 'oh') fill(circ(X, my, 5.5), C.mouth); else ink(`M${n(X - 7)} ${my - 1}q7 7 14 0`, 4.4, C.lip); }
+        if (he) {
+          const jaw = `M-24.500 -38C-24.500 -58 24.500 -58 24.500 -38C24.500 -26 ${n(23.500 + k * .2)} -18 ${n(18.500 + k * .4)} -11Q${n(11 + k * .7)} -3.500 ${n(k * .8)} -3.500Q${n(-11 + k * .7)} -3.500 ${n(-18.500 + k * .4)} -11C${n(-23.500 + k * .2)} -18 -24.500 -26 -24.500 -38Z`;
+          add(jaw, C.skin, C.line, W * 1.25); det(`M23.500 -36C23.500 -24 ${n(22 + k * .2)} -18 ${n(18 + k * .4)} -11Q${n(11 + k * .7)} -4.500 ${n(k * .8)} -4.500Q${n(13 + k * .4)} -10 18.500 -36Z`, C.skinShade); det(jaw, null, C.line, W * 1.25);
+          det(`M${n(k * .85)} -7.600v2.200`, null, C.skinShade, 2.6); const lip = '#8f3a2a', up = -19;
+          if (small) { if (p.mouth === 'open' || p.mouth === 'oh') fill(circ(X, up + 1, 5.500), C.mouth); else ink(`M${n(X - 7)} ${up - 1}q7 7 14 0`, 4.2, lip); }
+          else if (p.mouth === 'smile') add(`M${n(X - 10.500)} ${up - 2.500}Q${n(X)} ${up + 1} ${n(X + 10.500)} ${up - 3.500}Q${n(X + 8)} ${up + 6.500} ${n(X + 1)} ${up + 6.500}Q${n(X - 6)} ${up + 6.500} ${n(X - 10.500)} ${up - 2.500}Z`, C.white, lip, 2.4);
+          else if (p.mouth === 'open') { add(`M${n(X - 10)} ${up - 4}Q${n(X)} ${up - 1} ${n(X + 10)} ${up - 4}Q${n(X + 9)} ${up + 9} ${n(X)} ${up + 9}Q${n(X - 9)} ${up + 9} ${n(X - 10)} ${up - 4}Z`, C.mouth, lip, 2.4); fill(`M${n(X - 8)} ${up - 2.500}Q${n(X)} ${up} ${n(X + 8)} ${up - 2.500}L${n(X + 6.600)} ${up + 1.500}Q${n(X)} ${up + 3} ${n(X - 6.600)} ${up + 1.500}Z`, C.white); fill(circ(X, up + 5.500, 4, 2.200), '#ff6f86'); }
+          else if (p.mouth === 'grit') { add(`M${n(X - 10)} ${up - 3}h20q1.500 4 -1 7.500h-18q-2.500 -3 -1 -7.500Z`, C.white, lip, 2.4); ink(`M${n(X - 5)} ${up - 2}v5.500M${n(X)} ${up - 2}v5.500M${n(X + 5)} ${up - 2}v5.500`, 1.4); }
+          else add(circ(X, up + 1, 5, 6), C.mouth, lip, 2.6);
+        } else if (small) { if (p.mouth === 'open' || p.mouth === 'oh') fill(circ(X, my, 5.5), C.mouth); else ink(`M${n(X - 7)} ${my - 1}q7 7 14 0`, 4.4, C.lip); }
         else if (p.mouth === 'smile') { add(`M${n(X - 9.5)} ${my - 2.5}Q${n(X)} ${my + .5} ${n(X + 9.5)} ${my - 2.5}Q${n(X + 6)} ${my + 7.5} ${n(X)} ${my + 7.5}Q${n(X - 6)} ${my + 7.5} ${n(X - 9.5)} ${my - 2.5}Z`, C.white, C.lip, 3.2); }
         else if (p.mouth === 'open') { add(`M${n(X - 9)} ${my - 4}Q${n(X)} ${my - 1} ${n(X + 9)} ${my - 4}Q${n(X + 8)} ${my + 9} ${n(X)} ${my + 9}Q${n(X - 8)} ${my + 9} ${n(X - 9)} ${my - 4}Z`, C.mouth, C.lip, 3); fill(`M${n(X - 6.5)} ${my - 2}Q${n(X)} ${my} ${n(X + 6.5)} ${my - 2}L${n(X + 5.6)} ${my + 1.4}Q${n(X)} ${my + 2.6} ${n(X - 5.6)} ${my + 1.4}Z`, C.white); fill(circ(X, my + 5.4, 3.6, 2), '#ff6f86'); }
         else if (p.mouth === 'grit') { add(`M${n(X - 8.5)} ${my - 3}h17q1.5 4 -1 7h-15q-2.5 -3 -1 -7Z`, C.white, C.lip, 2.8); ink(`M${n(X - 3)} ${my - 2}v5M${n(X + 3)} ${my - 2}v5`, 1.4); }
@@ -217,6 +253,10 @@ const Skier = (() => {
           ink('M-26.4 -8.6C-12 -12 12 -12 26.4 -8.6', 3.6, C.white);
           ink('M-18 3L-13.5 -4', 3.4, C.white); det('M-12 3.6L-8.6 -2', null, C.white, 2);
         });
+        if (he) { // short on top, long at the back: it is 1995
+          const w = hx * .1, up = Math.min(8, hu * .1), top = `M-28 -40C-33 -58 -27 -68 ${n(-14 + w)} ${n(-70 - up)}C${n(-6 + w)} ${n(-80 - up)} ${n(16 + w)} ${n(-80 - up)} ${n(22 + w)} ${n(-70 - up)}C33 -66 32 -50 28 -40C28 -47 25 -52 20 -54C12 -50 4 -51 -1 -55C-7 -50 -15 -50 -20 -54C-25 -52 -28 -47 -28 -40Z`;
+          add(top, C.line, C.line, W * 1.5); fill(top, C.hair); det(`M${n(-18 + w)} ${n(-63 - up)}C${n(-8 + w)} ${n(-74 - up)} ${n(6 + w)} ${n(-74 - up)} ${n(12 + w)} ${n(-70 - up)}C${n(2 + w)} ${n(-69 - up)} ${n(-8 + w)} -64 -13 -58Z`, C.hairLight); ink(`M-1 -55Q${n(4 + w)} -62 ${n(14 + w)} ${n(-64 - up)}M-20 -54Q-19 -59 -15 -62`, W * .45); det(`M20 -54C26 -54 29 -50 29 -45`, null, C.hairShade, 3); return;
+        }
         // fringe
         const w = hx * .12, fr = `M${n(-6 + w)} -65C-30 -66 -37 -44 -30 -20C-28 -32 -22 -44 -4 -50C8 -46 22 -48 26 -40C28 -34 29 -28 30 -20C38 -46 28 -67 ${n(-6 + w)} -65Z`;
         add(fr, C.line, C.line, W * 1.5); fill(fr, C.hair);
@@ -232,9 +272,9 @@ const Skier = (() => {
         const bx = x2 + ps * 59, by = y2 + pc * 59;
         at(bx, by, -(L ? p.poleL : p.poleR), () => add(circ(0, 0, 8.5, 3.4), C.red, C.line, W * .7));
         }
-        const lo = cap(ex, ey, 6.4, x2, y2, 5), [mx, my] = on(.82);
-        add(lo, C.line, C.line, W * 2); fill(lo, C.skin); fill(cap(mx, my, 6.9, ex, ey, 6.4), C.skin);
-det(under(x0, y0, 9.2, ex, ey, 6.4, .82, .9), C.skinShade); det(under(ex, ey, 6.4, x2, y2, 5, .2, .9), C.skinShade);
+        const lo = he ? cap(ex, ey, 9.4, x2, y2, 6.8) + bulge(ex + (x2 - ex) * .3, ey + (y2 - ey) * .3, 11.4) : cap(ex, ey, 6.4, x2, y2, 5), [mx, my] = on(.82);
+        add(lo, C.line, C.line, W * 2); fill(lo, C.skin); fill(he ? cap(mx, my, 10, ex, ey, 9.4) : cap(mx, my, 6.9, ex, ey, 6.4), C.skin);
+if (he) det(under(ex, ey, 10.6, x2, y2, 6.8, .24, .86), C.skinShade); else { det(under(x0, y0, 9.2, ex, ey, 6.4, .82, .9), C.skinShade); det(under(ex, ey, 6.4, x2, y2, 5, .2, .9), C.skinShade); }
         const ux = x2 - ex, uy = y2 - ey, ul = Math.hypot(ux, uy) || 1, cx = x2 - ux / ul * 8, cy = y2 - uy / ul * 8;
         const gl = circ(x2, y2, 8.6), cu = cap(cx - uy / ul * 5, cy + ux / ul * 5, 3.6, cx + uy / ul * 5, cy - ux / ul * 5, 3.6);
         group([[gl, C.red], [cu, C.white]]);
@@ -267,6 +307,6 @@ det(under(x0, y0, 9.2, ex, ey, 6.4, .82, .9), C.skinShade); det(under(ex, ey, 6.
     }
     ctx.restore();
   }
-  return { C, BASE, POSES, mix, mirror, live, build, toSVG, draw, svgOf, paint, circ, cap };
+  return { star, C, BASE, POSES, mix, mirror, live, build, toSVG, draw, svgOf, paint, circ, cap };
 })();
 export default Skier;
