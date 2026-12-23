@@ -197,11 +197,11 @@ const Skier = (() => {
         fill('M-7.5 -14L-7.9 -1L-7.6 3Q0 7 7.6 3L7.9 -1L7.5 -14Z', C.skin); fill('M-7.5 -14L-7.7 -4Q0 3.5 7.7 -4L7.5 -14Z', C.skinShade); ink('M-7.6 -10L-7.9 -2L-8.3 2.6M7.6 -10L7.9 -2L8.3 2.6', W * .5);
         const face = `M-24 -36C-24 -58 24 -58 24 -36C24 -22 ${n(16 + k * .4)} -9 ${n(k * .7)} -6C${n(-16 + k * .4)} -9 -24 -22 -24 -36Z`;
         add(face, C.skin, C.line, W * 1.5);
-        det(`M23 -34C23 -22 ${n(16 + k * .4)} -10 ${n(k * .7)} -7C${n(12 + k * .4)} -13 17 -22 18 -34Z`, C.skinShade);
+        det(`M23 -34C23 -22 ${n(16 + k * .4)} -10 ${n(k * .7)} -7C${n(12 + k * .4)} -13 17 -22 18 -34Z`, C.skinShade); det(face, null, C.line, W * 1.5);
         // mouth
         const X = k, my = -17;
         if (small) { if (p.mouth === 'open' || p.mouth === 'oh') fill(circ(X, my, 5.5), C.mouth); else ink(`M${n(X - 7)} ${my - 1}q7 7 14 0`, 4.4, C.lip); }
-        else if (p.mouth === 'smile') { add(`M${n(X - 9.5)} ${my - 2.5}Q${n(X)} ${my + .5} ${n(X + 9.5)} ${my - 2.5}Q${n(X + 6)} ${my + 7.5} ${n(X)} ${my + 7.5}Q${n(X - 6)} ${my + 7.5} ${n(X - 9.5)} ${my - 2.5}Z`, C.white, C.lip, 3.2); ink(`M${n(X - 12)} ${my - 4}q1 1.6 2.6 1.8M${n(X + 12)} ${my - 4}q-1 1.6 -2.6 1.8`, 1.8); }
+        else if (p.mouth === 'smile') { add(`M${n(X - 9.5)} ${my - 2.5}Q${n(X)} ${my + .5} ${n(X + 9.5)} ${my - 2.5}Q${n(X + 6)} ${my + 7.5} ${n(X)} ${my + 7.5}Q${n(X - 6)} ${my + 7.5} ${n(X - 9.5)} ${my - 2.5}Z`, C.white, C.lip, 3.2); }
         else if (p.mouth === 'open') { add(`M${n(X - 9)} ${my - 4}Q${n(X)} ${my - 1} ${n(X + 9)} ${my - 4}Q${n(X + 8)} ${my + 9} ${n(X)} ${my + 9}Q${n(X - 8)} ${my + 9} ${n(X - 9)} ${my - 4}Z`, C.mouth, C.lip, 3); fill(`M${n(X - 6.5)} ${my - 2}Q${n(X)} ${my} ${n(X + 6.5)} ${my - 2}L${n(X + 5.6)} ${my + 1.4}Q${n(X)} ${my + 2.6} ${n(X - 5.6)} ${my + 1.4}Z`, C.white); fill(circ(X, my + 5.4, 3.6, 2), '#ff6f86'); }
         else if (p.mouth === 'grit') { add(`M${n(X - 8.5)} ${my - 3}h17q1.5 4 -1 7h-15q-2.5 -3 -1 -7Z`, C.white, C.lip, 2.8); ink(`M${n(X - 3)} ${my - 2}v5M${n(X + 3)} ${my - 2}v5`, 1.4); }
         else add(circ(X, my + 1, 4.8, 5.8), C.mouth, C.lip, 3);
