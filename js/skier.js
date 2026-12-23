@@ -185,13 +185,16 @@ const Skier = (() => {
           det(`M${n(q * 18 + t - 2)} -50q2 -4 5 -5`, null, '#ff8d92', 3.2);
         }
         ink(`M${n(t)} -54Q${n(t + .6)} -46 ${n(t)} -39`, W * .5);
-        for (const [w, c] of [[7, C.line], [3.6, C.red]]) ink(`M${n(-17.4 + t)} -59Q-12 -67 -7.5 -73M${n(17.4 + t)} -59Q12 -67 7.5 -73`, w, c);
+        // straps: from the cups up along the neck and round behind it. The upper half turns with the neck, so they always meet.
+        const turn = (p.lean * -.6 + p.head) * R, nk = (x, y) => `${n(x * Math.cos(turn) - y * Math.sin(turn))} ${n(-76 + x * Math.sin(turn) + y * Math.cos(turn))}`;
+        fill(`M${nk(-9.5, -6)}L${nk(9.5, -6)}L${nk(11, 7)}L${nk(-11, 7)}Z`, C.skin); // covers the shoulder outline where the neck begins
+        for (const [w, c] of [[7, C.line], [3.6, C.red]]) ink([-1, 1].map(q => `M${n(q * 17.4 + t)} -59Q${nk(q * 13, 8)} ${nk(q * 10.6, 2)}Q${nk(q * 8.4, -3.5)} ${nk(q * 5, -8)}`).join(''), w, c);
       });
 
       // neck and head
       at(nx, ny, p.lean * .4 + p.head, () => {
         const k = p.look * 6;
-        add('M-7 -14L-8 10L8 10L7 -14Z', C.skinShade); ink('M-7.5 -10L-8.4 3M7.5 -10L8.4 3', W * .75);
+        fill('M-7.5 -14L-7.9 -1L-7.6 3Q0 7 7.6 3L7.9 -1L7.5 -14Z', C.skin); fill('M-7.5 -14L-7.7 -4Q0 3.5 7.7 -4L7.5 -14Z', C.skinShade); ink('M-7.6 -10L-7.9 -2L-8.3 2.6M7.6 -10L7.9 -2L8.3 2.6', W * .5);
         const face = `M-24 -36C-24 -58 24 -58 24 -36C24 -22 ${n(16 + k * .4)} -9 ${n(k * .7)} -6C${n(-16 + k * .4)} -9 -24 -22 -24 -36Z`;
         add(face, C.skin, C.line, W * 1.5);
         det(`M23 -34C23 -22 ${n(16 + k * .4)} -10 ${n(k * .7)} -7C${n(12 + k * .4)} -13 17 -22 18 -34Z`, C.skinShade);
