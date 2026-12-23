@@ -72,3 +72,25 @@ export function costume(c, kind, up = 0, flash = 0, glint = 0, open = 0) {
   c.restore();
 }
 const camera0 = (c, g) => flat(c, `M8 ${-94 - 20 * g}L11 -97L${8 + 20 * g} -94L11 -91L8 ${-94 + 20 * g}L5 -91L${8 - 20 * g} -94L5 -97Z`, '#fff');
+
+// Rental gear, no lessons
+export const TOURISTS = [
+  { suit: '#ff7a1a', suit2: '#ffe14d', pants: '#7a35e0', hat: 'beanie', hatC: '#ff3fa4', tash: 1, mouth: 'open' },
+  { suit: '#12c4c9', suit2: '#fff', pants: '#12c4c9', hat: 'band', hatC: '#ffe14d', hair: '#e8c04a', shades: '#ff3fa4', mouth: 'open' },
+  { suit: '#ff3fa4', suit2: '#c6ff2e', pants: '#2b2a78', hat: 'beanie', hatC: '#c6ff2e', skin: '#a86b48', mouth: 'flat' },
+  { suit: '#ffe14d', suit2: '#ee1c36', pants: '#23b0a8', hat: 'cap', hatC: '#7a35e0', hair: '#3a2a22', mouth: 'open' },
+  { suit: '#7a35e0', suit2: '#ff7a1a', pants: '#ff3fa4', hat: 'band', hatC: '#12c4c9', hair: '#b4442a', tash: 1, shades: '#ffe14d', mouth: 'flat' }];
+export function plough(c, i, t = 0) { // arms out, tips together, eyes shut
+  const w = Math.sin(t * 6 + i * 1.7); for (const s of [-1, 1]) { put(c, s * 33, -4, 1, s * 62, () => { shape(c, 'M-62 -7H52Q74 -4 74 0Q74 5 52 8H-62Z', ['#ee1c36', '#ffe14d'][i % 2], O - 1); }, s); }
+  person(c, { ...TOURISTS[i % 5], feet: [[-34, -6], [34, -6]], hip: [w * 5, -76], lean: w * 7, arms: [[-80, -128 - w * 14], [80, -128 + w * 14]] }); if (i === 0) { put(c, 0, -112, 1, 0, () => shape(c, 'M-15 -10H15V20H-15Z', '#fff', 5)); }
+}
+// The T-bar: a cable overhead, a pole and something to catch her by. Hangs from 0,-230.
+export function hook(c, a = 0) { put(c, 0, -230, 1, a, () => { shape(c, 'M-13 -12H13V14H-13Z', '#6b6a8c', 7); line(c, 'M0 14V176', INK, 17); line(c, 'M0 14V176', '#c5cbe0', 8); line(c, 'M0 60V120', '#ffe14d', 8); shape(c, 'M-50 172H50V192H-50Z', '#ee1c36', O - 1); }); }
+export function dog(c, { run = 0, tongue = 1, sit = 0, look = 0 } = {}) { // facing right
+  const s = Math.sin(run * 14) * 16, F = '#a9622f', W = '#fff7ea', D = '#5b3522'; shape(c, `M-78 -78C-120 -${92 + s} -124 -${122 + s} -106 -${128 + s}C-100 -108 -88 -100 -68 -96Z`, F, O);
+  const leg = (x, k) => { limb(c, [[x, -52], [x + k, -10]], W, 20, 14); oval(c, x + k + 5, -7, 16, 9, W, O - 1); }; if (!sit) { leg(-52, s); leg(48, -s); }
+  c.save(); if (sit) { c.rotate(-.35); c.translate(8, -14); } shape(c, 'M-84 -70C-92 -112 60 -124 78 -84C84 -44 50 -34 0 -34C-50 -34 -80 -40 -84 -70Z', F, O); flat(c, 'M-40 -38C-20 -58 40 -60 72 -56C62 -38 30 -36 0 -36Z', W); c.restore(); if (sit) { leg(-40, 14); leg(44, 8); } else { leg(-66, -s); leg(62, s); }
+  put(c, 84, -112, 1, look, () => { shape(c, 'M-36 -34C-30 -56 34 -58 40 -30C64 -26 70 -4 54 6C40 26 -10 28 -28 12C-42 0 -44 -18 -36 -34Z', W, O); flat(c, 'M-34 -36C-28 -54 0 -56 8 -50C2 -30 -8 -10 -30 6C-42 -4 -42 -20 -34 -36ZM22 -50C34 -46 40 -36 38 -26C30 -26 24 -36 22 -50Z', F); shape(c, 'M-30 -40C-56 -36 -58 2 -44 14C-28 10 -22 -14 -20 -34Z', D, O - 1);
+    if (tongue) { shape(c, 'M22 12C20 40 30 52 42 46C52 38 46 20 42 8Z', '#ff6f86', 6); } oval(c, 56, -14, 11, 9, INK, 0); oval(c, 12, -24, 6, 7, INK, 0); oval(c, 14, -26, 2, 2, '#fff', 0); line(c, 'M-2 6Q26 20 50 0', INK, 5); });
+  shape(c, 'M44 -84C56 -70 86 -68 98 -80L100 -70C86 -56 54 -58 40 -74Z', '#ee1c36', 6); put(c, 72, -52, 1, 6, () => { shape(c, 'M-26 -16C-32 -6 -32 6 -26 16H26C32 6 32 -6 26 -16Z', '#b06a35', O - 1); line(c, 'M-14 -16V16M14 -16V16', '#6b6a8c', 6); flat(c, 'M-4 -9H4V-3H10V5H4V11H-4V5H-10V-3H-4Z', '#fff'); });
+}

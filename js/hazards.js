@@ -14,7 +14,7 @@ export const HAZARDS = {
     parts: (h, t) => [{ i: 0, x: h.x + Math.sin(t * .9) * 36 * h.side, y: h.y + 420 - t * 95, r: 46, deep: 30, tall: 90 }] },
   cannon: { name: 'snow cannon', len: 520 }
 };
-export const ALL = ['bar', 'boarders', 'disguise'];
+export const ALL = ['bar', 'boarders', 'disguise', 'plow', 'hooks', 'dog'];
 
 function shuffle(list, seed) { const a = [...list]; let q = seed * 7919 + 13; for (let i = a.length - 1; i > 0; i--) { q = (q * 1103515245 + 12345) & 0x7fffffff; const j = q % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 // Three a day. Within a round every one turns up equally often, and neighbouring days have nothing in common once there are eight.

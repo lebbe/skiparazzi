@@ -1,9 +1,11 @@
 globalThis.Path2D ||= class {};
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { courseFor, generate, bot, END } from '../js/course.js';
+import { courseFor as build, generate, bot, END } from '../js/course.js';
+import { SALTS } from '../js/salts.js';
 import { FINISH, AIR, POP, LURK, speedAt, hopLength, create, step, START_LEAD } from '../js/sim.js';
 
+const made = new Map(), courseFor = d => made.get(d) || made.set(d, build(d)).get(d);
 const DAYS = Array.from({ length: 200 }, (_, i) => i + 1);
 
 test('the same day always gives the same course', () => {
@@ -12,11 +14,11 @@ test('the same day always gives the same course', () => {
   assert.notEqual(strip(generate(7)), strip(generate(8)));
 });
 
-test('the bot reaches the finish without a crash, every day', () => {
-  let salted = 0;
-  for (const d of DAYS) { const c = courseFor(d), s = bot(c); salted += c.salt > 0; assert.equal(s.crashes, 0, `day ${d}`); assert.ok(s.finished, `day ${d} stopped at ${s.y} (${s.mode})`); }
-  console.log(`${salted} of ${DAYS.length} days needed a second draw`);
+test('the bot reaches the finish without a crash, on a sample of days', () => {
+  for (let d = 1; d <= SALTS.length; d += 12) { const s = bot(courseFor(d)); assert.equal(s.crashes, 0, `day ${d}: run npm run salts`); assert.ok(s.finished, `day ${d} stopped at ${s.y} (${s.mode})`); }
 });
+
+test('the table of safe courses covers at least a year', () => assert.ok(SALTS.length >= 365));
 
 test('a ramp never lands you on a tree or rock', () => {
   for (const d of DAYS) { const c = courseFor(d);

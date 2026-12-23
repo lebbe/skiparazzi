@@ -75,9 +75,13 @@ function drawArch(c) {
 function drawMover(c, h, m, now, th) {
   blob(c, 0, 2, m.r * 1.7, 5, th.shade); c.scale(K, K);
   if (h.kind === 'boarders') { c.scale(m.dir, 1); cast.boarder(c, m.i, now); }
+  if (h.kind === 'plow') cast.plough(c, m.i, now);
+  if (h.kind === 'hooks') { c.translate(0, 26); cast.hook(c, Math.sin(now * 2.6 + m.i * 2) * 9); }
 }
 
 export function skierPose(s, v, extra = {}) {
+  if (s.mode === 'drag') return { ...Skier.POSES.crash, gear: 1, puff: 0, stars: 0, skiL: -8, skiR: 8, pitchL: 20, pitchR: 16, footLx: -14, footRx: 14, footLy: 26, footRy: 30, kneeUp: 0, hip: 50, rot: Math.sin(s.time * 16) * 7, hairUp: 62, mouth: 'open', handLx: -58, handLy: -110, handRx: 58, handRy: -106 };
+  if (s.mode === 'lick') return { ...Skier.POSES.crash, gear: 1, puff: 0, stars: 0, mouth: 'open', head: 10 };
   if (s.mode === 'crash' || (s.mode === 'caught' && (s.lastMode === 'crash' || s.lastMode === 'fall'))) { const o = { ...Skier.POSES.crash, gear: 0 }; o.hip += Math.sin(s.time * 30) * Math.max(0, s.hold - .9) * 8; return o; }
   const o = Skier.live({ steer: s.steer, air: s.mode === 'air' ? Math.min(1, v.z / 26) : 0, time: s.time, sway: s.sway });
   if (s.mode === 'air' && s.airT > .8) { const t = Math.min(1, v.z / 70) * .8, q = Skier.mix(o, { ...Skier.POSES.trick, heading: o.heading }, t); q.mouth = 'open'; Object.assign(o, q); }
@@ -152,6 +156,12 @@ export function drawScene(c, s, view, opt = {}) {
       c.save(); c.translate(o.x, o.y); c.scale(K * 1.05, K * 1.05); c.rotate(act < 0 ? Math.sin(now * 2 + o.x) * .03 : 0); cast.costume(c, o.disguise, up, f >= 0 && f < .18 ? 1 - f * 2 : 0, act < 0 ? Math.max(0, Math.sin(now * 4 + o.x)) : 0); c.restore();
       if (act >= 0 && act < D) { c.font = '34px "Lilita One",sans-serif'; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = INK; c.strokeText('!', o.x, o.y - 98); c.fillStyle = '#ffe14d'; c.fillText('!', o.x, o.y - 98); } });
   }
+  // the lift: two pylons and a cable, with the hooks travelling up between them
+  for (const h of s.course.hazards || []) if (h.kind === 'hooks' && !big && h.y < B + 240 && h.y + 660 > T) {
+    const P = u => [h.x + (u - 320) * .38 * h.side, h.y + u]; for (const u of [-6, 652]) { const [x, y] = P(u); add(y, () => { blob(c, x, y + 2, 16, 5, th.shade); c.strokeStyle = INK; c.lineWidth = 14; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 104); c.moveTo(x - 22, y - 98); c.lineTo(x + 22, y - 98); c.stroke(); c.strokeStyle = '#c5cbe0'; c.lineWidth = 7; c.stroke(); }); }
+    add(1e9, () => { const [a, b] = P(-6), [d, e] = P(652); c.strokeStyle = INK; c.lineWidth = 3.4; c.beginPath(); c.moveTo(a, b - 98); c.lineTo(d, e - 98); c.stroke(); });
+  }
+  if (s.dog && !big && s.dog.y > T - 30 && s.dog.y < B + 60) { const d = s.dog, lick = s.mode === 'lick'; add(d.y + (lick ? 40 : 0), () => { c.save(); c.translate(d.x + (lick ? (Math.sign(d.x - s.x) || -1) * 30 : 0), d.y); blob(c, 0, 1, 30, 6, th.shade); c.scale((lick ? Math.sign(s.x - d.x) || 1 : d.dir || 1) * K, K); cast.dog(c, { run: lick || d.done ? 0 : now, sit: lick || d.done ? 1 : 0, look: lick ? -24 + Math.sin(now * 20) * 9 : 0 }); c.restore(); }); }
   // everyone who moves
   (s.course.hazards || []).forEach((h, k) => {
     const H = HAZARDS[h.kind]; if (big || !H.parts || h.y > B + 300 || h.y + h.len < T - 700 || (H.near && s.haz[k] === undefined)) return;

@@ -64,6 +64,7 @@ function react(e) {
   if (e.pts) { if (e.type === 'star') fx.sparks(e.x, e.y - e.z - 12); else fx.word(`${e.label} +${num(e.pts)}`, 0, 0, big ? '#ffe14d' : '#ffffff', big ? 25 : 20); }
   if (e.type === 'land') { fx.snow(e.x, e.y, e.big ? 16 : 7, e.big ? 130 : 80); if (e.big) shake = .5; }
   if (e.type === 'hop' || e.type === 'ramp' || e.type === 'pop') fx.snow(e.x, e.y, 6);
+  if (e.type === 'hooked') { fx.word('GOING UP!', 0, 0, '#ff8d92', 25); fx.snow(e.x, e.y, 12); shake = .7; buzz(50); }
   if (e.type === 'cover') { fx.snow(e.x, e.y - 20, 22, 130); shake = Math.max(shake, .5); }
   if (e.type === 'shake') fx.snow(e.x, e.y - 40, 34, 190);
   if (e.type === 'crash') { fx.snow(e.x, e.y, 18, 170); fx.gear(e.x, e.y); shake = 1; buzz(60); }
@@ -95,7 +96,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sou
 const shown = {}, put = (id, v) => { if (shown[id] !== v) { shown[id] = v; $(id).textContent = v; } };
 function hud() {
   put('score', num(s.score)); put('dist', `${num(metres(s))} m`); const m = mult(s); $('mult').hidden = m < 2; put('mult', `x${m}`);
-  const l = Math.max(0, lead(s)), near = l < 260; $('lead').firstElementChild.style.transform = `scaleX(${l / MAX_LEAD})`; $('lead').classList.toggle('near', near);
+  const l = Math.max(0, lead(s)), near = l < 260; $('lead').firstElementChild.style.transform = `scaleX(${Math.min(1, l / MAX_LEAD)})`; $('lead').classList.toggle('near', near);
   put('leadtext', near ? 'He is right behind you!' : s.finished ? 'He is getting faster' : s.time < 6 ? 'Lead on the paparazzo' : '');
 }
 function paint(k) {

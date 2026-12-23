@@ -1,4 +1,5 @@
 // Today's mountain. The route is laid first and everything else is placed around it, then a bot skis it before you do.
+import { SALTS } from './salts.js';
 import { HAZARDS, hazardsFor } from './hazards.js';
 import { FINISH, AIR, POP, hopLength, speedAt, create, step } from './sim.js';
 
@@ -123,7 +124,6 @@ export function bot(course) {
   }
   return s;
 }
-export function courseFor(day) {
-  for (let salt = 0; salt < 60; salt++) { const c = generate(day, salt), s = bot(c); if (!s.crashes && s.finished) return c; }
-  return generate(day, 0);
-}
+export function findSalt(day) { for (let salt = 0; salt < 36; salt++) { const s = bot(generate(day, salt)); if (!s.crashes && s.finished) return salt; } return -1; }
+// The safe draw is looked up. Past the end of the table the phone works it out itself.
+export const courseFor = day => generate(day, SALTS[day - 1] ? parseInt(SALTS[day - 1], 36) : Math.max(0, findSalt(day)));
