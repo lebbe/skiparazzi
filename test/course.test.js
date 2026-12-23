@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { courseFor as build, generate, bot, END } from '../js/course.js';
 import { SALTS } from '../js/salts.js';
-import { FINISH, AIR, POP, LURK, speedAt, hopLength, create, step, START_LEAD } from '../js/sim.js';
+import { FINISH, AIR, POP, LURK, untilFlash, speedAt, hopLength, create, step, START_LEAD } from '../js/sim.js';
 
 const made = new Map(), courseFor = d => made.get(d) || made.set(d, build(d)).get(d);
 const DAYS = Array.from({ length: 200 }, (_, i) => i + 1);
@@ -46,7 +46,7 @@ test('flashes are never closer than the safe interval', () => {
 test('a flash ends the run on the ground, and is blurred by a jump', () => {
   const run = hop => { const s = create(courseFor(3)), c = s.course; let blurred = false;
     while (s.mode !== 'caught' && !blurred && s.tick < 6000) { const g = c.gaps[s.nextGap], near = !!g && g.y - s.y < 9 && g.y - s.y > -8;
-      step(s, { aim: Math.atan2(c.path(s.y + 62) - s.x, 62) / 1.15, jump: near || (hop && !!s.lurker && s.lurker.t > s.lurker.d - .3) }); blurred = s.events.some(e => e.type === 'blur'); }
+      step(s, { aim: Math.atan2(c.path(s.y + 62) - s.x, 62) / 1.15, jump: near || (hop && untilFlash(s) < .3) }); blurred = s.events.some(e => e.type === 'blur'); }
     return { by: s.by, blurred }; };
   assert.deepEqual(run(true), { by: '', blurred: true });
   assert.equal(run(false).by, 'flash');
@@ -59,7 +59,7 @@ test('nothing stands in front of a photographer', () => {
 
 test('a photographer misses when she is outside his circle', () => {
   const o = { kind: 'tree', x: 0, y: 500, r: 10, tall: 44, lurker: 0 };
-  const shot = x => { const s = create({ things: [], ramps: [], gaps: [], lurkers: [] }); s.x = x; s.y = 440; s.lurker = { o, t: .6 - .001, d: .6 }; step(s, { aim: 0 }); return s.by; };
+  const shot = x => { const s = create({ things: [], ramps: [], gaps: [], lurkers: [] }); s.x = x; s.y = 440; s.lurker = { o, t: .6, d: Infinity, from: 100, at: 440, p: 0 }; step(s, { aim: 0 }); return s.by; };
   assert.equal(shot(LURK.range - 60), 'flash');
   assert.equal(shot(LURK.range + 5), '');
 });
@@ -79,7 +79,7 @@ test('a crash covers her in snow and she gets up again', () => {
 test('the photographer loses his trousers when she jumps clear of the flash', () => {
   const c = courseFor(3), s = create(c); let done = false;
   while (!done && s.mode !== 'caught' && s.tick < 6000) { const g = c.gaps[s.nextGap];
-    step(s, { aim: Math.atan2(c.path(s.y + 62) - s.x, 62) / 1.15, jump: (!!g && g.y - s.y < 9 && g.y - s.y > -8) || (!!s.lurker && s.lurker.t > s.lurker.d - .3) }); done = s.events.some(e => e.type === 'pants'); }
+    step(s, { aim: Math.atan2(c.path(s.y + 62) - s.x, 62) / 1.15, jump: (!!g && g.y - s.y < 9 && g.y - s.y > -8) || untilFlash(s) < .3 }); done = s.events.some(e => e.type === 'pants'); }
   assert.ok(done); assert.equal(s['p' + s.lurker.o.id], 1);
 });
 
@@ -115,4 +115,14 @@ test('there are forty photos, every hazard has three, and the last one waits for
 test('every hazard turns up equally often, three a day', async () => {
   const { ALL, hazardsFor } = await import('../js/hazards.js'), n = {}; for (let d = 8; d < 8 + 80; d++) { const h = hazardsFor(d); assert.equal(new Set(h).size, 3); for (const k of h) n[k] = (n[k] || 0) + 1; }
   for (const k of ALL) assert.equal(n[k], 30);
+});
+
+test('nobody skis through a ring on the ground, at any speed or angle', () => {
+  let shots = 0;
+  for (let d = 1; d <= 60; d++) { const c = courseFor(d); for (const l of c.lurkers) for (const brake of [0, .8]) for (const from of [0, 260]) {
+    const s = create({ ...c, things: [], ramps: [], gaps: [], hazards: [], lurkers: [l] }); s.y = s.py = l.y - 700; s.x = s.px = Math.max(-290, Math.min(290, l.x + (l.x > 0 ? -from : from))); s.sp = speedAt(s.y); let warned = 0;
+    while (s.y < l.y + 260 && s.mode !== 'caught') { s.chaser = s.y - 700; const w = Math.max(-1, Math.min(1, (l.x - s.x) / 60)); step(s, { aim: brake ? Math.sin(s.time * 6) * brake * .6 + w * .5 : w }); if (s.events.some(e => e.type === 'spot')) warned = s.time; }
+    assert.equal(s.by, 'flash', `day ${d}, photographer at ${l.y}, brake ${brake}, from ${from}`); assert.ok(s.time - warned > .45); shots++;
+  } }
+  assert.ok(shots > 500);
 });

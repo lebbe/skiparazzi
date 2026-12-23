@@ -5,9 +5,9 @@ export const DT = 1 / 60, FINISH = 20000, EDGE = 300;
 export const HOP = .66, REST = .25, AIR = 1.15, POP = 1.35;
 export const CRASH = 1.35, COVER = .42; // seconds on the ground, and when the snow comes down
 export const START_LEAD = 620, MAX_LEAD = 760;
-// reach: how close sideways she must pass for him to pop out. range: how close she must be, in any direction, when he shoots.
-// How long he aims differs from one to the next (o.aim), so jumping on sight is not always enough.
-export const LURK = { reach: 175, range: 140, gap: 1.4 };
+// range: how close she must be when he shoots. warn: the least warning she gets, in seconds. gap: seconds between flashes.
+// How early he pops out differs from one to the next (o.aim), so jumping on sight is not always enough.
+export const LURK = { range: 180, warn: .5, gap: 1.4 };
 
 export const speedAt = y => 295 + 200 * Math.min(1, Math.max(0, y) / FINISH) - 60 * Math.max(0, 1 - Math.max(0, y) / 3000); // the first 300 m are kinder
 export const hopLength = y => speedAt(y) * HOP;
@@ -22,6 +22,8 @@ export function create(course) {
 }
 export const mult = s => Math.min(5, 1 + Math.floor(s.combo / 4));
 export const lead = s => s.y - s.chaser;
+// seconds until the ring closes, at her present speed
+export const untilFlash = s => s.lurker && s.lurker.d === Infinity ? (s.lurker.at - s.y) / Math.max(40, Math.cos(s.steer * 1.15) * s.sp) : 9;
 export const metres = s => Math.floor(s.y / 10);
 
 function award(s, type, pts, label) {
@@ -129,15 +131,19 @@ export function step(s, input) {
 
   // paparazzi behind the trees: be in the air or out of reach when the flash goes, or the run is over
   if (!s.lurker) {
-    for (const o of c.lurkers) if (o.y > s.y - 10 && o.y - s.y < V * o.aim + o.early && Math.abs(o.x - s.x) < LURK.reach && !s['l' + o.id] && s.time - s.lastFlash > LURK.gap && (s.mode === 'ski' || s.mode === 'air')) {
-      s['l' + o.id] = 1; s.lurker = { o, t: 0, d: o.aim }; s.events.push({ type: 'spot', x: o.x, y: o.y }); break;
+    for (const o of c.lurkers) if (o.y > s.y - 10 && o.y - s.y < V * o.aim + o.early && !s['l' + o.id] && s.time - s.lastFlash > LURK.gap && (s.mode === 'ski' || s.mode === 'air')) {
+      s['l' + o.id] = 1; const at = Math.max(o.y - o.early, s.y + V * LURK.warn); if (at > o.y + 110) continue; // too late to warn her: he stays hidden
+      s.lurker = { o, t: 0, d: Infinity, from: s.y, at, p: 0 }; s.events.push({ type: 'spot', x: o.x, y: o.y }); break;
     }
   } else {
-    const l = s.lurker, was = l.t; l.t += DT;
-    if (was < l.d && l.t >= l.d) {
-      s.lastFlash = s.time; s.events.push({ type: 'flash', x: l.o.x, y: l.o.y });
-      if (s.mode === 'air') { award(s, 'blur', 250, 'BLURRED!'); l.miss = true; }
-      else if (s.mode !== 'fall') { if (Math.hypot(l.o.x - s.x, l.o.y - s.y) < LURK.range) { if (l.o.disguise) s.felled = 'disguise'; return caught(s, 'flash'); } award(s, 'far', 100, 'OUT OF RANGE'); }
+    // The ring closes with the distance, not the clock. However fast or slow she comes, he shoots as she crosses the line `at`.
+    const l = s.lurker, was = l.t; l.t += DT; l.p = Math.max(l.p, Math.min(1, (s.y - l.from) / (l.at - l.from)));
+    if (l.d === Infinity && l.p >= 1) {
+      l.d = l.t; const far = Math.hypot(l.o.x - s.x, l.o.y - s.y); s.lastFlash = s.time; s.events.push({ type: 'flash', x: l.o.x, y: l.o.y, far });
+      if (far < LURK.range) {
+        if (s.mode === 'air') { award(s, 'blur', 250, 'BLURRED!'); l.miss = true; }
+        else if (s.mode !== 'fall') { if (l.o.disguise) s.felled = 'disguise'; return caught(s, 'flash'); }
+      } else if (far < LURK.range + 70) award(s, 'far', 100, 'OUT OF RANGE');
     }
     if (l.miss && was < l.d + .12 && l.t >= l.d + .12) { s['p' + l.o.id] = 1; s.events.push({ type: 'pants', x: l.o.x, y: l.o.y }); }
     if (l.t > l.d + .7) s.lurker = null;

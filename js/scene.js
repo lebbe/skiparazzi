@@ -120,7 +120,7 @@ export function drawScene(c, s, view, opt = {}) {
   if (s.lurker && s.lurker.t < s.lurker.d + .12 && !big) {
     const q = s.lurker, r = LURK.range * Math.min(1, q.t * 9); c.beginPath(); c.arc(q.o.x, q.o.y, r, 0, 7); c.fillStyle = 'rgba(255,205,40,.3)'; c.fill();
     c.lineWidth = 4; c.strokeStyle = '#ee1c36'; c.setLineDash([12, 11]); c.stroke(); c.setLineDash([]);
-    const left = Math.max(0, 1 - q.t / q.d); c.lineWidth = 7; c.strokeStyle = INK; c.beginPath(); c.arc(q.o.x, q.o.y, 16 + (LURK.range - 16) * left, 0, 7); c.stroke(); c.lineWidth = 3.4; c.strokeStyle = '#fff'; c.stroke(); // he shoots when this ring closes
+    const left = Math.max(0, 1 - q.p); c.lineWidth = 7; c.strokeStyle = INK; c.beginPath(); c.arc(q.o.x, q.o.y, 16 + (LURK.range - 16) * left, 0, 7); c.stroke(); c.lineWidth = 3.4; c.strokeStyle = '#fff'; c.stroke(); // he shoots when this ring closes
   }
 
   // everything that stands up, back to front

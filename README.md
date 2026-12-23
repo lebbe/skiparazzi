@@ -59,7 +59,7 @@ There are forty photos. The last thing that knocked her over (`s.felled`) decide
 - There is always a crash-free route to the finish.
 - A ramp never lands you on a tree or a rock.
 - Every crevasse can be hopped at 80 % of full speed.
-- A photographer always warns at least 0.5 seconds before the flash. A closing ring shows when he shoots, and a dashed circle how far he reaches.
+- A photographer always warns at least half a second ahead. His ring closes as she gets nearer, and he shoots when it is shut. On the ground inside the dashed circle she is caught, whatever her speed.
 - Flashes are at least 1.4 seconds apart, well below three a second, for players with photosensitive epilepsy.
 
 ## Known limits

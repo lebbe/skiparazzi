@@ -69,7 +69,7 @@ function react(e) {
   if (e.type === 'shake') fx.snow(e.x, e.y - 40, 34, 190);
   if (e.type === 'crash') { fx.snow(e.x, e.y, 18, 170); fx.gear(e.x, e.y); shake = 1; buzz(60); }
   if (e.type === 'fall') { buzz(40); fx.word('OOPS!', 0, 0, '#ff8d92', 25); }
-  if (e.type === 'flash') glare = calm ? .25 : .7;
+  if (e.type === 'flash' && e.far < 260) glare = calm ? .25 : .7;
   if (e.type === 'caught') { if (e.by === 'gap') fx.w.length = 0; if (e.by === 'flash') fx.word('CAUGHT ON CAMERA!', 0, 0, '#ff8d92', 25); state = 'caught'; caughtT = 0; glare = e.by === 'gap' ? .3 : calm ? .3 : .9; $('hud').hidden = true; finger = null; buzz([30, 50, 90]); finish(); }
 }
 async function finish() {
