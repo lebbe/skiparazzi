@@ -19,7 +19,19 @@ Add `?debug` to the address to reach the running game as `window.paparaski` in t
 
 ## Deploy
 
-Upload the folder to any static host, served over HTTPS. Sharing the photo as a file needs HTTPS. The address printed on the Polaroid is set in `js/share.js` (`HOME`), and in the `og:image` tag in `index.html`.
+Upload the folder to any static host, served over HTTPS. Sharing the photo as a file needs HTTPS. The address printed on the Polaroid is set in `js/move.js` (`HOME`), and in the `og:image` tag in `index.html`.
+
+### paparaski.blurt.trade
+
+`deploy/setup.sh` sets the game up on the blurt.trade server, next to the app: nginx serves the files, and a timer fetches `main` every five minutes. Point the DNS name at the server first, then run this there, once:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/lebbe/skiparazzi/main/deploy/setup.sh -o setup.sh
+less setup.sh
+sudo bash setup.sh
+```
+
+Keep GitHub Pages on, without a custom domain. As soon as the new address answers, the old one sends its players there with their album (`js/move.js`). With a custom domain, GitHub redirects before the game can hand over anything.
 
 For every release, raise the version in both `package.json` and `js/version.js`. Players on an older copy then get an update button.
 
@@ -43,6 +55,7 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/share.js` | Polaroid, share text and challenge links. |
 | `js/daily.js` | Day number, attempts, best score and streak. |
 | `js/sound.js` | Synthesised sound effects and a eurodance tune. |
+| `js/move.js` | Hands the album over from the old address to the new one. |
 | `js/version.js` | The version shown on screen, and the update button. |
 | `js/main.js` | Touch input, game loop and screens. |
 

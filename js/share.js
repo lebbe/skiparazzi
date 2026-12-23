@@ -4,8 +4,8 @@ import { dayNumber } from './daily.js';
 import { mug } from './cast.js';
 import { flat } from './art.js';
 import { tell } from './who.js';
+import { HOME } from './move.js';
 
-const HOME = 'https://paparaski.blurt.trade/';
 const onSite = /(^|\.)(blurt\.trade|github\.io)$/.test(location.hostname); // elsewhere, links point to HOME
 export const siteURL = () => onSite ? location.origin + location.pathname : HOME;
 export const niceURL = () => siteURL().replace(/^https:\/\/|\/$/g, '');
