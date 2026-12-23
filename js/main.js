@@ -7,7 +7,7 @@ import { HAZARDS } from './hazards.js';
 import * as gallery from './album.js';
 import * as sound from './sound.js';
 import { VERSION, newer, update } from './version.js';
-import { details, polaroid, share, text, link, challenge } from './share.js';
+import { details, polaroid, show, share, text, link, challenge } from './share.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), cv = $('view'), ctx = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, num = n => Math.floor(n).toLocaleString('en-US');
@@ -77,8 +77,8 @@ async function finish() {
   const album = albumOf(store), ending = forced || pick(run, album, store.lastPhoto), fresh = !album[ending.id], info = details(run, day, tries, ending);
   if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; store.lastPhoto = ending.id; save(store);
   const c = await polaroid(run, info, ending); if (s !== run) return;
-  photo = c; photo.words = text(info, ending); photo.url = link(day, score); c.toBlob(b => { c.blob = b; }, 'image/png'); const count = Object.keys(album).length;
-  $('photo').src = c.toDataURL('image/jpeg', .9); $('album').textContent = `${ending.rare ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${ending.name}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${ending.name}. ${num(score)} points, ${num(metres(run))} metres, try ${tries}.`;
+  photo = c; photo.words = text(info, ending); photo.url = link(day, score); show($('photo'), c); const count = Object.keys(album).length;
+  $('album').textContent = `${ending.rare ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${ending.name}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${ending.name}. ${num(score)} points, ${num(metres(run))} metres, try ${tries}.`;
   const dare = challenge(), v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
   v.children[1].textContent = dare && score <= dare ? `Friend: ${num(dare)}. Your best: ${num(store.best)}.` : best && old ? `Up from ${num(old)}` : `Best today: ${num(store.best)} on try ${store.bestTry}`;
   setTimeout(() => { if (s !== run) return; state = 'end'; endAt = performance.now(); $('share').textContent = 'Share photo'; $('end').hidden = false; $('version').hidden = false; albumButton(); clock(); check(); }, 1300);
@@ -105,15 +105,20 @@ function hud() {
   const l = Math.max(0, lead(s)), near = l < 260; $('lead').firstElementChild.style.transform = `scaleX(${Math.min(1, l / MAX_LEAD)})`; $('lead').classList.toggle('near', near);
   put('leadtext', near ? 'He is right behind you!' : s.finished ? 'He is getting faster' : s.time < 6 ? 'Lead on the paparazzo' : '');
 }
+// On the start screen she stands in the free space between the texts, as large as it allows, and nothing covers her.
+let intro = 1, pose = { cy: 0, scale: 1 };
+function place() { const r = $('her').getBoundingClientRect(), o = stage.getBoundingClientRect(), d = cv.height / (H || 1); if (!r.height) return; pose = { scale: Math.min(scale * 2.2, (r.height - 16) * d / 134), cy: 0 }; pose.cy = (r.top - o.top + r.height / 2) * d + 30 * pose.scale; if (state === 'start') paint(1); }
 function paint(k) {
   if (!s) return; const v = { x: s.px + (s.x - s.px) * k, y: s.py + (s.y - s.py) * k, z: s.pz + (s.z - s.pz) * k };
   const j = calm ? 0 : shake * 5 * scale, zoom = state === 'caught' ? 1 + Math.min(.5, caughtT * .5) : 1;
-  drawScene(ctx, s, { x: camX, y: v.y - v.z * .25, scale: scale * zoom, cx: cx + (Math.random() - .5) * j, cy: cy + (state === 'start' ? cv.height * .1 : 0) + (Math.random() - .5) * j, w: cv.width, h: cv.height }, { her: v, caughtT, under: (c, th) => fx.under(c, th), over: (c, th) => fx.draw(c, th, v) });
+  const e = intro * intro * (3 - 2 * intro), sc = scale + (pose.scale - scale) * e, top = cy + (pose.cy - cy) * e;
+  drawScene(ctx, s, { x: camX, y: v.y - v.z * .25, scale: sc * zoom, cx: cx + (Math.random() - .5) * j, cy: top + (Math.random() - .5) * j, w: cv.width, h: cv.height }, { her: v, caughtT, under: (c, th) => fx.under(c, th), over: (c, th) => fx.draw(c, th, v) });
 }
 function frame(now) {
   requestAnimationFrame(frame); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
   if (state === 'end' || state === 'pause' || gallery.isOpen()) { sound.music(false); return; }
   if (state === 'run') {
+    intro = calm ? 0 : Math.max(0, intro - dt / .7);
     if (keys.ArrowLeft || keys.ArrowRight) input.aim += ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0) - input.aim) * Math.min(1, dt * 9);
     acc += dt; while (acc >= DT && state === 'run') {
       acc -= DT; step(s, input); input.jump = false; for (const e of s.events) react(e);
@@ -137,5 +142,5 @@ reset(); albumButton(); speaker(); check();
 $('today').textContent = `Today: ${course.today.map(k => HAZARDS[k].name).join(', ')}`;
 $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
 { const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }
-new ResizeObserver(resize).observe(stage); resize(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
+new ResizeObserver(resize).observe(stage); resize(); new ResizeObserver(place).observe($('her')); place(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
 if (new URLSearchParams(location.search).has('debug')) window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, input, get state() { return state; } };

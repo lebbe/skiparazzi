@@ -1,7 +1,7 @@
 // The photo album: every picture there is, with the missing ones as question marks and a hint.
 import { ENDINGS, TOTAL } from './endings.js';
 import { create } from './sim.js';
-import { snap, polaroid, share, text, link, siteURL } from './share.js';
+import { snap, polaroid, show, share, text, link, siteURL } from './share.js';
 import { dayNumber } from './daily.js';
 
 const $ = id => document.getElementById(id), num = n => n.toLocaleString('en-US');
@@ -33,7 +33,7 @@ function paint(cv) {
 }
 async function enlarge(e) {
   const i = infoOf(e); album[e.id].seen = 1; keep(); shown = null; const c = await polaroid(stage(e, i.theme), i, e); c.words = text(i, e); c.url = i.day === dayNumber() ? link(i.day, i.score) : siteURL(); shown = c;
-  c.toBlob(b => { c.blob = b; }, 'image/png'); const img = $('big').querySelector('img'); img.src = c.toDataURL('image/jpeg', .9); img.alt = `Polaroid: ${e.name}`;
+  const img = $('big').querySelector('img'); show(img, c); img.alt = `Polaroid: ${e.name}`;
   $('big').querySelector('p').textContent = i.day ? `${e.name}. Course #${i.day}, ${num(i.score)} points` : e.name; $('big').hidden = false; history.pushState({ photo: 1 }, '');
 }
 export function open(a, save) { album = a; keep = save; $('big').hidden = true; $('gallery').hidden = false; draw(); history.pushState({ album: 1 }, ''); }

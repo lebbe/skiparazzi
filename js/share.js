@@ -62,12 +62,17 @@ export function text(i, ending) {
 }
 export function challenge() { const m = location.hash.match(/^#beat-(\d{1,9})-day-(\d{1,6})$/); return m && +m[2] === dayNumber() ? +m[1] : 0; }
 
+const toFile = c => new Promise(r => c.toBlob(r, 'image/jpeg', .92));
+// Shows a finished Polaroid. The address is a short blob: one on purpose. With the whole picture packed into the address
+// (a data: URL of half a megabyte), holding a finger on it to share can crash browsers that pass that address along.
+export async function show(img, c) { c.blob = await toFile(c); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(c.blob); }
+
 // Returns what happened: 'shared', 'copied', 'cancelled' or 'failed'
 export async function share(canvas, message, url) {
-  const words = `${message} ${url}`; canvas.blob ||= await new Promise(r => canvas.toBlob(r, 'image/png'));
+  const words = `${message} ${url}`; canvas.blob ||= await toFile(canvas);
   if (navigator.share) {
     try {
-      const blob = canvas.blob, file = blob && new File([blob], 'skiparazzi.png', { type: 'image/png' }), data = { text: words };
+      const blob = canvas.blob, file = blob && new File([blob], 'skiparazzi.jpg', { type: 'image/jpeg' }), data = { text: words };
       if (file && navigator.canShare?.({ files: [file], text: words })) data.files = [file];
       await navigator.share(data); return 'shared';
     } catch (e) { if (e.name === 'AbortError') return 'cancelled'; }
