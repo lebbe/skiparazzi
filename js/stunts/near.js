@@ -50,22 +50,18 @@ const snowcap = (c, d) => shape(c, d, '#fff', 11);
 
 // ---- the claim ----
 const sheet = (c, x, y, k, a, fn) => put(c, x, y, k, a, () => { shape(c, 'M-46 -60H30L46 -44V60H-46Z', '#fff', 8); shape(c, 'M30 -60V-44H46Z', '#cfd8ee', 5); if (fn) fn(); else for (let i = -34; i <= 38; i += 18) line(c, `M-30 ${i}H${i % 36 ? 30 : 18}`, '#8fa0c4', 6); });
-function notchTree(c) {
+function bigTree(c) {
   blob(c, 215, 700, 190, 30);
   shape(c, 'M188 600h56v100h-56z', '#8a5236', 12);
   shape(c, 'M216 40L326 200H290L380 370H330L420 620Q320 590 260 632Q216 600 160 632Q100 590 12 620L102 370H52L142 200H106Z', '#178f7c', 14);
   flat(c, 'M216 40L326 200H290L380 370H330L420 620Q340 600 290 618C320 420 280 200 216 40Z', '#0f6f66');
   flat(c, 'M216 48L282 144Q250 136 232 158Q212 132 190 156Q172 140 150 144Z', '#fff'); flat(c, 'M142 206L120 236Q152 226 164 242ZM290 206L314 238Q280 228 270 244Z', '#fff');
-  // something on skis went straight through, and left exactly that shape
-  put(c, 204, 424, 1.16, -14, () => { const d = 'M-128 8Q-138 34 -108 34H70C112 34 140 16 150 -18Q154 -40 134 -40Q120 -40 118 -24C110 -4 96 4 66 4H36L30 -30Q28 -42 16 -42H-6L-14 -92Q-16 -104 -28 -104H-58Q-70 -104 -68 -92L-60 4H-108Q-124 2 -128 8Z'; shape(c, d, '#8fd4ff', 16); c.save(); c.clip(new Path2D(d)); line(c, d, '#e8bd86', 16); c.restore(); });
-  for (const [x, y, a] of [[66, 512, 30], [96, 550, -20], [372, 250, 50], [392, 300, 10], [40, 470, -50]]) put(c, x, y, 1, a, () => shape(c, 'M-24 0L-4 -9L26 -2L2 8Z', '#e8bd86', 6));
 }
 function agent(c) {
   blob(c, 280, 880, 280, 70);
   shape(c, 'M10 850C24 776 160 760 270 800C380 766 540 776 548 850C540 930 380 940 280 912C170 950 20 930 10 850Z', '#dde8fb', 10);
   put(c, 500, 846, 2, -90, () => {
     cast.person(c, { suit: '#56577e', suit2: '#56577e', pants: '#45466a', glove: '#f2b48c', boot: '#2a2233', hair: '#8a6a50', tash: 1, eyes: 0, mouth: 'open', feet: [[-34, -2], [34, 4]], arms: [[-58, -112], [62, -138]] });
-    shape(c, 'M-18 -76L0 -34L18 -76Q0 -84 -18 -76Z', '#fff', 6); shape(c, 'M-6 -74H6L10 -36L0 -24L-10 -36Z', RED, 5);
   });
 }
 
@@ -106,7 +102,7 @@ export default [
     put(c, 828, 718, 1, 6, () => { shape(c, 'M-128 -58Q0 -68 128 -58Q140 0 128 56Q0 66 -128 56Q-140 0 -128 -58Z', '#ffe14d', 13); for (let i = -108; i <= 108; i += 18) line(c, `M${i} -58v${i % 36 ? 12 : 22}`, INK, 5); c.textAlign = 'center'; words(c, '4 mm', 0, 36, 84, '#fff', undefined, 240); });
   } },
   { id: 'near3', name: 'Insurance claim', hint: 'The man with the forms fainted.', heads: ['He left the insurance business today', 'Your premium has changed. A lot.'], draw(c) {
-    slope(c, 0); pine(c, 955, 760, 1.6); notchTree(c);
+    slope(c, 0); pine(c, 955, 760, 1.6); bigTree(c);
     // the briefcase, burst open
     put(c, 368, 718, 1, -8, () => { blob(c, 0, 62, 110, 18); shape(c, 'M-84 -14L-70 -92H92L84 -14Z', '#8a4a28', 12); flat(c, 'M-66 -24L-56 -78H76L70 -24Z', '#e8bd86'); sheet(c, 6, -48, .75, 12); shape(c, 'M-92 -18H92V48Q0 62 -92 48Z', '#b5653a', 12); for (const x of [-40, 40]) shape(c, `M${x - 13} -20h26v24h-26z`, '#ffe14d', 6); });
     sheet(c, 410, 250, .9, 24); sheet(c, 440, 500, .8, -30); sheet(c, 72, 678, .75, -18);
