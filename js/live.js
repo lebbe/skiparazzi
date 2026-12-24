@@ -39,21 +39,23 @@ function upstaged(c) {
 }
 
 // ---- filter on: it finds every face, also the ones that are no face ----
-const ears = (c, f, g) => { for (const s of [-1, 1]) { shape(c, `M${s * 6} -14L${s * 40} -58Q${s * 50} -62 ${s * 50} -50L${s * 48} 10Z`, f, 9); flat(c, `M${s * 20} -16L${s * 41} -42L${s * 40} -4Z`, g); } };
-const whiskers = c => { shape(c, 'M-9 -5H9Q13 -2 9 3L0 11L-9 3Q-13 -2 -9 -5Z', '#ff6f9f', 5); for (const s of [-1, 1]) for (const a of [-9, 3, 15]) line(c, `M${s * 27} ${a * .5 + 4}L${s * 66} ${a}`, INK, 5); };
+// one and the same rabbit for all: long ears, a pink nose, whiskers
+const ears = c => { for (const s of [-1, 1]) { shape(c, `M${s * 8} -4C${s * 2} -60 ${s * 14} -112 ${s * 32} -108C${s * 50} -104 ${s * 42} -40 ${s * 30} 0Z`, '#ffffff', 8); flat(c, `M${s * 17} -14C${s * 14} -56 ${s * 22} -92 ${s * 31} -90C${s * 38} -84 ${s * 34} -40 ${s * 27} -12Z`, '#ffb3cf'); } };
+const whiskers = c => { shape(c, 'M-9 -5H9Q13 -2 9 3L0 11L-9 3Q-13 -2 -9 -5Z', '#ff6f9f', 5); for (const s of [-1, 1]) for (const a of [-9, 3, 15]) { const d = `M${s * 25} ${a * .5 + 4}L${s * 72} ${a * 1.2}`; line(c, d, '#ffffff', 11); line(c, d, INK, 5); } };
 function filter(c) {
   slope(c, 0); fir(c, 655, 762, .8);
   // the tree has a face now
-  put(c, 862, 796, 2.6, 0, () => { fir(c, 0, 0, 1); c.translate(0, -54); c.scale(.8, .8); for (const s of [-1, 1]) { oval(c, s * 17, -98, 13, 16, '#ffffff', 6); oval(c, s * 15, -95, 6, 8, INK, 0); } put(c, 0, -72, .62, 0, () => whiskers(c)); line(c, 'M-10 -55Q-4 -47 0 -55Q4 -47 10 -55', INK, 5); put(c, 0, -178, .85, 0, () => ears(c, '#ffb14a', '#ffe0b0')); });
+  put(c, 862, 796, 2.6, 0, () => { fir(c, 0, 0, 1); c.translate(0, -72); c.scale(.74, .74); for (const s of [-1, 1]) { oval(c, s * 17, -98, 13, 16, '#ffffff', 6); oval(c, s * 15, -95, 6, 8, INK, 0); } put(c, 0, -72, .62, 0, () => whiskers(c)); line(c, 'M-10 -55Q-4 -47 0 -55Q4 -47 10 -55', INK, 5); put(c, 0, -186, .8, 0, () => ears(c)); });
   // the paparazzo, a rabbit
   shadow(c, 128, 790, 90); him(c, { ...Paparazzo.POSES.stand, mouth: 'open', hatUp: 0, handLx: -44, handLy: -60, handRx: 40, handRy: -56, camY: -10 }, 128, 786, 2.3);
-  put(c, 128, 462, 1.35, 0, () => { for (const s of [-1, 1]) { shape(c, `M${s * 8} -4C${s * 2} -60 ${s * 14} -112 ${s * 32} -108C${s * 50} -104 ${s * 42} -40 ${s * 30} 0Z`, '#ffffff', 8); flat(c, `M${s * 17} -14C${s * 14} -56 ${s * 22} -92 ${s * 31} -90C${s * 38} -84 ${s * 34} -40 ${s * 27} -12Z`, '#ffb3cf'); } });
+  put(c, 128, 462, 1.35, 0, () => ears(c)); put(c, 128, 522, 1.1, 0, () => whiskers(c));
   // whoever pressed it
-  shadow(c, 856, 962, 110); put(c, 856, 956, 1.8, 0, () => starlet(c, 1, { hat: '', glasses: 0, mouth: 'open', head: -8, arms: [[-54, -112], [44, -150]], lean: -3 }));
+  shadow(c, 856, 962, 110); put(c, 856, 956, 1.8, 0, () => starlet(c, 1, { hat: '', glasses: 0, mouth: 'open', head: 0, arms: [[-54, -112], [44, -150]], lean: 0 }));
+  put(c, 856, 585, .66, 0, () => ears(c)); put(c, 856, 638, .62, 0, () => whiskers(c));
   camera(c, 752, 736, 1.76, -14, 0, 1); oval(c, 765, 764, 18.5, 17.5, STARLETS[1].glove, 9);
   const he = isHim(), h = he ? 640 : 650, X = 455, Y = 950; shadow(c, X, Y + 4, 180);
-  her(c, { ...Skier.POSES.pose, hat: 0, gear: 0, heading: 0, lean: 0, head: 0, look: 0, hipX: 0, mouth: 'smile', handLx: -46, handLy: -6, handRx: he ? 74 : 62, handRy: he ? -104 : -108, hairX: -6, hairUp: 6 }, X, Y, h);
-  put(c, X, he ? 249 : 288, 1.65, 0, () => ears(c, '#ff9f3a', '#ffe0b0')); put(c, X, he ? 357 : 376, 1.25, 0, () => whiskers(c));
+  her(c, { ...Skier.POSES.pose, hat: 0, gear: 0, heading: 0, lean: 0, head: 0, look: 0, hipX: 0, mouth: 'smile', handLx: -46, handLy: -6, handRx: he ? 74 : 96, handRy: he ? -104 : -78, hairX: -6, hairUp: 6 }, X, Y, h);
+  put(c, X, he ? 268 : 300, he ? 1.15 : 1.35, 0, () => ears(c)); put(c, X, he ? 357 : 376, 1.25, 0, () => whiskers(c));
   onAir(c, 'FILTER ON');
 }
 
