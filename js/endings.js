@@ -11,6 +11,18 @@ import tree from './stunts/tree.js';
 import blur from './stunts/blur.js';
 import sauna from './stunts/sauna.js';
 import school from './stunts/school.js';
+import table from './stunts/table.js';
+import plow from './stunts/plow.js';
+import hooks from './stunts/hooks.js';
+import boarders from './stunts/boarders.js';
+import snowball from './stunts/snowball.js';
+import far from './stunts/far.js';
+import ramp from './stunts/ramp.js';
+import pop from './stunts/pop.js';
+import gap from './stunts/gap.js';
+import groomer from './stunts/groomer.js';
+import influencer from './stunts/influencer.js';
+import dog from './stunts/dog.js';
 
 // id, name, cause (what brought her down), hint (shown until it is found), heads (headlines), draw(c, scene): scene() paints the real place without her.
 // The first two have no staging: they show the very moment she was caught.
@@ -260,7 +272,7 @@ const CORE = [
 ];
 // Three photos for each stunt: a few in one run, many in one run, and many in a run that reaches the finish.
 const FRAMES = ['#e8a15c', '#c9d4ea', '#ffd84a']; // bronze, silver, gold
-export const FOR_STUNTS = Object.entries({ near, tree, blur, sauna, school }).flatMap(([stunt, photos]) => photos.map((e, i) => ({ ...e, cause: 'stunt', stunt, step: i + 1, bonus: 1, frame: FRAMES[i] })));
+export const FOR_STUNTS = Object.entries({ near, tree, table, plow, hooks, boarders, sauna, snowball, blur, far, ramp, pop, gap, groomer, influencer, dog, school }).flatMap(([stunt, photos]) => photos.map((e, i) => ({ ...e, cause: 'stunt', stunt, step: i + 1, bonus: 1, frame: FRAMES[i] })));
 export const ENDINGS = [...CORE.slice(0, -1), ...FOR_STUNTS, CORE.at(-1)];
 export const byId = Object.fromEntries(ENDINGS.map(e => [e.id, e]));
 export const TOTAL = ENDINGS.length;
