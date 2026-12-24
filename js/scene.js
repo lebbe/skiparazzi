@@ -3,7 +3,7 @@ import Skier from './skier.js';
 import Paparazzo from './paparazzo.js';
 import * as cast from './cast.js';
 import { HAZARDS, WIND, blowing } from './hazards.js';
-import { snowwoman } from './snowwoman.js';
+import { snowwoman, buried } from './snowwoman.js';
 import { FINISH, EDGE, LURK, CRASH, COVER } from './sim.js';
 
 export const SIZE = 92;            // her height in world units
@@ -194,7 +194,7 @@ export function drawScene(c, s, view, opt = {}) {
   add(px.y + .5, () => {
     if (s.by === 'gap' || opt.noHer) return;
     if (s.mode === 'fall') { const t = Math.min(1, (1.05 - s.hold) / .7); if (t >= 1) return; c.save(); c.translate(px.x, px.y + t * 34); c.rotate(t * 2); Skier.draw(c, { ...Skier.POSES.jump, mouth: 'oh' }, 0, 0, SIZE * (1 - t)); c.restore(); return; }
-    if (s.snowed) { const left = s.mode === 'caught' ? 1 : s.hold, wob = Math.sin(now * (left < .35 ? 48 : 9)) * (left < .35 ? 9 : 4); blob(c, px.x, px.y + 2, 24, 6, th.shade); Skier.paint(c, snowwoman(big ? { wob: 5 } : { wob, line: 5.6, small: true }), px.x, px.y, K * 1.05); return; }
+    if (s.snowed) { const left = s.mode === 'caught' ? 1 : s.hold, wob = Math.sin(now * (left < .35 ? 48 : 9)) * (left < .35 ? 9 : 4); blob(c, px.x, px.y + 2, 24, 6, th.shade); if (big) Skier.draw(c, buried(), px.x, px.y, SIZE, { line: 4.6 }); Skier.paint(c, snowwoman(big ? { wob: 5, shell: true } : { wob, line: 5.6, small: true }), px.x, px.y, K * 1.05); return; }
     if (s.safe > 0 && s.mode === 'ski' && Math.floor(s.safe * 12) % 2 && !big) c.globalAlpha = .45;
     blob(c, px.x, px.y + 2, SIZE * (.25 - Math.min(.1, px.z / 900)), 5, s.mode === 'air' ? '#8fa3dc' : th.shade);
     if (s.flat) { c.save(); c.translate(px.x, px.y + 6); const w = 1 + Math.sin(now * 18) * .02; c.scale(1.25 * w, .34); Skier.draw(c, skierPose(s, px), 0, 0, SIZE, { line: 5.2 }); c.restore(); c.strokeStyle = th.track; c.lineWidth = 2.4; c.beginPath(); for (let i = -4; i <= 4; i++) { c.moveTo(px.x + i * 11, px.y - 26); c.lineTo(px.x + i * 11, px.y + 10); } c.stroke(); return; }
