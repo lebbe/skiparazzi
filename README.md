@@ -85,3 +85,5 @@ The pause button during a run (or Escape, or the phone's back button) opens a me
 ## Swiping in the album
 
 Each photo is taken apart into what is behind the star, how she stands and what is in front of her (`js/leap.js`), so she can move from pose to pose while the photos slide. That works as long as a photo draws her once, with `her(...)`, and without flipping her. A photo that copies pieces of itself, like `corrupt`, needs `whole: 1`.
+
+In the drawing code, whatever stands behind her must be drawn before `her(...)`, also when it does not touch her: she may leap past it.
