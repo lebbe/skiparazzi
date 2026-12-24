@@ -67,8 +67,8 @@ export function print(x, top, s, info, ending) {
   x.fillStyle = ending.frame || (ending.rare ? '#ffd84a' : '#fffdf8'); x.fillRect(0, 0, W, H);
   top.save(); top.translate(B, B); develop(top, A, info.on); top.restore(); top.strokeStyle = 'rgba(28,18,53,.25)'; top.lineWidth = 2; top.strokeRect(B, B, A, A);
   const fit = (t, size, font, max) => { do x.font = `${size}px ${font}`; while (x.measureText(t).width > max && (size -= 2) > 20); };
-  x.textBaseline = 'alphabetic'; x.fillStyle = '#1c1235'; const head = tell(info.head); fit(head, 66, '"Permanent Marker",cursive', A); x.fillText(head, B, B + A + 84);
-  if (info.day) { const line = `#${info.day}   ${num(info.score)} pts   ${num(info.m)} m   ${info.tries ? `try ${info.tries}` : 'warm-up'}`; const took = info.tries ? loot(x, info, W - B, B + A + 152) : 0; x.fillStyle = '#5a4d78'; fit(line, 44, '"Permanent Marker",cursive', A - took - 10); x.fillText(line, B, B + A + 152); }
+  x.textBaseline = 'alphabetic'; x.fillStyle = '#1c1235'; const head = tell(info.head); fit(head, 66, '"Permanent Marker","Lilita One",sans-serif', A); x.fillText(head, B, B + A + 84);
+  if (info.day) { const line = `#${info.day}   ${num(info.score)} pts   ${num(info.m)} m   ${info.tries ? `try ${info.tries}` : 'warm-up'}`; const took = info.tries ? loot(x, info, W - B, B + A + 152) : 0; x.fillStyle = '#5a4d78'; fit(line, 44, '"Permanent Marker","Lilita One",sans-serif', A - took - 10); x.fillText(line, B, B + A + 152); }
   x.fillStyle = '#ee1c36'; x.font = '800 40px Nunito,sans-serif'; x.fillText(niceURL(), B, H - 48);
   x.textAlign = 'right'; x.fillStyle = '#1c1235'; x.font = '44px "Lilita One",sans-serif'; x.fillText('Paparaski', W - B, H - 46);
   return snap(s, ending, A, null);
@@ -77,7 +77,7 @@ export function print(x, top, s, info, ending) {
 const STAR = 'M0 -20L5.900 -7L20 -6L9 4L12.500 18L0 10.500L-12.500 18L-9 4L-20 -6L-5.900 -7Z';
 // "31/40" and a star, and the same for beers on days with a bar. Drawn right-aligned; returns the width it took.
 function loot(x, i, right, y) {
-  let at = right; x.save(); x.font = '42px "Permanent Marker",cursive'; x.lineCap = x.lineJoin = 'round';
+  let at = right; x.save(); x.font = '42px "Permanent Marker","Lilita One",sans-serif'; x.lineCap = x.lineJoin = 'round';
   for (const [n, of, pic] of [[i.beers, i.ofBeers, () => mug(x, at - 24, y + 3, .95)], [i.stars, i.of, () => { x.save(); x.translate(at - 21, y - 15); x.lineWidth = 7; x.strokeStyle = '#1c1235'; x.stroke(new Path2D(STAR)); flat(x, STAR, '#ffd21f'); x.restore(); }]]) if (of) { pic(); at -= 52; x.textAlign = 'right'; x.fillStyle = '#1c1235'; x.fillText(`${n}/${of}`, at, y); at -= x.measureText(`${n}/${of}`).width + 24; }
   x.restore(); return right - at;
 }

@@ -78,7 +78,7 @@ function slope(c, steep = 1) { c.fillStyle = '#8fd4ff'; c.fillRect(0, 0, 1000, 1
 function corduroy(c) { c.fillStyle = '#eef4ff'; c.fillRect(0, 0, 1000, 1000); for (let x = 16; x < 1000; x += 44) line(c, `M${x} 0V1000`, '#cfdcf6', 9); }
 function gangWall(c) { c.globalAlpha = .9; flat(c, 'M0 0H1000V150L820 230L640 120L470 250L300 140L130 240L0 160Z', '#ff3fa4'); flat(c, 'M0 0H1000V70L820 150L640 40L470 170L300 60L130 160L0 80Z', '#12c4c9'); c.globalAlpha = 1; }
 
-const vest = (c, x, y, k, a = 0, f = '#ffe14d', f2 = '#ff7a1a') => put(c, x, y, isHim() ? k * 1.08 : k, a, () => { if (isHim()) c.scale(1.12, 1); shape(c, 'M-72 -128L-34 -138Q0 -96 34 -138L72 -128Q74 -84 112 -52Q120 0 92 40L98 124Q0 146 -98 124L-92 40Q-120 0 -112 -52Q-74 -84 -72 -128Z', f, 13); flat(c, 'M-106 -20L-54 -52L0 -14L54 -52L106 -20V26L54 -8L0 30L-54 -8L-106 26Z', f2); line(c, 'M0 -108V136', INK, 6); });
+const VEST = { a: '#ffe14d', b: '#ff7a1a' }; // what the ski school lends her
 
 // ---- up on the slope, over a picture of the real place ----
 function moose(c) {
@@ -226,11 +226,11 @@ export const ENDINGS = [
 
   { id: 'backrow', cause: 'school', name: 'Back of the class', hint: 'Join the queue.', heads: ['Demoted to the bunny slope', 'New girl is tall for her age'], draw(c) {
     slope(c, 0); line(c, 'M60 690Q200 742 330 712T600 740T900 700', INK, 20); line(c, 'M60 690Q200 742 330 712T600 740T900 700', '#ffe14d', 9); put(c, 105, 900, 2.35, 0, () => cast.teacher(c, { arms: [[-58, -186], [40, -92]] })); [[285, 0], [440, 3], [590, 1]].forEach(([x, i]) => put(c, x, 910 + (i % 2) * 14, 2.35, 0, () => cast.kid(c, i, i, { arms: [[-52, -92], [52, -92]] })));
-    her(c, { ...Skier.POSES.glide, gear: 0, mouth: 'smile', handLx: -52, handLy: -34, handRx: 60, handRy: -20 }, 815, 970, 740); vest(c, 815, 540, 1.02); } },
+    her(c, { ...Skier.POSES.glide, gear: 0, mouth: 'smile', handLx: -52, handLy: -34, handRx: 60, handRy: -20, vest: VEST }, 815, 970, 740); } },
   { id: 'grades', cause: 'school', name: 'Tough crowd', hint: 'Small judges, low numbers.', heads: ['Nul points from the under-sevens', 'One point for the hair'], draw(c, scene) {
-    scene(); her(c, { ...Skier.POSES.crash, gear: 0, stars: 1, mouth: 'grit' }, 500, 640, 560); vest(c, 497, 516, .74, -7); shape(c, 'M40 760H960V850H40Z', '#d9975a', 13); [[150, 0, '2'], [390, 1, '0'], [625, 3, '1'], [860, 5, '3']].forEach(([x, i, n], j) => { put(c, x, 1010, 2.9, 0, () => cast.kid(c, i, j, { skis: 0, mouth: j === 2 ? 'grin' : 'flat', arms: [[-46, -100], [46, -100]] })); put(c, x, 905, 1, j % 2 ? 4 : -4, () => { shape(c, 'M-70 -62H70V64H-70Z', '#fff', 12); c.textAlign = 'center'; words(c, n, 0, 42, 118, '#ee1c36'); c.textAlign = 'left'; }); }); } },
+    scene(); her(c, { ...Skier.POSES.crash, gear: 0, stars: 1, mouth: 'grit', vest: VEST }, 500, 640, 560); shape(c, 'M40 760H960V850H40Z', '#d9975a', 13); [[150, 0, '2'], [390, 1, '0'], [625, 3, '1'], [860, 5, '3']].forEach(([x, i, n], j) => { put(c, x, 1010, 2.9, 0, () => cast.kid(c, i, j, { skis: 0, mouth: j === 2 ? 'grin' : 'flat', arms: [[-46, -100], [46, -100]] })); put(c, x, 905, 1, j % 2 ? 4 : -4, () => { shape(c, 'M-70 -62H70V64H-70Z', '#fff', 12); c.textAlign = 'center'; words(c, n, 0, 42, 118, '#ee1c36'); c.textAlign = 'left'; }); }); } },
   { id: 'substitute', cause: 'school', name: 'Substitute teacher', hint: 'He needed a break.', heads: ['He quit. They did not.', 'Today we learn: running away'], draw(c) {
-    slope(c, 0); her(c, { ...Skier.POSES.pose, gear: 0, mouth: 'open', heading: 0, handRx: 66, handRy: -122 }, 330, 930, 740); vest(c, 330, 500, 1.02, 3, '#ee1c36', '#ffffff'); put(c, 336, 456, 1, 0, () => { line(c, 'M-44 -46Q0 60 44 -46', '#1f1b2e', 9); shape(c, 'M-18 6H26V34H-18Z', '#c5cbe0', 8); });
+    slope(c, 0); her(c, { ...Skier.POSES.pose, gear: 0, mouth: 'open', heading: 0, handRx: 66, handRy: -122, vest: { a: '#ee1c36', b: '#ffffff', whistle: 1 } }, 330, 930, 740);
     [[560, 0, 850], [720, 2, 890], [890, 4, 850], [640, 6, 975], [830, 7, 985]].forEach(([x, i, y], j) => put(c, x, y, 2.05, j % 2 ? 7 : -7, () => cast.kid(c, i, j * .4, { mouth: 'open', arms: [[-50, -90], [58, -186]] }))); put(c, 120, 985, 1.9, 0, () => cast.teacher(c, { hat: '', eyes: 0, shades: '', mouth: 'flat', head: 14, hip: [0, -50], feet: [[-58, 4], [58, 4]], arms: [[-30, -76], [34, -72]] })); cast.mug(c, 190, 870, 2); } },
 
   { id: 'plunge', cause: 'sauna', name: 'Ice bath', hint: 'Refreshing. Very refreshing.', heads: ['Minus eighteen. Feels like regret.', 'Good for the skin, says nobody'], draw(c) {

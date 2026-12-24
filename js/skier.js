@@ -16,7 +16,7 @@ const Skier = (() => {
     heading: 0, hip: 102, hipX: 0, lean: 0, twist: 0, head: 0, look: 0, rot: 0,
     footLx: 0, footLy: 0, footRx: 0, footRy: 0, stance: 16, skiL: 0, skiR: 0, pitchL: 0, pitchR: 0, knee: 5, kneeUp: 0,
     handLx: -64, handLy: -9, handRx: 64, handRy: -9, poleL: -20, poleR: 20,
-    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0, gear: 1, mohawk: 0
+    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0, gear: 1, mohawk: 0, vest: 0 // vest: { a, b, whistle }, its two colours
   };
   const P = o => Object.assign({}, BASE, o);
   const POSES = {
@@ -77,6 +77,7 @@ const Skier = (() => {
     const det = (d, f, s, w) => { if (!small) add(d, f, s, w); };
     const group = (list) => { for (const [d] of list) add(d, C.line, C.line, W * 2); for (const [d, f] of list) fill(d, f); }; // one outline round many shapes
     const main = () => {
+      const M0 = M;
       const a = p.heading * R, sa = Math.sin(a), ca = Math.cos(a);
       const foot = (side) => { const L = side < 0, v = side * p.stance; return { side, x: v * ca + (L ? p.footLx : p.footRx), y: -v * sa * G + (L ? p.footLy : p.footRy), h: (p.heading + (L ? p.skiL : p.skiR)) * R, pitch: (L ? p.pitchL : p.pitchR) * R }; };
       const feet = [foot(-1), foot(1)].sort((q, r) => q.y - r.y);
@@ -218,11 +219,23 @@ const Skier = (() => {
         for (const [w, c] of [[7, C.line], [3.6, C.red]]) ink([-1, 1].map(q => `M${n(q * 17.4 + t)} -59Q${nk(q * 13, 8)} ${nk(q * 10.6, 2)}Q${nk(q * 8.4, -3.5)} ${nk(q * 5, -8)}`).join(''), w, c);
       });
 
+      // the ski school's vest: over the body, but the arms come out of it
+      const vest = () => { if (!p.vest) return; const k = M; M = M0; at(px, py, p.lean, () => {
+        const t = p.twist * 4, { a, b, whistle } = p.vest;
+        const d = he ? 'M-14 -76L-28 -72C-23 -62 -25 -50 -35 -43C-33 -32 -29 -24 -29 -14L-34 15Q0 23 34 15L29 -14C29 -24 33 -32 35 -43C25 -50 23 -62 28 -72L14 -76Q8 -60 0 -55Q-8 -60 -14 -76Z' : 'M-10.500 -72L-21 -70C-17 -62 -19 -57 -25 -53C-36 -50 -37 -38 -32 -31C-27 -25 -29 -8 -34 15Q0 23 34 15C29 -8 27 -25 32 -31C37 -38 36 -50 25 -53C19 -57 17 -62 21 -70L10.500 -72Q7 -59 0 -55Q-7 -59 -10.500 -72Z';
+        add(d, a, C.line, W * 1.45); const [u, v] = he ? [33, 29.500] : [33.500, 28];
+        fill(`M${-u} -38L${n(-17 + t)} -47L${n(t)} -37L${n(17 + t)} -47L${u} -38L${v} -25L${n(16 + t)} -34L${n(t)} -24L${n(-16 + t)} -34L${-v} -25Z`, b);
+        det(he ? 'M34 -43C33 -32 28.500 -24 28.500 -14L33 15Q27 17 21 18C25 -6 22 -24 28 -39Z' : 'M31 -31C26 -25 27 -8 33 15Q27 17 21 18C24 -4 20 -22 26 -32Z', '#1c123528');
+        ink(`M${n(t)} -54V18`, W * .75); add(d, null, C.line, W * 1.45);
+        if (whistle) { ink(`M-11 -70Q${n(t)} -26 11 -70`, 3); add(`M${n(t - 6)} -47h13v8h-13Z`, '#c5cbe0', C.line, 3); }
+      }); M = k; };
+      if (!he) vest();
+
       // neck and head
       at(nx, ny, p.lean * .4 + p.head, () => {
         const k = p.look * 6;
         if (he) {
-          fill(nk, C.skin); fill('M-24 11H24V20H-24Z', C.skin); fill('M-13.500 -16L-13.800 0Q0 9 13.800 0L13.500 -16Z', C.skinShade); det('M-10 14Q-6 17 -2.500 17.500M10 14Q6 17 2.500 17.500', null, C.skinShade, 2.6);
+          fill(nk, C.skin); fill('M-24 11H24V20H-24Z', C.skin); fill('M-13.500 -16L-13.800 0Q0 9 13.800 0L13.500 -16Z', C.skinShade); det('M-10 14Q-6 17 -2.500 17.500M10 14Q6 17 2.500 17.500', null, C.skinShade, 2.6); vest();
           for (const q of [-1, 1]) { add(circ(q * 26 - k * .6, -29, 5, 7), C.skin, C.line, W * 1.1); det(`M${n(q * 27 - k * .6)} -31v4`, null, C.skinShade, 2.4); }
         } else {        fill('M-7.5 -14L-7.9 -1L-7.6 3Q0 7 7.6 3L7.9 -1L7.5 -14Z', C.skin); fill('M-7.5 -14L-7.7 -4Q0 3.5 7.7 -4L7.5 -14Z', C.skinShade); ink('M-7.6 -10L-7.9 -2L-8.3 2.6M7.6 -10L7.9 -2L8.3 2.6', W * .5);
         const face = `M-24 -36C-24 -58 24 -58 24 -36C24 -22 ${n(16 + k * .4)} -9 ${n(k * .7)} -6C${n(-16 + k * .4)} -9 -24 -22 -24 -36Z`;
