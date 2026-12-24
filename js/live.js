@@ -60,5 +60,5 @@ function filter(c) {
 export default [
   { id: 'upstaged', cause: 'live', name: 'Upstaged', hint: 'The viewers have chosen.', heads: ['Two million viewers. All for one.', 'Who is that? More of that!'], draw(c) { upstaged(c); c.textAlign = 'left'; } },
   { id: 'filter', cause: 'live', name: 'Filter on', hint: 'Somebody pressed the wrong button.', heads: ['The filter found everyone', 'Cute ears. Nobody can switch it off.'], draw(c) { filter(c); c.textAlign = 'left'; } },
-  { id: 'paparazski', cause: 'live', name: 'The Paparazski suit', hint: 'Blue suit, gold zip, long stick.', heads: ['Suit by Paparazski. Chaos by accident.', 'Yes, Paparazski is a real brand'], draw(c) { paparazski(c); c.textAlign = 'left'; } }
+  { id: 'paparazski', cause: 'live', name: 'Perfect fit', hint: 'Blue suit, gold zip, long stick.', heads: ['Paparazski in front. Trouble behind.', 'Nobody said ski suits had to be baggy'], draw(c) { paparazski(c); c.textAlign = 'left'; } }
 ];

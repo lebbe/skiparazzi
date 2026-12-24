@@ -98,19 +98,27 @@ function hairFront(c) {
   cloth(c, right, HAIR, () => { flat(c, 'M130 -90C100 -20 100 30 112 80C118 120 126 160 170 190V-90Z', HAIR2); lick(c, 40, -112, 96, -66, 98, 30, 6, HAIR2); lick(c, 52, -116, 108, -90, 106, -20, 5, HAIR3); lick(c, 98, 50, 94, 110, 116, 160, 6, HAIR2); }, 8);
   cloth(c, left, HAIR, () => { flat(c, 'M-40 -80C-94 -30 -100 30 -104 70C-104 120 -110 164 -170 190H-60V-60Z', HAIR2); lick(c, 20, -120, -70, -92, -96, -6, 6, HAIR2); lick(c, 0, -128, -86, -122, -102, -30, 9, HAIR3); lick(c, -104, 20, -122, 80, -124, 128, 5, HAIR2); lick(c, -112, 60, -122, 100, -146, 134, 4, HAIR3); }, 8);
 }
-const BODY = 'M270 428C240 442 206 456 200 490C198 522 218 548 226 582C232 612 240 632 234 662C224 700 180 740 170 800C160 872 194 950 212 1040H416C420 960 418 880 406 806C398 746 390 708 386 660C386 630 404 600 416 566C426 534 448 508 440 468C432 444 404 436 380 424Z';
+// The suit is the point: close at the waist, long over the hips, and every seam follows her
+const BODY = 'M270 428C240 442 206 456 200 490C198 520 212 540 218 566C224 596 252 622 256 652C256 690 176 726 160 790C142 856 174 950 194 1030C204 1072 206 1130 200 1200H272C284 1130 280 1080 284 1030C292 960 302 910 305 856C312 910 322 950 324 1010C328 1070 318 1130 322 1200H388C392 1130 382 1080 388 1030C404 950 432 850 414 772C402 734 370 700 368 654C370 624 412 598 422 560C430 528 448 508 440 468C432 444 404 436 380 424Z';
+const soft = (c, x, y, rx, ry, a, f) => { c.save(); c.translate(x, y); c.rotate(a * Math.PI / 180); c.scale(1, ry / rx); const g = c.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, f); g.addColorStop(1, f.slice(0, 7) + '00'); c.fillStyle = g; c.fillRect(-rx, -rx, rx * 2, rx * 2); c.restore(); };
 function body(c) {
   cloth(c, BODY, SUIT, () => {
-    flat(c, 'M460 440C414 520 400 560 382 600C366 640 368 680 380 716C396 760 402 820 398 900L394 1040H480V440Z', DARK);
-    flat(c, 'M180 520C216 560 226 590 220 640L240 664C230 700 192 748 188 806C186 876 206 950 220 1040H150Z', DARK);
-    lick(c, 208, 760, 196, 820, 212, 920, 6, LIGHT); lick(c, 252, 600, 262, 630, 256, 640, 3, LIGHT);
-    line(c, 'M236 556C256 598 260 630 250 662C236 704 206 750 204 806C202 876 222 950 238 1040M396 556C374 600 368 640 374 678C386 730 396 770 392 820C388 900 388 960 382 1040', DEEP, 4); line(c, 'M240 562Q276 596 312 572Q352 596 396 558', DARK, 6); // tone on tone
-    lick(c, 240, 640, 272, 622, 294, 630, 4, DARK); lick(c, 382, 626, 352, 610, 328, 620, 4, DEEP); lick(c, 238, 706, 268, 718, 288, 710, 4, DARK); lick(c, 386, 712, 360, 728, 334, 718, 4, DEEP);
-    flat(c, 'M300 862C308 920 336 960 336 1040H314Z', DARK); line(c, 'M298 858C300 916 318 960 320 1040', INK, 8); lick(c, 298, 856, 270, 838, 238, 846, 4, DARK); lick(c, 298, 856, 332, 838, 364, 844, 4, DEEP);
+    // the shade side of the chest, the waist, and each leg
+    flat(c, 'M460 440C424 500 414 552 388 588C362 616 350 632 350 656C352 706 388 738 396 790C402 850 376 930 364 1010C358 1080 368 1140 360 1210H480V440Z', DARK);
+    flat(c, 'M196 540C214 588 240 616 246 646L262 652C262 632 240 606 230 574Z', DARK);
+    flat(c, 'M305 846C296 900 270 960 262 1030C256 1090 262 1150 250 1210H300Z', DARK);
+    flat(c, 'M226 566Q270 612 314 584Q356 610 400 560Q388 606 352 612Q328 612 314 598Q296 616 268 612Q240 604 226 566Z', DARK);
+    // light on the cloth
+    soft(c, 206, 812, 36, 92, 8, '#7ea2ffcc'); soft(c, 236, 980, 20, 110, -9, '#7ea2ff99'); soft(c, 350, 900, 22, 110, 6, '#7ea2ff88');
+    lick(c, 182, 770, 160, 830, 184, 906, 6, LIGHT); lick(c, 266, 636, 276, 652, 268, 672, 3, LIGHT);
+    // seams from the arms, in at the waist and all the way down the outside of the legs
+    line(c, 'M236 500C244 556 276 604 280 652C280 706 204 744 198 806C190 880 212 960 226 1040C232 1090 234 1140 226 1210M394 500C388 556 350 604 346 652C348 706 384 744 388 804C394 880 368 960 358 1040C352 1090 362 1140 358 1210', DEEP, 4.4);
+    // a few folds, where she bends
+    lick(c, 262, 700, 288, 716, 306, 712, 4, DARK); lick(c, 364, 700, 344, 716, 328, 714, 4, DEEP); lick(c, 302, 836, 266, 806, 214, 800, 5, DARK); lick(c, 308, 836, 344, 806, 388, 800, 5, DEEP); line(c, 'M305 826V862', INK, 8); lick(c, 222, 1040, 246, 1056, 270, 1046, 4, DARK); lick(c, 330, 1040, 350, 1054, 374, 1042, 4, DEEP);
   }, 9);
-  // the belt
-  cloth(c, 'M230 640Q312 664 390 634L394 678Q312 708 224 684Z', DARK, () => { line(c, 'M226 651Q312 675 396 645', SUIT, 6); flat(c, 'M360 630H410V700H366Z', DEEP); }, 6);
-  put(c, 312, 671, 1, 1, () => { shape(c, 'M-27 -29H27V29H-27Z', GOLD, 14); flat(c, 'M16 -29H27V29H-27V20H16Z', GOLD2); shape(c, 'M-15 -17H9V11H-15Z', DARK, 5); flat(c, 'M-24 -26H4L0 -21H-19V8L-24 14Z', '#fff0a8'); });
+  // the belt sits in the waist
+  cloth(c, 'M253 634Q312 656 371 632L374 672Q312 698 248 676Z', DARK, () => { line(c, 'M250 646Q312 669 376 643', SUIT, 6); flat(c, 'M352 626H390V700H356Z', DEEP); }, 7);
+  put(c, 312, 665, .86, 1, () => { shape(c, 'M-27 -29H27V29H-27Z', GOLD, 15); flat(c, 'M16 -29H27V29H-27V20H16Z', GOLD2); shape(c, 'M-15 -17H9V11H-15Z', DARK, 5); flat(c, 'M-24 -26H4L0 -21H-19V8L-24 14Z', '#fff0a8'); });
 }
 function neck(c) {
   cloth(c, 'M294 320H376V404L324 506L280 430Q294 410 294 380Z', SKIN, () => { flat(c, 'M280 300H390V396Q346 420 286 372Z', SKIN2); line(c, 'M294 434Q308 444 318 450M356 424Q342 440 332 448', SKIN2, 5); }, 6);
@@ -176,7 +184,7 @@ export function paparazski(c) {
   const X = 796, Y = 742, H = 490;
   plume(c, X + 6, Y + 10);
   her(c, { ...Skier.POSES.glide, heading: 6, lean: -14, hip: 92, hipX: 6, head: 14, look: -.3, knee: 11, stance: 22, footLx: -6, footRx: 10, footRy: -14, skiL: 2, skiR: 14, pitchR: 14, handLx: -72, handLy: -104, handRx: 80, handRy: -58, poleL: -150, poleR: 118, hairX: 18, hairUp: 52, mouth: 'open' }, X, Y, H);
-  glamour(c);
+  put(c, 330, 66, .9, 0, () => { c.translate(-344, -66); glamour(c); }); // down to the knees, so the cut of the suit shows
   c.restore();
 }
 function glamour(c) {
