@@ -126,7 +126,7 @@ function pile(c) {
   flat(c, 'M-10 850Q180 800 330 880T650 880T1010 830V1000H-10Z', '#e6eefc');
   shade(c, 92, 872, 90); put(c, 92, 868, 1.2, 5, () => puppy(c, { look: [6, -3] }, 14));
   shade(c, 500, 934, 320, 40);
-  const X = 505, Y = 925, H = 770, pose = { ...Skier.POSES.crash, gear: 0, stars: 0, puff: 0, mouth: 'open', head: 5, look: 0, glasses: 0, hairX: 4, hairUp: -6, handLx: -68, handLy: 2, handRx: 72, handRy: -92 };
+  const X = 505, Y = 925, H = 770, pose = { ...Skier.POSES.crash, gear: 0, hat: 0, stars: 0, puff: 0, mouth: 'open', head: 5, look: 0, glasses: 0, hairX: 4, hairUp: -6, handLx: -68, handLy: 2, handRx: 72, handRy: -92 };
   const [l, r] = hands(pose, X, Y, H), he = isHim();
   const top = Y - 25 * H / 237 - (he ? 84 : 76) * H / 237 - 62 * H / 237;
   // those beside the star come first, so that a leap to the next photo passes in front of them

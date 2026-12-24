@@ -12,8 +12,10 @@ import { VERSION, newer, update } from './version.js';
 import { tell, isHim, setWho, other, onSwitch, portrait } from './who.js';
 import Skier from './skier.js';
 import { remember, rivals } from './flags.js';
-import { fonts, details, polaroid, show, share, shareLabel, holdTip, text, link, siteURL, challenge } from './share.js';
+import { arrived, season } from './christmas.js';
+import { christmasURL, fonts, details, polaroid, show, share, shareLabel, holdTip, text, link, siteURL, challenge } from './share.js';
 
+Skier.star.hat = arrived(); // before anything is drawn
 const $ = id => document.getElementById(id), stage = $('stage'), cv = $('view'), ctx = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, num = n => Math.floor(n).toLocaleString('en-US');
 const WIDE = 390, HIGH = .32; // world units across the screen, and how far down it she stands
@@ -88,12 +90,13 @@ function openMenu() {
   state = 'pause'; finger = null; input.jump = false; sound.glide(0, 0, false); $('pause').hidden = true; $('menu').hidden = false; menuText(); history.pushState({ play: 1, menu: 1 }, '');
 }
 function menuText() {
-  const b = k => $('menu').querySelector(`[data-do=${k}]`); b('album').textContent = `Photo album ${Object.keys(albumOf(store)).length}/${TOTAL}`; b('who').lastElementChild.textContent = other() === 'him' ? 'Switch to him' : 'Switch to her'; portrait(b('who').firstElementChild, other());
+  const b = k => $('menu').querySelector(`[data-do=${k}]`); b('xmas').hidden = !season(); b('xmas').textContent = 'Copy Christmas link'; b('album').textContent = `Photo album ${Object.keys(albumOf(store)).length}/${TOTAL}`; b('who').lastElementChild.textContent = other() === 'him' ? 'Switch to him' : 'Switch to her'; portrait(b('who').firstElementChild, other());
   b('sound').textContent = { all: 'Sound and music on', fx: 'Sound on, music off', off: 'Sound off' }[store.sound];
 }
 // Leaving a run halfway gives no photo, but the points she has are hers
 const quit = act => back(1, () => { if (lesson === null) { remember(store, s, false); bestStunts(store, s); record(store, Math.floor(s.score)); save(store); } act(); });
 const MENU = {
+  xmas: async () => { const b = $('menu').querySelector('[data-do=xmas]'), url = christmasURL(); try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied!'; } catch { prompt('Copy the link:', url); } },
   go: () => history.back(), album: () => gallery.open(albumOf(store), () => save(store), store.stunts), who: () => { setWho(other()); menuText(); }, sound: () => { $('mute').onclick(); menuText(); },
   restart: () => quit(() => lesson === null ? begin() : teach(TOP)), learn: () => quit(() => teach(TOP)), home: () => { const run = lesson === null && s; back(2, () => { if (run) { remember(store, run, false); bestStunts(store, run); record(store, Math.floor(run.score)); save(store); } home(); }); }
 };
@@ -193,7 +196,7 @@ function hud() {
 }
 // On the start screen she stands in the free space between the texts, as large as it allows, and nothing covers her.
 let intro = 1, pose = { cy: 0, scale: 1 };
-function place() { const r = $('her').getBoundingClientRect(), o = stage.getBoundingClientRect(), d = cv.height / (H || 1); if (!r.height) { pose = { scale: scale * 2, cy }; return; } const tall = isHim() ? 142 : 134; pose = { scale: Math.min(scale * 2.2, (r.height - 16) * d / tall), cy: 0 }; pose.cy = (r.top - o.top + r.height / 2) * d + (isHim() ? 34 : 30) * pose.scale; if (state === 'start') paint(1); }
+function place() { const r = $('her').getBoundingClientRect(), o = stage.getBoundingClientRect(), d = cv.height / (H || 1); if (!r.height) { pose = { scale: scale * 2, cy }; return; } const hat = Skier.star.hat ? 16 : 0, tall = (isHim() ? 142 : 134) + hat; pose = { scale: Math.min(scale * 2.2, (r.height - 16) * d / tall), cy: 0 }; pose.cy = (r.top - o.top + r.height / 2) * d + ((isHim() ? 34 : 30) + hat / 2) * pose.scale; if (state === 'start') paint(1); }
 function paint(k) {
   if (!s) return; const v = { x: s.px + (s.x - s.px) * k, y: s.py + (s.y - s.py) * k, z: s.pz + (s.z - s.pz) * k };
   const j = calm ? 0 : shake * 5 * scale, zoom = state === 'caught' ? 1 + Math.min(.5, caughtT * .5) : 1;

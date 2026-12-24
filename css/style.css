@@ -76,6 +76,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 #menu>div{margin:auto;width:min(100%,310px);display:grid;gap:9px;background:var(--teal);border:4px solid var(--ink);border-radius:24px;padding:16px}
 #menu h2{margin:0;text-align:center;font:400 30px/1.1 "Lilita One",sans-serif}
 #menu button{min-height:46px;padding:4px 12px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:9px;background:#fff}
+#menu [data-do=xmas]{background:#17803d;color:#fff}#menu [data-do=xmas][hidden]{display:none}
 #menu [data-do=go]{background:var(--red);color:#fff}
 #menu canvas{width:36px;height:36px;border-radius:50%;background:var(--sun)}
 #home{flex:0 0 54px!important;padding:0;background:#fff}#home svg{width:28px;display:block;margin:auto}

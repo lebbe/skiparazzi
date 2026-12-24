@@ -48,6 +48,7 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/flags.js` | Flags where runs ended, and the challenge link. |
 | `js/daily.js` | Day number, attempts, best score and streak. |
 | `js/sound.js` | Synthesised sound effects and a eurodance tune. |
+| `js/christmas.js`, `christmas/` | The Christmas link: its own page and share image, and hats in December. |
 | `js/version.js` | The version shown on screen, and the update button. |
 | `js/main.js` | Touch input, game loop and screens. |
 
@@ -103,3 +104,7 @@ A shared link looks like `#beat-10688-day-3-at-17380-288`: score, course and pla
 Each stunt can have three photos: bronze for a few in one run, silver for many, gold for many and the finish. `js/stunts.js` says how many, and what the count is while skiing; 5 and 10 for the common ones, 3 and 6 for the middle ones, 2 and 3 for the rare. To add a stunt, draw a file in `js/stunts/` and list it in `FOR_STUNTS` in `js/endings.js`. All seventeen have their three, so the album holds 111 photos.
 
 They come on top of the sixty: neither luck nor the very last photo waits for them. Once they are found, bronze and silver are no finer than the ordinary photos, since most runs have a few close calls.
+
+## The Christmas link
+
+`christmas/index.html` exists for the preview: sites that show a link read the picture from the page and do not run its script. It sends people on to `../#christmas`, which `js/christmas.js` uses once and removes, so a refresh takes the hats off. Hats and the "Copy Christmas link" button only work in December, every year. The page has absolute addresses, like `index.html`: change them when the game moves. In a photo where something else sits on the star's head, put `hat: 0` in the pose.

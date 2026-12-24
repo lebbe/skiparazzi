@@ -24,7 +24,7 @@ export function layers(s, info, ending) {
 const low = q => { const down = Math.cos(q.turn * Math.PI / 180); return q.y + q.k * (down > 0 ? q.pose.hip * down : -150 * down); };
 function between(a, b, t) {
   const pose = Skier.mix(a.pose, b.pose, t), near = t < .5 ? a.pose : b.pose, hop = Math.sin(Math.PI * t), up = Math.max(60, (low(a) + low(b)) / 2 - SIZE.A + 40); let d = b.turn - a.turn; d -= Math.round(d / 360) * 360;
-  for (const k of ['gear', 'stars', 'mohawk', 'puff', 'poles', 'vest']) pose[k] = near[k]; pose.hairUp += hop * 30; if (t > .12 && t < .88) pose.mouth = 'open';
+  for (const k of ['gear', 'stars', 'mohawk', 'puff', 'poles', 'hat', 'vest']) pose[k] = near[k]; pose.hairUp += hop * 30; if (t > .12 && t < .88) pose.mouth = 'open';
   return { pose, x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) - hop * up, k: a.k * (b.k / a.k) ** t, turn: a.turn + d * t, line: lerp(a.line, b.line, t) };
 }
 function draw(c, q) { c.save(); c.translate(q.x, q.y); c.rotate(q.turn * Math.PI / 180); c.scale(q.k, q.k); Skier.paint(c, Skier.build(q.pose, { line: q.line }), 0, q.pose.hip, 1); c.restore(); }

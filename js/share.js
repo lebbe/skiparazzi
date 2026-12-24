@@ -9,6 +9,7 @@ import { tell } from './who.js';
 const HOME = 'https://paparaski.blurt.trade/';
 const onSite = /(^|\.)(blurt\.trade|github\.io)$/.test(location.hostname); // elsewhere, links point to HOME
 export const siteURL = () => onSite ? location.origin + location.pathname : HOME;
+export const christmasURL = () => siteURL().replace(/[^/]*$/, '') + 'christmas/';
 export const niceURL = () => siteURL().replace(/^https:\/\/|\/$/g, '');
 const num = n => Math.floor(n).toLocaleString('en-US');
 

@@ -125,7 +125,7 @@ function tree2(c) {
   flat(c, 'M-40 910Q300 860 620 930T1040 900V1040H-40Z', '#dfe9ff');
   const h = 590, x = 470, y = 950, hip = 108;
   oval(c, x, y + 4, 150, 24, '#b9c8ee', 0);
-  her(c, { ...Skier.POSES.glide, gear: 0, hip, stance: 22, handLx: -30, handLy: -10, handRx: 30, handRy: -10, mouth: 'smile', hairUp: 4 }, x, y, h);
+  her(c, { ...Skier.POSES.glide, gear: 0, hat: 0, hip, stance: 22, handLx: -30, handLy: -10, handRx: 30, handRy: -10, mouth: 'smile', hairUp: 4 }, x, y, h);
   const [nx, ny] = neck(x, y, h, hip);
   nest(c, nx, ny - 53 * h / 237);
   feather(c, 195, 300, 1, -34, '#3f86d8'); feather(c, 755, 215, .8, 48, '#ff9a4a'); feather(c, 190, 590, .7, 68, '#3f86d8'); feather(c, 720, 900, .75, 100, '#3f86d8');
@@ -182,7 +182,7 @@ function tree3(c) {
   const hx = 66, hy = -46, mx = x + hx * k, my = y - (hip - hy) * k;
   line(c, `M${mx} ${my + 100}V${my - 70}`, INK, 34); line(c, `M${mx} ${my + 100}V${my - 70}`, '#a8682f', 17); oval(c, mx, my + 108, 17, 17, '#ffd23c', 9);
   spruce(c, mx, my - 48, 66, 190, '#2fae7e', '#1f8a64', 10, 4); oval(c, mx, my - 244, 15, 15, '#ffd23c', 8);
-  her(c, { ...Skier.POSES.glide, gear: 0, hip, stance: 20, handLx: -34, handLy: -8, handRx: hx, handRy: hy, mouth: 'smile', hairUp: 2 }, x, y, h);
+  her(c, { ...Skier.POSES.glide, gear: 0, hat: 0, hip, stance: 20, handLx: -34, handLy: -8, handRx: hx, handRy: hy, mouth: 'smile', hairUp: 2 }, x, y, h);
   // the cord from shoulder to shoulder, and its cone clasp
   const cy = ny + (him ? 10 : 12) * k;
   for (const s of [-1, 1]) { const d = `M${x + s * (him ? 90 : 55)} ${sh - (him ? 6 : 0)}Q${x + s * 26} ${cy + 6} ${x} ${cy}`; line(c, d, INK, 16); line(c, d, '#ffd23c', 7); }

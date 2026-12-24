@@ -170,7 +170,7 @@ export default [
     put(c, 668, 896, 1, -10, () => { shape(c, 'M-62 -34L0 -56L62 -34V50H-62Z', '#fff6dc', 10); oval(c, 0, -34, 9, 9, '#8b92b5', 6); centred(c, '62 KG', 0, 32, 46, RED, undefined, 108); });
     bucket(c, 905, 950);
     const h = isHim(), x = 320, y = 945, H = 575, q = H / 237;
-    const pose = { ...Skier.POSES.pose, gear: 0, heading: 0, hip: 106, hipX: 0, lean: -5, head: 6, look: .3, twist: 0, stance: 19, handLx: h ? -40 : -30, handLy: h ? -10 : -6, handRx: h ? 94 : 82, handRy: h ? -46 : -48, mouth: 'open', hairUp: 2 };
+    const pose = { ...Skier.POSES.pose, gear: 0, hat: 0, heading: 0, hip: 106, hipX: 0, lean: -5, head: 6, look: .3, twist: 0, stance: 19, handLx: h ? -40 : -30, handLy: h ? -10 : -6, handRx: h ? 94 : 82, handRy: h ? -46 : -48, mouth: 'open', hairUp: 2 };
     shade(c, x, y, 170, 30);
     const [rx, ry] = handAt(pose, x, y, H, pose.handRx, pose.handRy);
     rod(c, rx, ry, 940);

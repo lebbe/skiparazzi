@@ -16,7 +16,7 @@ const Skier = (() => {
     heading: 0, hip: 102, hipX: 0, lean: 0, twist: 0, head: 0, look: 0, rot: 0,
     footLx: 0, footLy: 0, footRx: 0, footRy: 0, stance: 16, skiL: 0, skiR: 0, pitchL: 0, pitchR: 0, knee: 5, kneeUp: 0,
     handLx: -64, handLy: -9, handRx: 64, handRy: -9, poleL: -20, poleR: 20,
-    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0, gear: 1, mohawk: 0, poles: 1, vest: 0 // vest: { a, b, whistle }, its two colours
+    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0, gear: 1, mohawk: 0, poles: 1, hat: 1, vest: 0 // hat: 0 when something else sits on her head; vest: { a, b, whistle }, its two colours
   };
   const P = o => Object.assign({}, BASE, o);
   const POSES = {
@@ -65,7 +65,7 @@ const Skier = (() => {
   }
 
   // Who is on the skis: 'her' or 'him'. Same skeleton and poses, other body.
-  const star = { who: 'her' };
+  const star = { who: 'her', hat: false }; // hat: the red one with a pompom, for those who came by the Christmas link
 
   // Builds the drawing as a flat list: {d, f:fill, s:stroke, w:width, m:matrix, x:detail only}
   function build(pose, opt = {}) {
@@ -243,6 +243,14 @@ const Skier = (() => {
       }); M = k; };
       if (!he) vest();
 
+      // the Christmas hat: a soft red cone that falls to one side, and swings with the hair
+      const santa = () => {
+        if (!star.hat || !p.hat || p.mohawk) return; const up = Math.min(26, Math.max(0, hu) * .5), x = 47 + hx * .35 - up * .5, y = -52 - up, y0 = he ? -62 : -52, w = he ? 29.500 : 32;
+        const cone = `M${-w + 3} ${y0 - 2}C${-w + 2} ${y0 - 26} ${n(-12 + hx * .1)} ${y0 - 46} ${n(10 + hx * .15)} ${y0 - 42}C${n(30 + hx * .2)} ${y0 - 39} ${n(x + 4)} ${n(y - 20)} ${n(x + 4)} ${n(y)}L${n(x - 7)} ${n(y + 1)}C${n(x - 9)} ${n(y - 12)} ${n(w + 1)} ${n(y0 - 20)} ${w - 3} ${y0 - 2}Z`;
+        add(cone, C.line, C.line, W * 1.5); fill(cone, C.red); det(`M${w - 3} ${y0 - 2}C${n(w - 2)} ${y0 - 20} ${n(24 + hx * .1)} ${y0 - 32} ${n(8 + hx * .1)} ${y0 - 35}C${n(14 + hx * .1)} ${y0 - 26} ${n(12)} ${y0 - 12} 12 ${y0 - 2}Z`, C.redShade);
+        const band = `M${-w} ${y0 - 7}Q0 ${y0 - 17} ${w} ${y0 - 7}Q${w + 6} ${y0} ${w + 1} ${y0 + 6}Q0 ${y0 - 4} ${-w - 1} ${y0 + 6}Q${-w - 6} ${y0} ${-w} ${y0 - 7}Z`; add(band, C.line, C.line, W * 1.5); fill(band, C.white); det(`M${w - 8} ${y0 + 2}Q0 ${y0 - 5} ${-w + 8} ${y0 + 2}`, null, C.whiteShade, 2.6);
+        add(circ(x - 1, y + 5, 8.5), C.white, C.line, W * .9);
+      };
       // neck and head
       at(nx, ny, p.lean * .4 + p.head, () => {
         const k = p.look * 6;
@@ -281,12 +289,12 @@ const Skier = (() => {
         });
         if (he) { // short on top, long at the back: it is 1995
           const w = hx * .1, up = Math.min(8, hu * .1), top = `M-28 -40C-33 -58 -27 -68 ${n(-14 + w)} ${n(-70 - up)}C${n(-6 + w)} ${n(-80 - up)} ${n(16 + w)} ${n(-80 - up)} ${n(22 + w)} ${n(-70 - up)}C33 -66 32 -50 28 -40C28 -47 25 -52 20 -54C12 -50 4 -51 -1 -55C-7 -50 -15 -50 -20 -54C-25 -52 -28 -47 -28 -40Z`;
-          add(top, C.line, C.line, W * 1.5); fill(top, C.hair); det(`M${n(-18 + w)} ${n(-63 - up)}C${n(-8 + w)} ${n(-74 - up)} ${n(6 + w)} ${n(-74 - up)} ${n(12 + w)} ${n(-70 - up)}C${n(2 + w)} ${n(-69 - up)} ${n(-8 + w)} -64 -13 -58Z`, C.hairLight); ink(`M-1 -55Q${n(4 + w)} -62 ${n(14 + w)} ${n(-64 - up)}M-20 -54Q-19 -59 -15 -62`, W * .45); det(`M20 -54C26 -54 29 -50 29 -45`, null, C.hairShade, 3); return;
+          add(top, C.line, C.line, W * 1.5); fill(top, C.hair); det(`M${n(-18 + w)} ${n(-63 - up)}C${n(-8 + w)} ${n(-74 - up)} ${n(6 + w)} ${n(-74 - up)} ${n(12 + w)} ${n(-70 - up)}C${n(2 + w)} ${n(-69 - up)} ${n(-8 + w)} -64 -13 -58Z`, C.hairLight); ink(`M-1 -55Q${n(4 + w)} -62 ${n(14 + w)} ${n(-64 - up)}M-20 -54Q-19 -59 -15 -62`, W * .45); det(`M20 -54C26 -54 29 -50 29 -45`, null, C.hairShade, 3); santa(); return;
         }
         // fringe
         const w = hx * .12, fr = `M${n(-6 + w)} -65C-30 -66 -37 -44 -30 -20C-28 -32 -22 -44 -4 -50C8 -46 22 -48 26 -40C28 -34 29 -28 30 -20C38 -46 28 -67 ${n(-6 + w)} -65Z`;
         add(fr, C.line, C.line, W * 1.5); fill(fr, C.hair);
-        det('M-12 -60C-24 -56 -29 -45 -29 -34C-24 -44 -17 -51 -5 -55Z', C.hairLight); ink('M-4 -50C-6 -55 -7 -59 -4 -64', W * .45); det('M8 -49C16 -50 24 -46 28 -36', null, C.hairShade, 3);
+        det('M-12 -60C-24 -56 -29 -45 -29 -34C-24 -44 -17 -51 -5 -55Z', C.hairLight); ink('M-4 -50C-6 -55 -7 -59 -4 -64', W * .45); det('M8 -49C16 -50 24 -46 28 -36', null, C.hairShade, 3); santa();
       });
 
       // arms and poles
