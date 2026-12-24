@@ -70,7 +70,7 @@ function tree1(c) {
   for (const [x, y, l] of [[40, 250, 110], [70, 320, 70], [50, 560, 100], [110, 620, 60]]) line(c, `M${x} ${y + l * .5}L${x + l} ${y}`, '#fff', 11);
   const h = 570, k = h / 237, fx = 360, fy = 745, hand = [80, -100];
   const paw = [fx + hand[0] * k, fy - (112 - hand[1]) * k];
-  squirrel(c, sx + 4, top + 12, [paw[0] + (isHim() ? 24 : 12), paw[1] - 4]); // behind the star, who may leap past it
+  squirrel(c, sx + 4, top + 12, [paw[0] + (isHim() ? 6 : 12), paw[1] - 4]); // behind the star, who may leap past it
   her(c, { ...Skier.POSES.jump, poles: 0, handRx: hand[0], handRy: hand[1], handLx: -76, handLy: -74, skiL: -10, skiR: 10, stance: 22, hairUp: 48, look: .6, head: 4, mouth: 'open' }, fx, fy, h);
   // the slap
   const [px, py] = [paw[0] + 14, paw[1] - 2];
