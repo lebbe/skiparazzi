@@ -153,7 +153,7 @@ setInterval(clock, 1000);
 const albumButton = () => { $('open').textContent = `Photo album ${Object.keys(albumOf(store)).length}/${TOTAL}`; };
 $('open').onclick = $('album').onclick = () => { sound.unlock(); gallery.open(albumOf(store), () => save(store)); };
 // Who is skiing
-onSwitch(who => { store.who = who; save(store); portrait($('switch').firstElementChild, other()); $('switch').setAttribute('aria-label', other() === 'him' ? 'Play as him' : 'Play as her'); if (state === 'start') { place(); paint(1); } if (state === 'end') retake?.(); if (state === 'pause') paint(1); });
+onSwitch(who => { store.who = who; save(store); portrait($('switch').firstElementChild, other()); $('switch').setAttribute('aria-label', other() === 'him' ? 'Play as him' : 'Play as her'); if (state === 'start') { place(); paint(1); } if (state === 'end') retake?.(); if (state === 'pause') { paint(1); if (menuOpen()) menuText(); } });
 $('switch').onclick = () => { sound.unlock(); setWho(other()); };
 for (const b of document.querySelectorAll('#choose button')) b.onclick = () => { sound.unlock(); sound.play({ type: 'pop' }); choosing = false; stage.classList.remove('choosing'); setWho(b.dataset.who); teach(TOP); };
 function twins(time) { // the two of them, waiting to be picked
