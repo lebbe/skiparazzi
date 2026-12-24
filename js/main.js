@@ -2,7 +2,8 @@ import { courseFor } from './course.js';
 import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD, HEAT } from './sim.js';
 import { drawScene, Effects } from './scene.js';
 import { dayNumber, msToNext, load, save, today, record, albumOf } from './daily.js';
-import { ENDINGS, pick, TOTAL } from './endings.js';
+import { ENDINGS, FOR_STUNTS, pick, TOTAL } from './endings.js';
+import { tally, best as bestStunts } from './stunts.js';
 import { HAZARDS } from './hazards.js';
 import { withLesson, say, TOP, JUMP } from './tutorial.js';
 import * as gallery from './album.js';
@@ -19,6 +20,7 @@ const WIDE = 390, HIGH = .32; // world units across the screen, and how far down
 let day, course, store = load(), s, fx = new Effects(), state = 'start', W = 1, H = 1, scale = 1, cx = 0, cy = 0;
 let last = 0, acc = 0, forced = null, caughtT = 0, shake = 0, glare = 0, camX = 0, photo = null, endAt = 0;
 const input = { aim: 0, jump: false };
+const COUNTED = new Set(FOR_STUNTS.map(e => e.stunt)); // the stunts there are photos for
 let flags = []; // where earlier runs, and a friend's, came to an end
 // lesson: where in the tutorial the next run starts, or null for an ordinary run. Anyone who has played before has learned it.
 if (store.learned === undefined) store.learned = store.ring = !!(store.allTime || store.tries || Object.keys(albumOf(store)).length);
@@ -90,10 +92,10 @@ function menuText() {
   b('sound').textContent = { all: 'Sound and music on', fx: 'Sound on, music off', off: 'Sound off' }[store.sound];
 }
 // Leaving a run halfway gives no photo, but the points she has are hers
-const quit = act => back(1, () => { if (lesson === null) { remember(store, s, false); record(store, Math.floor(s.score)); save(store); } act(); });
+const quit = act => back(1, () => { if (lesson === null) { remember(store, s, false); bestStunts(store, s); record(store, Math.floor(s.score)); save(store); } act(); });
 const MENU = {
-  go: () => history.back(), album: () => gallery.open(albumOf(store), () => save(store)), who: () => { setWho(other()); menuText(); }, sound: () => { $('mute').onclick(); menuText(); },
-  restart: () => quit(() => lesson === null ? begin() : teach(TOP)), learn: () => quit(() => teach(TOP)), home: () => { const run = lesson === null && s; back(2, () => { if (run) { remember(store, run, false); record(store, Math.floor(run.score)); save(store); } home(); }); }
+  go: () => history.back(), album: () => gallery.open(albumOf(store), () => save(store), store.stunts), who: () => { setWho(other()); menuText(); }, sound: () => { $('mute').onclick(); menuText(); },
+  restart: () => quit(() => lesson === null ? begin() : teach(TOP)), learn: () => quit(() => teach(TOP)), home: () => { const run = lesson === null && s; back(2, () => { if (run) { remember(store, run, false); bestStunts(store, run); record(store, Math.floor(run.score)); save(store); } home(); }); }
 };
 $('menu').onclick = e => { const b = e.target.closest('button'); if (b) MENU[b.dataset.do](); };
 $('stop').onclick = openMenu;
@@ -122,7 +124,7 @@ const buzz = p => { if (!calm && !store.muted) navigator.vibrate?.(p); };
 function react(e) {
   sound.play(e);
   const big = { ramp: 1, pop: 1, finish: 1, blur: 1, dog: 1, all: 1 }[e.type];
-  if (e.pts) { if (e.type === 'star') fx.sparks(e.x, e.y - e.z - 12); else if (e.type !== 'all' || !fx.sparks(e.x, e.y - 30)) fx.word(`${e.label} +${num(e.pts)}`, 0, 0, big ? '#ffe14d' : '#ffffff', big ? 25 : 20); }
+  if (e.pts) { if (e.type === 'star') fx.sparks(e.x, e.y - e.z - 12); else if (e.type !== 'all' || !fx.sparks(e.x, e.y - 30)) fx.word(`${e.label}${COUNTED.has(e.stunt) ? ` ${tally(e.stunt, e.n)}` : ''} +${num(e.pts)}`, 0, 0, big ? '#ffe14d' : '#ffffff', big ? 25 : 20); }
   if (e.type === 'land') { fx.snow(e.x, e.y, e.big ? 16 : 7, e.big ? 130 : 80); if (e.big) shake = .5; }
   if (e.type === 'hop' || e.type === 'ramp' || e.type === 'pop') fx.snow(e.x, e.y, 6);
   if (e.type === 'hooked') { fx.word('GOING UP!', 0, 0, '#ff8d92', 25); fx.snow(e.x, e.y, 12); shake = .7; buzz(50); }
@@ -138,13 +140,13 @@ function react(e) {
 let retake = null; // draws the last photo again when she and he change places
 async function finish() {
   $('say').hidden = $('stop').hidden = true; $('mute').hidden = false; const missed = lesson !== null; $('again').textContent = missed ? 'Try again' : 'Ski again';
-  const run = s, tries = missed ? 0 : store.tries, old = store.best, score = Math.floor(run.score), best = !missed && record(store, score); if (!missed) remember(store, run);
+  const run = s, tries = missed ? 0 : store.tries, old = store.best, score = Math.floor(run.score), best = !missed && record(store, score); if (!missed) { remember(store, run); bestStunts(store, run); }
   const album = albumOf(store), ending = forced || missed && ENDINGS.find(e => e.cause === 'tutorial') || pick(run, album, store.lastPhoto), fresh = !album[ending.id], info = details(run, day, tries, ending);
   if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; if (!missed) store.lastPhoto = ending.id; save(store);
   const c = await polaroid(run, info, ending); if (s !== run) return;
   retake = async () => { const d = await polaroid(run, info, ending); if (s !== run) return; d.words = photo.words; d.url = photo.url; photo = d; show($('photo'), d); $('album').textContent = $('album').textContent.replace(/(^|! )[^!]*\. See all/, `$1${tell(ending.name)}. See all`); };
   photo = c; photo.words = text(info); photo.url = missed ? siteURL() : link(day, info); show($('photo'), c); const count = Object.keys(album).length;
-  $('album').textContent = `${fresh && (ending.rare || ending.bonus) ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${tell(ending.name)}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${tell(ending.name)}. ${num(score)} points, ${num(metres(run))} metres${tries ? `, try ${tries}` : ''}.`;
+  $('album').textContent = `${fresh && (ending.rare || ending.bonus && !ending.stunt) ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${tell(ending.name)}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${tell(ending.name)}. ${num(score)} points, ${num(metres(run))} metres${tries ? `, try ${tries}` : ''}.`;
   const dare = challenge()?.score || 0, v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
   v.children[1].textContent = dare && score <= dare ? `Friend: ${num(dare)}. Your best: ${num(store.best)}.` : best && old ? `Up from ${num(old)}` : `Best today: ${num(store.best)} on try ${store.bestTry}`;
   if (missed) { v.children[0].textContent = 'So close to the start!'; v.children[1].textContent = 'Let go just before the edge'; }
@@ -158,7 +160,7 @@ function headline() { // what the start screen says about today
 function clock() { if (state !== 'end') return; const m = msToNext(), p = n => String(Math.floor(n)).padStart(2, '0'); $('next').textContent = `Course #${day}${store.streak > 1 ? `, day ${store.streak} in a row` : ''}. Next one in ${p(m / 36e5)}:${p(m / 6e4 % 60)}:${p(m / 1e3 % 60)}`; }
 setInterval(clock, 1000);
 const albumButton = () => { $('open').textContent = `Photo album ${Object.keys(albumOf(store)).length}/${TOTAL}`; };
-$('open').onclick = $('album').onclick = () => { sound.unlock(); gallery.open(albumOf(store), () => save(store)); };
+$('open').onclick = $('album').onclick = () => { sound.unlock(); gallery.open(albumOf(store), () => save(store), store.stunts); };
 // Who is skiing
 onSwitch(who => { store.who = who; save(store); portrait($('switch').firstElementChild, other()); $('switch').setAttribute('aria-label', other() === 'him' ? 'Play as him' : 'Play as her'); if (state === 'start') { place(); paint(1); } if (state === 'end') retake?.(); if (state === 'pause') { paint(1); if (menuOpen()) menuText(); } });
 $('switch').onclick = () => { sound.unlock(); setWho(other()); };

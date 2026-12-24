@@ -94,7 +94,7 @@ test('every course has at least five photographers, all aiming on screen', () =>
 
 test('photos fit what brought her down', async () => {
   const { pick, ENDINGS } = await import('../js/endings.js');
-  for (const cause of new Set(ENDINGS.map(e => e.cause))) { if (['any', 'gap', 'finish', 'all', 'tutorial', 'stars', 'beers', 'togo', 'clean', 'hot', 'speed'].includes(cause)) continue;
+  for (const cause of new Set(ENDINGS.map(e => e.cause))) { if (['any', 'gap', 'finish', 'all', 'tutorial', 'stars', 'beers', 'togo', 'clean', 'hot', 'speed', 'stunt'].includes(cause)) continue;
     for (let i = 0; i < 500; i++) { const e = pick({ by: 'flash', felled: cause }); assert.ok(e.cause === cause || e.rare, `${cause} gave ${e.id}`); } }
   assert.equal(new Set(ENDINGS.map(e => e.id)).size, ENDINGS.length); for (const e of ENDINGS) assert.ok(e.name && e.hint && e.cause, e.id);
 });
@@ -105,7 +105,7 @@ test('an album from before the photo album survives', async () => {
 
 test('there are sixty photos, and every hazard has three', async () => {
   const { ENDINGS } = await import('../js/endings.js'), { ALL } = await import('../js/hazards.js');
-  assert.equal(ENDINGS.length, 60); for (const k of ALL) assert.equal(ENDINGS.filter(e => e.cause === k).length, 3, k);
+  assert.equal(ENDINGS.filter(e => !e.stunt).length, 60); for (const k of ALL) assert.equal(ENDINGS.filter(e => e.cause === k).length, 3, k);
 });
 
 test('every hazard turns up equally often, three a day', async () => {
@@ -167,7 +167,7 @@ test('the photo rules: only what the run qualified for, new before old, the fine
   for (let i = 0; i < 500; i++) { const e = pick({ by: 'gap', felled: 'snow' }, have(), 'bats'); assert.ok(['gap', 'any'].includes(e.cause)); assert.notEqual(e.id, 'bats'); }
 });
 test('luck grows with the album, from impossible to certain', async () => {
-  const { pick, luck, qualified, FEATS, ENDINGS } = await import('../js/endings.js'), rest = ENDINGS.filter(e => e.cause !== 'any' && e.id !== 'party'), lucky = ENDINGS.filter(e => e.cause === 'any');
+  const { pick, luck, qualified, FEATS, ENDINGS } = await import('../js/endings.js'), rest = ENDINGS.filter(e => e.cause !== 'any' && e.id !== 'party' && !e.stunt), lucky = ENDINGS.filter(e => e.cause === 'any');
   assert.equal(lucky.length, 4); const album = {}; let before = -1; assert.equal(luck(album), 0);
   for (let i = 0; i < 2000; i++) assert.ok(qualified({ by: 'flash' }, {}).every(e => e.cause === 'slope'));
   for (const e of rest) { assert.ok(luck(album) > before); before = luck(album); album[e.id] = {}; } assert.equal(luck(album), 1);
@@ -179,7 +179,7 @@ test('luck grows with the album, from impossible to certain', async () => {
 });
 test('the last photo waits for every single other one', async () => {
   const { pick, ENDINGS } = await import('../js/endings.js');
-  for (const e of ENDINGS) if (e.id !== 'party') { const all = Object.fromEntries(ENDINGS.filter(q => q !== e && q.id !== 'party').map(q => [q.id, {}])); for (let i = 0; i < 50; i++) assert.notEqual(pick({ by: 'flash', finished: true }, all).id, 'party', `without ${e.id}`); all[e.id] = {}; assert.equal(pick({ by: 'gap' }, all).id, 'party'); }
+  for (const e of ENDINGS) if (e.id !== 'party' && !e.stunt) { const all = Object.fromEntries(ENDINGS.filter(q => q !== e && q.id !== 'party' && !q.stunt).map(q => [q.id, {}])); for (let i = 0; i < 50; i++) assert.notEqual(pick({ by: 'flash', finished: true }, all).id, 'party', `without ${e.id}`); all[e.id] = {}; assert.equal(pick({ by: 'gap' }, all).id, 'party'); }
 });
 
 test('caught at any moment after hitting a tree, she is photographed as the snowwoman', () => {

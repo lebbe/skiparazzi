@@ -8,7 +8,7 @@ import { howTo, RULES_OF_ALBUM } from './guide.js';
 import { tell, setWho, other, onSwitch, portrait } from './who.js';
 
 const $ = id => document.getElementById(id), num = n => n.toLocaleString('en-US');
-let album = {}, keep = () => {}, watcher, shown = null;
+let records = {}, album = {}, keep = () => {}, watcher, shown = null;
 export const isOpen = () => !$('gallery').hidden;
 
 // A small piece of mountain to restage the moment on, since the run itself is long gone
@@ -39,7 +39,7 @@ function explain(title, lines) { const h = $('howto'); h.firstElementChild.textC
 function layer(photo, e) { // what the enlarged view holds: a photo, a question mark, or only text
   const b = $('big'); b.classList.remove('asking'); b.querySelector('img').hidden = !photo; b.querySelector('.unknown').hidden = photo || !e; b.querySelector('.tip').hidden = !photo || !holdTip; $('reshare').hidden = $('ask').hidden = !photo; $('howto').hidden = true; b.querySelector('p').textContent = ''; b.scrollTop = 0;
 }
-function unknown(e) { shown = here = null; $('cap').hidden = true; layer(false, e); explain(tell(e.hint), howTo(e, album)); $('big').hidden = false; history.pushState({ photo: 1 }, ''); }
+function unknown(e) { shown = here = null; $('cap').hidden = true; layer(false, e); explain(tell(e.hint), howTo(e, album, dayNumber(), records)); $('big').hidden = false; history.pushState({ photo: 1 }, ''); }
 $('rules').onclick = () => { shown = here = null; $('cap').hidden = true; layer(false, null); explain('How the album works', RULES_OF_ALBUM); $('big').hidden = false; history.pushState({ photo: 1 }, ''); };
 // ---- one photo at a time: swipe, the arrows or the arrow keys lead to the next one she has ----
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, img = $('big').querySelector('img'), leap = $('leap'), lc = leap.getContext('2d');
@@ -53,7 +53,7 @@ function ready(e) { // have the neighbours at hand, and forget the others
 function caption(e) {
   const i = infoOf(e); here = e; album[e.id].seen = 1; keep(); layer(true, e); $('cap').hidden = false; $('prev').hidden = $('nextone').hidden = owned().length < 2; img.alt = `Polaroid: ${tell(e.name)}`;
   $('big').querySelector('p').textContent = i.day ? `${tell(e.name)}. Course #${i.day}, ${num(i.score)} points` : tell(e.name);
-  $('ask').onclick = () => { if ($('howto').hidden) explain('How to get it', howTo(e, album)); else { $('howto').hidden = true; $('big').classList.remove('asking'); } };
+  $('ask').onclick = () => { if ($('howto').hidden) explain('How to get it', howTo(e, album, dayNumber(), records)); else { $('howto').hidden = true; $('big').classList.remove('asking'); } };
 }
 async function develop(e) { // the real photo, the one to save and share
   const no = ++turnNo, i = infoOf(e); shown = null; const c = await polaroid(stage(e, i.theme), i, e); if (no !== turnNo) return false; c.words = text(i); c.url = i.tries && i.day === dayNumber() ? link(i.day, i) : siteURL(); shown = c;
@@ -97,7 +97,8 @@ const let_go = (e, ok) => {
 };
 $('big').addEventListener('pointerup', e => let_go(e, true)); $('big').addEventListener('pointercancel', e => let_go(e, false));
 
-export function open(a, save) { album = a; keep = save; $('big').hidden = true; $('gallery').hidden = false; draw(); history.pushState({ album: 1 }, ''); }
+export function open(a, save, stunts = {}) {
+  records = stunts; album = a; keep = save; $('big').hidden = true; $('gallery').hidden = false; draw(); history.pushState({ album: 1 }, ''); }
 
 // The phone's back button closes one layer at a time
 // Him or her: the same photos, taken again
