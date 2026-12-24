@@ -55,7 +55,8 @@ const Skier = (() => {
 
   // ---- shape helpers: all return SVG path strings, which Path2D also understands ----
   const circ = (x, y, r, ry = r) => `M${n(x - r)} ${n(y)}a${n(r)} ${n(ry)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(ry)} 0 1 0 ${n(-2 * r)} 0Z`;
-  const bulge = (x, y, r) => `M${n(x - r)} ${n(y)}a${n(r)} ${n(r)} 0 1 1 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 1 ${n(-2 * r)} 0Z`; // a muscle: turns the same way as cap, so the two can share a path
+  // his forearm: one smooth muscle, widest below the elbow and slim at the wrist. Turns the same way as cap, so the two can share a path
+  const fore = (x1, y1, x2, y2) => { const q = (u, v) => `${n(x1 + (x2 - x1) * u - (y2 - y1) * v)} ${n(y1 + (y2 - y1) * u + (x2 - x1) * v)}`, l = Math.hypot(x2 - x1, y2 - y1) || 1, w = r => r / l; return `M${q(0, w(-10.5))}C${q(.22, w(-12.8))} ${q(.5, w(-11))} ${q(1, w(-6.8))}L${q(1, w(6.8))}C${q(.5, w(11))} ${q(.22, w(12.8))} ${q(0, w(10.5))}Z`; };
   function cap(x1, y1, r1, x2, y2, r2) { // tapered limb segment
     const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
     if (d <= Math.abs(r1 - r2) + .1) return r1 > r2 ? circ(x1, y1, r1) : circ(x2, y2, r2);
@@ -130,13 +131,13 @@ const Skier = (() => {
         return cap(...q(u0, 1.7), ...q(u1, 1.4));
       };
       const arms = [-1, 1].map(s => {
-        const L = s < 0, [x0, y0] = T(s * (he ? 32.5 : 20), he ? -56 : -60.5), A = 38, B = 39;
+        const L = s < 0, [x0, y0] = T(s * (he ? 32.5 : 20), he ? -56 : -60.5), A = 38, B = he ? 46 : 39, far = 76; // far: how far a hand can be from the shoulder. His forearm is longer, so his elbow is always a little bent
         let x2 = px + (L ? p.handLx : p.handRx), y2 = py + (L ? p.handLy : p.handRy), dx = x2 - x0, dy = y2 - y0, d = Math.hypot(dx, dy);
-        if (d > A + B - 1) { const q = (A + B - 1) / d; dx *= q; dy *= q; x2 = x0 + dx; y2 = y0 + dy; d = A + B - 1; }
+        if (d > far) { const q = far / d; dx *= q; dy *= q; x2 = x0 + dx; y2 = y0 + dy; d = far; }
         const bend = he ? Math.max(-1, Math.min(1, (dy + 17) / 13)) : 1; // hands up: his elbows go out and down, to show off
         const e = Math.atan2(dy, dx) - s * bend * Math.acos(Math.max(-1, Math.min(1, (A * A + d * d - B * B) / (2 * A * d))));
         const ux = Math.cos(e), uy = Math.sin(e), on = u => [x0 + ux * A * u, y0 + uy * A * u], [ex, ey] = on(1);
-        return { s, L, x0, y0, x2, y2, ex, ey, ux, uy, on, up: he ? cap(x0, y0, 15.5, ex, ey, 9.4) + bulge(...on(.55), 13.6) : cap(x0, y0, 9.2, ex, ey, 6.4) };
+        return { s, L, x0, y0, x2, y2, ex, ey, ux, uy, on, up: he ? cap(x0, y0, 15.500, ex, ey, 10.5) : cap(x0, y0, 9.2, ex, ey, 6.4) };
       });
       const nk = 'M-13.500 -16L-14 1Q-17 9 -27 13.500Q0 20 27 13.500Q17 9 14 1L13.500 -16Z';
       if (he) at(nx, ny, p.lean * .4 + p.head, () => add(nk, C.line, C.line, W * 1.9)); // his neck shares the outline of the shoulders
@@ -176,8 +177,8 @@ const Skier = (() => {
       // upper arms grow out of the shoulders: shared outline, then only the armpit edge is inked
       for (const a of arms) {
         fill(a.up, C.skin);
-        const o = (he ? 12.8 : 7.6) + W / 2, ax = -a.s * a.uy * o, ay = a.s * a.ux * o, [x1, y1] = a.on(he ? .34 : .42), [x3, y3] = a.on(he ? .66 : .95);
-        ink(`M${n(x1 + ax)} ${n(y1 + ay)}L${n(x3 + ax * (he ? 1 : .92))} ${n(y3 + ay * (he ? 1 : .92))}`, W);
+        const o = (he ? 13.6 : 7.6) + W / 2, ax = -a.s * a.uy * o, ay = a.s * a.ux * o, [x1, y1] = a.on(he ? .34 : .42), [x3, y3] = a.on(he ? 1 : .95);
+        ink(`M${n(x1 + ax)} ${n(y1 + ay)}L${n(x3 + ax * (he ? .8 : .92))} ${n(y3 + ay * (he ? .8 : .92))}`, W);
         if (he) { det(under(a.x0, a.y0, 14.6, a.ex, a.ey, 9.4, .4, .9), C.skinShade); const [hx1, hy1] = a.on(.5); det(`M${n(hx1 + a.s * a.uy * 5.500 - a.ux * 6)} ${n(hy1 - a.s * a.ux * 5.500 - a.uy * 6)}l${n(a.ux * 11)} ${n(a.uy * 11)}`, null, '#ffe3c4', 3.4); } else
         det(under(a.x0, a.y0, 9.2, a.ex, a.ey, 6.4, .3, .9), C.skinShade);
       }
@@ -297,8 +298,8 @@ const Skier = (() => {
         const bx = x2 + ps * 59, by = y2 + pc * 59;
         at(bx, by, -(L ? p.poleL : p.poleR), () => add(circ(0, 0, 8.5, 3.4), C.red, C.line, W * .7));
         }
-        const lo = he ? cap(ex, ey, 9.4, x2, y2, 6.8) + bulge(ex + (x2 - ex) * .3, ey + (y2 - ey) * .3, 11.4) : cap(ex, ey, 6.4, x2, y2, 5), [mx, my] = on(.82);
-        add(lo, C.line, C.line, W * 2); fill(lo, C.skin); fill(he ? cap(mx, my, 10, ex, ey, 9.4) : cap(mx, my, 6.9, ex, ey, 6.4), C.skin);
+        const lo = he ? cap(ex, ey, 10.5, ex, ey + .1, 10.5) + fore(ex, ey, x2, y2) : cap(ex, ey, 6.4, x2, y2, 5), [mx, my] = on(.82);
+        add(lo, C.line, C.line, W * 2); fill(lo, C.skin); fill(he ? cap(mx, my, 11.4, ex, ey, 10.5) : cap(mx, my, 6.9, ex, ey, 6.4), C.skin);
 if (he) det(under(ex, ey, 10.6, x2, y2, 6.8, .24, .86), C.skinShade); else { det(under(x0, y0, 9.2, ex, ey, 6.4, .82, .9), C.skinShade); det(under(ex, ey, 6.4, x2, y2, 5, .2, .9), C.skinShade); }
         const ux = x2 - ex, uy = y2 - ey, ul = Math.hypot(ux, uy) || 1, cx = x2 - ux / ul * 8, cy = y2 - uy / ul * 8;
         const gl = circ(x2, y2, 8.6), cu = cap(cx - uy / ul * 5, cy + ux / ul * 5, 3.6, cx + uy / ul * 5, cy - ux / ul * 5, 3.6);
