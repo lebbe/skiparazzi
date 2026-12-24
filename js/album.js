@@ -18,7 +18,8 @@ export function stage(ending, theme = 0) {
   if (ending.id === 'snow') { s.lastMode = 'crash'; s.snowed = true; s.hold = 1; }
   return s;
 }
-const infoOf = e => ({ head: e.heads ? e.heads[0] : e.id === 'snow' ? 'Snow woman spotted!' : 'No comment!', ...album[e.id] });
+// The drawing is made anew each time. A caption that has been rewritten since the photo was taken gives way to one of the new ones.
+const infoOf = e => { const i = { head: e.id === 'snow' ? 'Snow woman spotted!' : 'No comment!', ...album[e.id] }; if (e.heads && !e.heads.includes(i.head)) i.head = e.heads[(i.score || 0) % e.heads.length]; return i; };
 
 function draw() {
   const wall = $('wall'); wall.textContent = ''; watcher?.disconnect();
