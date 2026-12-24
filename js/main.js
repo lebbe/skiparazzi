@@ -243,4 +243,4 @@ stage.classList.toggle('first', lesson !== null); stage.classList.toggle('choosi
 fonts(); /* have them ready long before the first photo */ headline(); if (history.state) history.replaceState(null, '');
 addEventListener('hashchange', () => { if (state === 'start' && lesson === null) { reset(); headline(); place(); } }); // a friend's link, opened while the game is open
 new ResizeObserver(resize).observe(stage); resize(); new ResizeObserver(place).observe($('her')); place(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
-if (new URLSearchParams(location.search).has('debug')) window.paparaski = window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, get fx() { return fx; }, input, get state() { return state; } };
+if (new URLSearchParams(location.search).has('debug')) window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, get fx() { return fx; }, input, get state() { return state; } };

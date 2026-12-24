@@ -1,4 +1,4 @@
-/* Paparaski – the paparazzo. Same units and renderers as skier.js (load that first); he is about 165 units tall.
+/* Skiparazzi – the paparazzo. Same units and renderers as skier.js (load that first); he is about 165 units tall.
    Body numbers are relative to the hem of his coat, which floats `hip` units above the snow. */
 import Skier from './skier.js';
 
