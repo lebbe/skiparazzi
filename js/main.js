@@ -31,9 +31,17 @@ let lesson = store.learned ? null : TOP, ringTip = false, choosing = !store.lear
 function newDay() { const d = dayNumber(); if (d !== day) { day = d; course = courseFor(d); } today(store, d); }
 function reset() { newDay(); s = create(lesson === null ? course : withLesson(course)); if (lesson !== null) { s.y = s.py = lesson; s.chaser = lesson - 620; } ringTip = false; fx = new Effects(); caughtT = shake = glare = 0; camX = 0; acc = 0; input.aim = 0; input.jump = false; flags = lesson === null ? rivals(store, challenge()) : []; }
 
+// Some browsers (DuckDuckGo on Android) ask the page to stay clear of the clock and the battery even though the page starts
+// below their own address bar. If at least an address bar's height is missing from the screen, the top is clear already.
+const notch = document.createElement('div'); notch.style.cssText = 'position:absolute;visibility:hidden;height:env(safe-area-inset-top)'; stage.append(notch);
+function topInset() {
+  const ask = notch.offsetHeight, sides = [screen.width, screen.height], full = innerHeight > innerWidth ? Math.max(...sides) : Math.min(...sides), clear = ask > 0 && full - innerHeight > ask + 40;
+  document.documentElement.style.setProperty('--top', clear ? '0px' : `${ask}px`); return clear ? 0 : ask;
+}
+const HUD = 90, TALL = 102; // the counters at the top, in css px, and how tall she is with some air, in world units
 function resize() {
   const d = Math.min(devicePixelRatio || 1, 2); W = stage.clientWidth; H = stage.clientHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d);
-  scale = Math.min(W / WIDE, H / 660) * d; cx = cv.width / 2; cy = cv.height * HIGH; $('say').style.top = `${(cy + 46 * scale) / d}px`; paint(1);
+  scale = Math.min(W / WIDE, H / 660) * d; cx = cv.width / 2; cy = Math.max(cv.height * HIGH, (topInset() + HUD) * d + (TALL + (Skier.star.hat ? 14 : 0)) * scale); /* never behind the counters */ $('say').style.top = `${(cy + 46 * scale) / d}px`; paint(1);
 }
 
 // ---- thumb: hold and drag to steer, let go to jump ----
