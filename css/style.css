@@ -101,6 +101,8 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 #big{position:absolute;inset:0;background:#1c1235e8;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px;overflow:auto;touch-action:pan-y}
 #big img{max-width:min(100%,430px);max-height:calc(100dvh - 190px);-webkit-touch-callout:default}
 #big p{margin:0;text-align:center}
+#leap{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+#cap{display:flex;align-items:center;gap:8px;width:min(100%,430px);min-height:48px}#cap p{flex:1}#big #cap button{flex:0 0 48px;min-height:48px;padding:0;background:none;color:#fff}#cap svg{width:28px;display:block;margin:auto;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 #big .acts{display:flex;gap:10px;width:min(100%,430px)}#big button{flex:1 1 auto;padding:0 10px;white-space:nowrap;font-size:clamp(16px,4.8vw,20px)}#reshare{background:var(--red);color:#fff}#ask{background:var(--sun)}
 #big>*{flex:none}#big::before,#big::after{content:"";margin:auto}
 #howto{background:#fffdf8;color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:12px 16px;width:min(100%,430px)}

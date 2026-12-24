@@ -29,31 +29,39 @@ export function details(s, day, tries, ending) {
 }
 
 // The square picture itself, at any size
-export function snap(s, ending, A, on) {
+export function snap(s, ending, A, on) { // on: the date in the corner, or null for the bare scene
   const shot = document.createElement('canvas'); shot.width = shot.height = A; const q = shot.getContext('2d'), scale = A / 150;
   const mode = s.mode; s.mode = s.lastMode === 'fall' ? 'crash' : s.lastMode; // the pose she had when the shutter went
   const scene = noHer => drawScene(q, s, { x: s.x, y: s.y - s.z, scale, cx: A / 2, cy: A * .8, w: A, h: A }, { photo: true, noHer, pose: s.mode === 'crash' ? {} : { mouth: 'oh' } });
   if (ending.draw) { q.save(); q.lineCap = q.lineJoin = 'round'; q.scale(A / 1000, A / 1000); ending.draw(q, () => { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); scene(true); q.restore(); }); q.restore(); } else scene(false);
-  s.mode = mode;
+  s.mode = mode; if (on !== null) develop(q, A, on); return shot;
+}
+// What the camera adds: dark corners, and the date
+function develop(q, A, on) {
   const g = q.createRadialGradient(A / 2, A * .5, A * .3, A / 2, A * .5, A * .78); g.addColorStop(0, 'rgba(255,250,220,.16)'); g.addColorStop(1, 'rgba(28,18,53,.42)'); q.fillStyle = g; q.fillRect(0, 0, A, A);
   if (on) { // nobody ever set the clock on his camera
     q.font = `700 ${A * .042}px "Courier New",monospace`; q.textAlign = 'right'; q.textBaseline = 'alphabetic'; q.shadowColor = '#ff3b00'; q.shadowBlur = A * .012; q.fillStyle = '#ffb030'; q.fillText(`'95 ${on.slice(5).replace('-', ' ')}`, A * .965, A * .965); q.shadowBlur = 0;
   }
-  return shot;
 }
 
 // The Polaroid, ready to share
 export async function polaroid(s, info, ending) {
-  await Promise.all([document.fonts.load('60px "Permanent Marker"'), document.fonts.load('40px "Lilita One"'), document.fonts.load('800 30px Nunito')]).catch(() => {});
-  const W = 1080, H = 1330, B = 54, A = W - B * 2, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  await fonts(); const { W, H, B } = SIZE, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), top = document.createElement('canvas'); top.width = W; top.height = H;
+  x.drawImage(print(x, top.getContext('2d'), s, info, ending), B, B); x.drawImage(top, 0, 0); return c;
+}
+export const SIZE = { W: 1080, H: 1330, B: 54, A: 972 };
+export const fonts = () => Promise.all([document.fonts.load('60px "Permanent Marker"'), document.fonts.load('40px "Lilita One"'), document.fonts.load('800 30px Nunito')]).catch(() => {});
+// The frame and its texts on x, what lies over the photo on top. Returns the photo that goes between them.
+export function print(x, top, s, info, ending) {
+  const { W, H, B, A } = SIZE;
   x.fillStyle = ending.frame || (ending.rare ? '#ffd84a' : '#fffdf8'); x.fillRect(0, 0, W, H);
-  x.drawImage(snap(s, ending, A, info.on), B, B); x.strokeStyle = 'rgba(28,18,53,.25)'; x.lineWidth = 2; x.strokeRect(B, B, A, A);
+  top.save(); top.translate(B, B); develop(top, A, info.on); top.restore(); top.strokeStyle = 'rgba(28,18,53,.25)'; top.lineWidth = 2; top.strokeRect(B, B, A, A);
   const fit = (t, size, font, max) => { do x.font = `${size}px ${font}`; while (x.measureText(t).width > max && (size -= 2) > 20); };
   x.textBaseline = 'alphabetic'; x.fillStyle = '#1c1235'; const head = tell(info.head); fit(head, 66, '"Permanent Marker",cursive', A); x.fillText(head, B, B + A + 84);
   if (info.day) { const line = `#${info.day}   ${num(info.score)} pts   ${num(info.m)} m   ${info.tries ? `try ${info.tries}` : 'warm-up'}`; const took = info.tries ? loot(x, info, W - B, B + A + 152) : 0; x.fillStyle = '#5a4d78'; fit(line, 44, '"Permanent Marker",cursive', A - took - 10); x.fillText(line, B, B + A + 152); }
   x.fillStyle = '#ee1c36'; x.font = '800 40px Nunito,sans-serif'; x.fillText(niceURL(), B, H - 48);
   x.textAlign = 'right'; x.fillStyle = '#1c1235'; x.font = '44px "Lilita One",sans-serif'; x.fillText('Paparaski', W - B, H - 46);
-  return c;
+  return snap(s, ending, A, null);
 }
 
 const STAR = 'M0 -20L5.900 -7L20 -6L9 4L12.500 18L0 10.500L-12.500 18L-9 4L-20 -6L-5.900 -7Z';

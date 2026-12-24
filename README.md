@@ -38,6 +38,7 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/who.js` | Her or him: the choice, the texts that change, and the portraits on the buttons. |
 | `js/endings.js` | Every photo in the album, and how one is chosen. |
 | `js/album.js` | The photo album. |
+| `js/leap.js` | Swiping between photos: the star leaps from one pose into the next. |
 | `js/guide.js` | How to get each photo, as the album explains it. |
 | `js/art.js` | Small drawing kit shared by game and photos. |
 | `js/share.js` | Polaroid, share text and challenge links. |
@@ -80,3 +81,7 @@ Fonts: Lilita One, Nunito and Permanent Marker, licences in `fonts/`.
 ## Menu
 
 The pause button during a run (or Escape, or the phone's back button) opens a menu: continue, restart, album, switch star, sound, tutorial, start screen. The house on the end screen also leads to the start screen. A run that is left halfway keeps its score but gives no photo.
+
+## Swiping in the album
+
+Each photo is taken apart into what is behind the star, how she stands and what is in front of her (`js/leap.js`), so she can move from pose to pose while the photos slide. That works as long as a photo draws her once, with `her(...)`, and without flipping her. A photo that copies pieces of itself, like `corrupt`, needs `whole: 1`.

@@ -297,6 +297,7 @@ if (he) det(under(ex, ey, 10.6, x2, y2, 6.8, .24, .86), C.skinShade); else { det
   }
   // draw at x,y (snow contact point) with her total height in pixels
   function draw(ctx, pose, x, y, height, opt) {
+    if (star.seen?.(ctx, pose, x, y, height, opt)) return; // the album wants to know where she is, and draws her itself
     paint(ctx, build(pose, opt || (height < 100 ? { small: true, line: 6.4 } : {})), x, y, height / 237);
   }
   function paint(ctx, list, x, y, k) { // shared by every character

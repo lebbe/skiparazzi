@@ -50,7 +50,7 @@ const lift = (e, act) => {
   if (act && state === 'run' && s.mode === 'ski') input.jump = true; finger = null;
 };
 stage.addEventListener('pointerup', e => lift(e, true)); stage.addEventListener('pointercancel', e => lift(e, false));
-stage.addEventListener('contextmenu', e => { if (e.target.id !== 'photo') e.preventDefault(); });
+stage.addEventListener('contextmenu', e => { if (!e.target.closest('#photo,#big img')) e.preventDefault(); });
 const keys = {};
 addEventListener('keydown', e => {
   if (gallery.isOpen()) return;

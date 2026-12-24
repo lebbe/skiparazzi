@@ -54,8 +54,9 @@
   <section id="gallery" hidden aria-label="Photo album">
     <header><h2>Album</h2><span id="tally"></span><button id="swap" aria-label="Show the photos with the other star"><canvas width="96" height="96"></canvas></button><button id="rules">Rules</button><button id="close">Close</button></header>
     <div id="wall"></div>
-    <div id="big" hidden><img alt=""><i class="unknown" hidden>?</i><p></p><p class="tip" hidden>Hold the photo to save or share it</p><div id="howto" hidden><b></b><ul></ul></div><div class="acts"><button id="reshare">Share photo</button><button id="ask">How?</button><button id="back">Back</button></div></div>
+    <div id="big" hidden><img alt="" draggable="false"><i class="unknown" hidden>?</i><div id="cap"><button id="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button><p></p><button id="nextone" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20"/></svg></button></div><p class="tip" hidden>Hold the photo to save or share it</p><div id="howto" hidden><b></b><ul></ul></div><div class="acts"><button id="reshare">Share photo</button><button id="ask">How?</button><button id="back">Back</button></div></div>
   </section>
+  <canvas id="leap" hidden></canvas>
   <div id="pause" hidden>Touch to continue</div>
   <button id="stop" aria-label="Pause and menu" hidden><svg viewBox="0 0 28 28"><path d="M9 6V22M19 6V22" stroke="#1c1235" stroke-width="6" stroke-linecap="round"/></svg></button>
   <section id="menu" hidden aria-label="Menu"><div>
