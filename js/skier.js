@@ -164,11 +164,12 @@ const Skier = (() => {
         const t = p.twist * 4;
         fill(torso, C.skin);
         if (he) {
-          det('M40 -50C40 -38 31 -29 25 -19C22 -13 25 -8 28 -1L19 -2C15 -14 25 -28 30 -44Z', C.skinShade);
+          add('M40 -50C40 -38 31 -29 25 -19C22 -13 25 -8 28 -1L19 -2C15 -14 25 -28 30 -44Z', C.skinShade);
           for (const q of [-1, 1]) { const g = (x, y) => `${n(q * x + t)} ${y}`; // chest, stomach, and the lines down to the hips
-            det(`M${g(1.5, -43)}C${g(8, -36)} ${g(24, -34)} ${g(32, -49)}C${g(30, -37)} ${g(14, -27.5)} ${g(1.5, -36.5)}Z`, C.skinShade); det(`M${g(9, -62)}Q${g(18, -65)} ${g(24, -59)}`, null, '#ffe3c4', 4);
-            for (const y of [-31, -22, -13]) det(`M${g(3.4, y)}q${q * 4.5} 3.4 ${q * 9} 0`, null, C.skinShade, 2.8); det(`M${g(19.5, -12)}Q${g(16, -4)} ${g(11, 0)}`, null, C.skinShade, 3); }
-          det(`M${n(t)} -61V-42M${n(t)} -35V-10`, null, C.skinShade, 2.8); det(`M${n(t)} -5.6v2.6`, null, C.skinShade, 3); return;
+            // drawn at every size: without them he is one large bare patch on the course
+            add(`M${g(1.5, -43)}C${g(8, -36)} ${g(24, -34)} ${g(32, -49)}C${g(30, -37)} ${g(14, -27.5)} ${g(1.5, -36.5)}Z`, C.skinShade); add(`M${g(9, -62)}Q${g(18, -65)} ${g(24, -59)}`, null, '#ffe3c4', 4);
+            for (const y of [-31, -22, -13]) add(`M${g(3.4, y)}q${q * 4.5} 3.4 ${q * 9} 0`, null, C.skinShade, 2.8); add(`M${g(19.5, -12)}Q${g(16, -4)} ${g(11, 0)}`, null, C.skinShade, 3); }
+          add(`M${n(t)} -61V-42M${n(t)} -35V-10`, null, C.skinShade, 2.8); add(`M${n(t)} -5.6v2.6`, null, C.skinShade, 3); return;
         }
         det(legs[1].ky > legs[1].qy ? 'M27 1C26 -12 13 -16 13 -24C13 -27 15 -30 17.5 -32C10 -33 7 -27 8 -21C9 -12 19 -9 20 4C22 6 27 5 27 1Z' : 'M17.4 -10C18 -14 13 -17 13 -24C13 -27 15 -30 17.5 -32C10 -33 7 -27 8 -21C8.500 -14 12 -11 13 -7Z', C.skinShade);
         det(`M${n(-22 + t)} -34Q${n(t)} -14 ${n(22 + t)} -34Z`, C.skinShade);
