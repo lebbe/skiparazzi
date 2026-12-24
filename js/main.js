@@ -10,7 +10,7 @@ import * as sound from './sound.js';
 import { VERSION, newer, update } from './version.js';
 import { tell, isHim, setWho, other, onSwitch, portrait } from './who.js';
 import Skier from './skier.js';
-import { details, polaroid, show, share, shareLabel, holdTip, text, link, siteURL, challenge } from './share.js';
+import { fonts, details, polaroid, show, share, shareLabel, holdTip, text, link, siteURL, challenge } from './share.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), cv = $('view'), ctx = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, num = n => Math.floor(n).toLocaleString('en-US');
@@ -217,7 +217,7 @@ $('update').onclick = e => { e.currentTarget.textContent = 'Updating'; update();
 
 $('share').textContent = $('reshare').textContent = shareLabel; for (const t of document.querySelectorAll('.tip')) t.hidden = !holdTip;
 stage.classList.toggle('first', lesson !== null); stage.classList.toggle('choosing', choosing); if (!choosing) setWho(store.who); reset(); albumButton(); speaker(); check();
-headline(); if (history.state) history.replaceState(null, '');
+fonts(); /* have them ready long before the first photo */ headline(); if (history.state) history.replaceState(null, '');
 { const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }
 new ResizeObserver(resize).observe(stage); resize(); new ResizeObserver(place).observe($('her')); place(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
 if (new URLSearchParams(location.search).has('debug')) window.paparaski = window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, input, get state() { return state; } };

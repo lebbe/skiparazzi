@@ -50,7 +50,17 @@ export async function polaroid(s, info, ending) {
   x.drawImage(print(x, top.getContext('2d'), s, info, ending), B, B); x.drawImage(top, 0, 0); return c;
 }
 export const SIZE = { W: 1080, H: 1330, B: 54, A: 972 };
-export const fonts = () => Promise.all([document.fonts.load('60px "Permanent Marker"'), document.fonts.load('40px "Lilita One"'), document.fonts.load('800 30px Nunito')]).catch(() => {});
+// The canvas needs the fonts at hand. A font that failed once (a tunnel, a lift) is never tried again by the browser, so ask for a fresh copy.
+const FONTS = [['Permanent Marker', 'permanent-marker', '400'], ['Lilita One', 'lilita-one', '400'], ['Nunito', 'nunito-800', '800']], got = new Set();
+async function font([name, file, weight]) {
+  if (got.has(name)) return;
+  try { if ((await document.fonts.load(`${weight} 40px "${name}"`)).length) { got.add(name); return; } } catch { /* the first try failed */ }
+  for (const wait of [0, 500, 1500]) {
+    await new Promise(r => setTimeout(r, wait));
+    try { const f = new FontFace(name, `url(${new URL(`../fonts/${file}.woff2?${Date.now()}`, import.meta.url)})`, { weight }); await f.load(); document.fonts.add(f); got.add(name); return; } catch { /* once more */ }
+  }
+}
+export const fonts = () => Promise.race([Promise.all(FONTS.map(font)), new Promise(r => setTimeout(r, 6000))]); // no photo waits forever
 // The frame and its texts on x, what lies over the photo on top. Returns the photo that goes between them.
 export function print(x, top, s, info, ending) {
   const { W, H, B, A } = SIZE;
