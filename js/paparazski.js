@@ -99,7 +99,7 @@ function hairFront(c) {
   cloth(c, left, HAIR, () => { flat(c, 'M-40 -80C-94 -30 -100 30 -104 70C-104 120 -110 164 -170 190H-60V-60Z', HAIR2); lick(c, 20, -120, -70, -92, -96, -6, 6, HAIR2); lick(c, 0, -128, -86, -122, -102, -30, 9, HAIR3); lick(c, -104, 20, -122, 80, -124, 128, 5, HAIR2); lick(c, -112, 60, -122, 100, -146, 134, 4, HAIR3); }, 8);
 }
 // The suit is the point: close at the waist, long over the hips, and every seam follows her
-const BODY = 'M270 428C240 442 206 456 200 490C198 520 212 540 218 566C224 596 252 622 256 652C256 690 176 726 160 790C142 856 174 950 194 1030C204 1072 206 1130 200 1200H272C284 1130 280 1080 284 1030C292 960 302 910 305 856C312 910 322 950 324 1010C328 1070 318 1130 322 1200H388C392 1130 382 1080 388 1030C404 950 432 850 414 772C402 734 370 700 368 654C370 624 412 598 422 560C430 528 448 508 440 468C432 444 404 436 380 424Z';
+const BODY = 'M270 428C246 440 222 448 214 478C210 516 214 540 220 566C224 596 252 622 256 652C256 690 176 726 160 790C142 856 174 950 194 1030C204 1072 206 1130 200 1200H272C284 1130 280 1080 284 1030C292 960 302 910 305 856C312 910 322 950 324 1010C328 1070 318 1130 322 1200H388C392 1130 382 1080 388 1030C404 950 432 850 414 772C402 734 370 700 368 654C370 624 412 598 418 560C424 530 430 508 426 474C418 446 398 436 376 426Z';
 const soft = (c, x, y, rx, ry, a, f) => { c.save(); c.translate(x, y); c.rotate(a * Math.PI / 180); c.scale(1, ry / rx); const g = c.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, f); g.addColorStop(1, f.slice(0, 7) + '00'); c.fillStyle = g; c.fillRect(-rx, -rx, rx * 2, rx * 2); c.restore(); };
 function body(c) {
   cloth(c, BODY, SUIT, () => {
@@ -127,26 +127,32 @@ function neck(c) {
   cloth(c, 'M286 392C258 406 238 422 228 446L280 470L292 456L321 510C308 470 294 430 286 392Z', SUIT, () => { flat(c, 'M286 392C292 430 308 470 321 510L300 470Q276 440 272 402Z', DARK); }, 7);
   cloth(c, 'M374 384C398 396 416 412 424 432L370 466L356 452L321 510C334 470 364 428 374 384Z', DARK, () => { lick(c, 384, 398, 402, 412, 412, 430, 4, SUIT); }, 7);
 }
+// An arm: shoulder, elbow, wrist, each [x, y, half its width]. One outline round both halves.
+function sleevePath(p) {
+  const n = v => v.toFixed(1); let d = '';
+  for (let i = 0; i < p.length - 1; i++) { const [x0, y0, r0] = p[i], [x1, y1, r1] = p[i + 1], a = Math.atan2(y1 - y0, x1 - x0), b = Math.acos((r0 - r1) / Math.hypot(x1 - x0, y1 - y0)), q = (x, y, r, t) => `${n(x + Math.cos(t) * r)} ${n(y + Math.sin(t) * r)}`;
+    d += `M${q(x0, y0, r0, a - b)}L${q(x1, y1, r1, a - b)}A${r1} ${r1} 0 0 1 ${q(x1, y1, r1, a + b)}L${q(x0, y0, r0, a + b)}A${r0} ${r0} 0 1 1 ${q(x0, y0, r0, a - b)}Z`; }
+  return d;
+}
 function hipArm(c) {
-  const sleeve = 'M240 446C208 446 190 470 178 502C160 546 116 588 90 624C78 646 86 664 104 674C140 694 166 712 190 730L216 690C196 676 172 656 158 641C186 616 224 588 240 550C252 522 262 476 240 446Z';
-  // glove first, the cuff over it
-  put(c, -10, 2, 1, 0, () => cloth(c, 'M196 690C214 684 236 690 250 702C270 706 290 716 298 726C304 736 294 744 284 742C292 750 290 760 276 758C280 768 270 774 258 768C250 776 236 772 226 764C206 760 192 744 188 726Z', GLOVE, () => { line(c, 'M284 742Q264 738 252 730M276 758Q256 754 244 744M258 768Q242 764 234 754', '#0d0a1c', 5); lick(c, 214, 698, 240, 700, 270, 714, 4, GLINT); }, 7));
-  cloth(c, sleeve, SUIT, () => {
-    flat(c, 'M262 500C240 560 196 604 158 641C176 658 198 676 218 690L196 726C158 706 128 690 102 662C110 640 160 600 190 566C216 540 232 520 238 490Z', DARK);
-    lick(c, 158, 641, 134, 628, 108, 638, 5, DEEP); lick(c, 160, 648, 136, 652, 120, 666, 5, DEEP); lick(c, 170, 618, 144, 606, 126, 610, 4, DEEP); lick(c, 196, 486, 168, 540, 112, 600, 5, LIGHT);
+  // glove first, the sleeve over it
+  put(c, 8, 8, 1, 0, () => cloth(c, 'M184 686C206 676 230 684 244 698C264 702 284 712 292 722C298 732 288 740 278 738C286 746 284 756 270 754C274 764 264 770 252 764C244 772 230 768 220 760C200 756 180 742 176 722Z', GLOVE, () => { line(c, 'M278 738Q258 734 246 726M270 754Q250 750 238 740M252 764Q236 760 228 750', '#0d0a1c', 5); lick(c, 208, 694, 234, 696, 264, 710, 4, GLINT); }, 7));
+  cloth(c, sleevePath([[224, 472, 34], [104, 612, 25], [188, 706, 20]]), SUIT, () => {
+    flat(c, 'M268 490L140 630L214 716L190 740L250 740L300 520Z', DARK); 
+    lick(c, 208, 474, 150, 530, 108, 592, 5, LIGHT); lick(c, 142, 622, 120, 612, 98, 620, 4, DEEP); lick(c, 138, 602, 122, 594, 102, 596, 4, DEEP); lick(c, 148, 640, 130, 640, 112, 650, 4, DEEP);
   }, 9);
-  flat(c, 'M250 440C226 444 214 452 208 462C222 480 236 506 242 536L270 540V446Z', SUIT); // shoulder and chest are one piece of cloth
-  shape(c, 'M202 680L222 693L198 734L178 722Z', DARK, 13);
+  flat(c, 'M284 428C254 438 232 446 216 456C226 470 246 492 256 520L300 540V440Z', SUIT); line(c, 'M222 452C238 468 248 492 250 518', DEEP, 4.4); // the sleeve is set in here
+  shape(c, 'M190 676L215 700L194 726L167 702Z', DARK, 13);
 }
 // Down here x is across the stick and y is along it, towards us: the nearer, the bigger. The hand is at 0,0.
 function stick(c) {
   const tube = (y0, y1, a0, a1, b0, b1, f, f2, l) => cloth(c, `M${a0} ${y0}Q${(a0 + b0) / 2} ${y0 + (b0 - a0) * .3} ${b0} ${y0}L${b1} ${y1}Q${(a1 + b1) / 2} ${y1 + (b1 - a1) * .42} ${a1} ${y1}Z`, f, () => { const m = .62, x0 = a0 + (b0 - a0) * m, x1 = a1 + (b1 - a1) * m; flat(c, `M${x0} ${y0 - 9}L${x1} ${y1}V${y1 + 99}H${b1 + 40}V${y0 - 9}Z`, f2); lick(c, a0 + (b0 - a0) * .24, y0 + 10, a0 + (b0 - a0) * .22, (y0 + y1) / 2, a1 + (b1 - a1) * .2, y1 + 6, (b1 - a1) * .045, l); }, 9);
   // a telescopic stick in brushed metal, one section inside the next, each with its own locking ring
-  tube(292, 470, -88, -132, 88, 132, '#dfe5f3', '#a3acc9', '#ffffff');
-  tube(256, 292, -98, -106, 98, 106, '#3a3658', GLOVE2, '#8f8ab5');
-  tube(176, 256, -58, -72, 58, 72, '#dfe5f3', '#a3acc9', '#ffffff');
-  tube(148, 176, -66, -72, 66, 72, '#3a3658', GLOVE2, '#8f8ab5');
-  tube(60, 148, -40, -52, 40, 52, '#dfe5f3', '#a3acc9', '#ffffff');
+  tube(292, 560, -58, -92, 58, 92, '#dfe5f3', '#a3acc9', '#ffffff');
+  tube(256, 292, -68, -72, 68, 72, '#3a3658', GLOVE2, '#8f8ab5');
+  tube(176, 256, -42, -50, 42, 50, '#dfe5f3', '#a3acc9', '#ffffff');
+  tube(148, 176, -51, -54, 51, 54, '#3a3658', GLOVE2, '#8f8ab5');
+  tube(60, 148, -32, -37, 32, 37, '#dfe5f3', '#a3acc9', '#ffffff');
 }
 function hand(c) {
   stick(c); for (const [f, w] of [[INK, 21], ['#ff3fa4', 8]]) line(c, 'M-40 -52C-92 -58 -112 -10 -98 40C-90 72 -66 70 -62 44', f, w); // the strap round her wrist
@@ -158,13 +164,13 @@ function hand(c) {
   cloth(c, 'M80 10C110 20 122 62 106 102C88 142 38 154 8 146C-16 138 -14 112 12 109C42 106 60 88 62 60C62 34 64 8 80 10Z', GLOVE, () => { flat(c, 'M112 40C108 90 80 130 4 128V160H130V40Z', GLOVE2); lick(c, 84, 28, 98, 62, 78, 98, 5, GLINT); }, 7);
 }
 function selfieArm(c) {
-  const sleeve = 'M398 440C430 434 456 450 474 482C492 516 540 540 574 576C594 598 606 622 612 648L520 684C510 656 494 640 474 622C440 594 396 564 390 520C386 490 384 460 398 440Z';
-  cloth(c, sleeve, SUIT, () => {
-    flat(c, 'M456 456C500 540 552 550 588 660L630 690V560L480 450Z', DARK);
-    lick(c, 474, 622, 498, 598, 530, 596, 6, DEEP); lick(c, 488, 636, 514, 622, 546, 626, 5, DARK); lick(c, 450, 604, 474, 580, 500, 576, 5, DARK); lick(c, 428, 474, 430, 520, 466, 562, 6, LIGHT);
+  // it comes towards us, so it grows on the way, but it is still an arm: shoulder, elbow, wrist
+  cloth(c, sleevePath([[416, 472, 34], [506, 572, 32], [554, 692, 40]]), SUIT, () => {
+    flat(c, 'M380 506L474 600L506 730L556 730L536 690L492 590L424 500L396 484Z', DARK);
+    lick(c, 440, 468, 488, 512, 526, 560, 5, LIGHT); lick(c, 474, 594, 494, 576, 520, 578, 5, DEEP); lick(c, 482, 610, 504, 596, 528, 600, 4, DEEP); lick(c, 466, 574, 484, 562, 506, 560, 4, DEEP);
   }, 9);
-  flat(c, 'M376 440L400 449C420 446 430 452 436 460C420 478 408 496 404 530L378 540Z', SUIT); line(c, 'M432 462C416 480 404 502 401 528', DARK, 7);
-  put(c, 570, 736, 1, -17, () => hand(c));
+  flat(c, 'M358 430C388 438 408 446 422 456C408 472 394 494 386 520L340 540V440Z', SUIT); line(c, 'M416 452C400 468 390 492 388 518', DEEP, 4.4);
+  put(c, 572, 752, .78, -20, () => hand(c));
 }
 // her own skis, on show in the snow
 function skis(c) {
@@ -188,7 +194,7 @@ export function paparazski(c) {
   c.restore();
 }
 function glamour(c) {
-  put(c, 334, 234, 1.1, -8, () => hairBack(c));
+  put(c, 330, 282, 1.08, -7, () => hairBack(c));
   body(c); hipArm(c); selfieArm(c); neck(c);
-  put(c, 334, 234, 1.1, -8, () => { face(c); shades(c); hairFront(c); });
+  put(c, 330, 282, 1.08, -7, () => { face(c); shades(c); hairFront(c); });
 }
