@@ -233,9 +233,17 @@ export class Effects {
     for (const q of this.g) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.solo) { q.vy += 90 * dt; continue; } q.z += q.vz * dt; q.vz -= 900 * dt; q.a += q.va * dt; if (q.z < 0) { q.z = 0; q.vz *= -.3; q.vx *= .4; q.vy *= .4; q.va *= .25; } }
     this.g = this.g.filter(q => q.t > 0);
     for (const q of this.p) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 260 * dt; } this.p = this.p.filter(q => q.t > 0); for (const q of this.w) q.t += dt; this.w = this.w.filter(q => q.t < 1.1); }
-  draw(c, th, s) {
+  draw(c, th, s, top = -1e9) {
     for (const q of this.p) { const r = q.r * Math.min(1, q.t * 4); if (q.c === '#fff') blob(c, q.x, q.y, r + 1.4, r + 1.4, th.track); blob(c, q.x, q.y, r, r, q.c); }
     c.textAlign = 'center'; c.lineJoin = 'round';
-    this.w.forEach((q, i) => { c.save(); c.translate(s.x, s.y - SIZE - 16 - s.z - q.t * 34 - (this.w.length - 1 - i) * 23); const k = Math.min(1, q.t * 8); c.scale(k, k); c.globalAlpha = Math.min(1, (1.1 - q.t) * 4); c.font = `${q.size}px "Lilita One",sans-serif`; c.lineWidth = 7; c.strokeStyle = INK; c.strokeText(q.text, 0, 0); c.fillStyle = q.c; c.fillText(q.text, 0, 0); c.restore(); });
+    // The words rise above her head, but never behind the counters: `top` is where those end. A jump that takes her too high for that
+    // puts them under her skis instead. With no room for them all, the newest win.
+    const peak = s.mode === 'air' ? (s.at < s.airT / 2 ? s.airH : s.z) : 0, head = s.y - SIZE - 16 - s.z, seen = { up: 0, low: 0 }, up = this.w.filter(q => !q.low).length;
+    for (const q of [...this.w].reverse()) {
+      q.low ??= s.mode === 'air' && s.y - SIZE - 16 - peak < top + 22 + (s.z - peak) * .25; // the camera follows a quarter of the jump
+      const n = seen[q.low ? 'low' : 'up']++, fit = Math.max(1, 1 + Math.floor((head - top - 22) / 23)); if (!q.low && n >= fit) continue;
+      const y = q.low ? s.y + 48 + n * 24 : Math.max(head - q.t * 34 - n * 23, top + 22 + (Math.min(up, fit) - 1 - n) * 23), k = Math.min(1, q.t * 8);
+      c.save(); c.translate(s.x, y); c.scale(k, k); c.globalAlpha = Math.max(0, Math.min(1, (1.1 - q.t) * 4)); c.font = `${q.size}px "Lilita One",sans-serif`; c.lineWidth = 7; c.strokeStyle = INK; c.strokeText(q.text, 0, 0); c.fillStyle = q.c; c.fillText(q.text, 0, 0); c.restore();
+    }
   }
 }

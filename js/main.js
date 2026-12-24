@@ -38,10 +38,13 @@ function topInset() {
   const ask = notch.offsetHeight, sides = [screen.width, screen.height], full = innerHeight > innerWidth ? Math.max(...sides) : Math.min(...sides), clear = ask > 0 && full - innerHeight > ask + 40;
   document.documentElement.style.setProperty('--top', clear ? '0px' : `${ask}px`); return clear ? 0 : ask;
 }
-const HUD = 90, TALL = 102; // the counters at the top, in css px, and how tall she is with some air, in world units
+const HUD = 96, TALL = 131; // the counters at the top, in css px, and how tall she is with one line of words above her, in world units
+let ceil = 0;
 function resize() {
   const d = Math.min(devicePixelRatio || 1, 2); W = stage.clientWidth; H = stage.clientHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d);
-  scale = Math.min(W / WIDE, H / 660) * d; cx = cv.width / 2; cy = Math.max(cv.height * HIGH, (topInset() + HUD) * d + (TALL + (Skier.star.hat ? 14 : 0)) * scale); /* never behind the counters */ $('say').style.top = `${(cy + 46 * scale) / d}px`; paint(1);
+  scale = Math.min(W / WIDE, H / 660) * d; cx = cv.width / 2; ceil = (topInset() + HUD) * d; const tall = TALL + (Skier.star.hat ? 8 : 0);
+  // never behind the counters, and with room for two lines of words above her head where the screen is tall enough
+  cy = Math.max(cv.height * HIGH, ceil + tall * scale, Math.min(cv.height * .37, ceil + tall * scale + 24 * scale)); $('say').style.top = `${(cy + 46 * scale) / d}px`; paint(1);
 }
 
 // ---- thumb: hold and drag to steer, let go to jump ----
@@ -209,7 +212,7 @@ function paint(k) {
   if (!s) return; const v = { x: s.px + (s.x - s.px) * k, y: s.py + (s.y - s.py) * k, z: s.pz + (s.z - s.pz) * k };
   const j = calm ? 0 : shake * 5 * scale, zoom = state === 'caught' ? 1 + Math.min(.5, caughtT * .5) : 1;
   const e = intro * intro * (3 - 2 * intro), sc = scale + (pose.scale - scale) * e, top = cy + (pose.cy - cy) * e;
-  drawScene(ctx, s, { x: camX, y: v.y - v.z * .25, scale: sc * zoom, cx: cx + (Math.random() - .5) * j, cy: top + (Math.random() - .5) * j, w: cv.width, h: cv.height }, { her: v, noHer: choosing, caughtT, flags, under: (c, th) => fx.under(c, th), over: (c, th) => fx.draw(c, th, v) });
+  drawScene(ctx, s, { x: camX, y: v.y - v.z * .25, scale: sc * zoom, cx: cx + (Math.random() - .5) * j, cy: top + (Math.random() - .5) * j, w: cv.width, h: cv.height }, { her: v, noHer: choosing, caughtT, flags, under: (c, th) => fx.under(c, th), over: (c, th) => fx.draw(c, th, { ...v, mode: s.mode, at: s.at, airT: s.airT, airH: s.airH }, $('hud').hidden ? undefined : v.y - v.z * .25 + (ceil - top) / (sc * zoom)) });
 }
 function frame(now) {
   requestAnimationFrame(frame); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; if (choosing) twins(now);
@@ -240,4 +243,4 @@ stage.classList.toggle('first', lesson !== null); stage.classList.toggle('choosi
 fonts(); /* have them ready long before the first photo */ headline(); if (history.state) history.replaceState(null, '');
 addEventListener('hashchange', () => { if (state === 'start' && lesson === null) { reset(); headline(); place(); } }); // a friend's link, opened while the game is open
 new ResizeObserver(resize).observe(stage); resize(); new ResizeObserver(place).observe($('her')); place(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
-if (new URLSearchParams(location.search).has('debug')) window.paparaski = window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, input, get state() { return state; } };
+if (new URLSearchParams(location.search).has('debug')) window.paparaski = window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, get fx() { return fx; }, input, get state() { return state; } };

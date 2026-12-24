@@ -14,10 +14,10 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 #score{font:400 38px/1 "Lilita One",sans-serif;-webkit-text-stroke:7px #fff;paint-order:stroke fill;font-variant-numeric:tabular-nums}
 #dist{font-size:15px;-webkit-text-stroke:5px #fff;paint-order:stroke fill}
 #mult{font:400 28px/1 "Lilita One",sans-serif;color:var(--red);-webkit-text-stroke:7px #fff;paint-order:stroke fill;transition:transform .12s}
-#lead{grid-column:1/-1;height:16px;border:3px solid var(--ink);border-radius:9px;background:#fff;margin-top:4px;position:relative;max-width:250px}
-#lead i{position:absolute;inset:0;width:100%;transform-origin:0 0;border-radius:5px;background:var(--teal)}
+#lead{grid-column:1/-1;height:22px;border:3px solid var(--ink);border-radius:11px;background:#fff;margin-top:4px;position:relative;max-width:250px}
+#lead i{position:absolute;inset:0;width:100%;transform-origin:0 0;border-radius:8px;background:var(--teal)}
 #lead.near i{background:var(--red)}
-#leadtext{grid-column:1/-1;font-size:14px;-webkit-text-stroke:5px #fff;paint-order:stroke fill}
+#leadtext{position:absolute;inset:0;padding-left:9px;font:800 13px/16px Nunito,sans-serif;white-space:nowrap}#lead.near #leadtext{-webkit-text-stroke:3px #fff;paint-order:stroke fill}
 #mute{position:absolute;right:10px;top:calc(8px + var(--top));width:48px;min-height:48px;padding:0;background:none;z-index:4}
 #mute svg{width:28px;display:block;margin:auto}
 #row{display:flex;align-items:center;gap:12px}.got{display:flex;align-items:center;gap:3px;font:800 15px Nunito,sans-serif;-webkit-text-stroke:5px #fff;paint-order:stroke fill}.got[hidden]{display:none}.got svg{width:20px;height:20px;overflow:visible}.got b{font:inherit}.got.pop svg{animation:got .3s}@keyframes got{40%{transform:scale(1.5)}}
