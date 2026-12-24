@@ -56,7 +56,7 @@ function caption(e) {
   $('ask').onclick = () => { if ($('howto').hidden) explain('How to get it', howTo(e, album)); else { $('howto').hidden = true; $('big').classList.remove('asking'); } };
 }
 async function develop(e) { // the real photo, the one to save and share
-  const no = ++turnNo, i = infoOf(e); shown = null; const c = await polaroid(stage(e, i.theme), i, e); if (no !== turnNo) return false; c.words = text(i); c.url = i.tries && i.day === dayNumber() ? link(i.day, i.score) : siteURL(); shown = c;
+  const no = ++turnNo, i = infoOf(e); shown = null; const c = await polaroid(stage(e, i.theme), i, e); if (no !== turnNo) return false; c.words = text(i); c.url = i.tries && i.day === dayNumber() ? link(i.day, i) : siteURL(); shown = c;
   await show(img, c); await img.decode().catch(() => {}); return no === turnNo;
 }
 async function enlarge(e) { sheets.clear(); if (!await develop(e)) return; caption(e); $('big').hidden = false; history.pushState({ photo: 1 }, ''); ready(e); }

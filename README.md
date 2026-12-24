@@ -42,6 +42,7 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/guide.js` | How to get each photo, as the album explains it. |
 | `js/art.js` | Small drawing kit shared by game and photos. |
 | `js/share.js` | Polaroid, share text and challenge links. |
+| `js/flags.js` | Flags where runs ended, and the challenge link. |
 | `js/daily.js` | Day number, attempts, best score and streak. |
 | `js/sound.js` | Synthesised sound effects and a eurodance tune. |
 | `js/version.js` | The version shown on screen, and the update button. |
@@ -87,3 +88,9 @@ The pause button during a run (or Escape, or the phone's back button) opens a me
 Each photo is taken apart into what is behind the star, how she stands and what is in front of her (`js/leap.js`), so she can move from pose to pose while the photos slide. That works as long as a photo draws her once, with `her(...)`, and without flipping her. A photo that copies pieces of itself, like `corrupt`, needs `whole: 1`.
 
 In the drawing code, whatever stands behind her must be drawn before `her(...)`, also when it does not touch her: she may leap past it.
+
+## Flags
+
+`js/flags.js` plants a flag where she fell last, one at the furthest place today, and one where a friend's run ended. They live in `store.marks` and are cleared with the day's best. They are nothing to steer around and give no points, so they change neither courses nor scores.
+
+A shared link looks like `#beat-10688-day-3-at-17380-288`: score, course and place. Anything after the place is ignored, so a later version can add the id of a run kept on a server. A rival in `rivals()` can then carry the run itself and be drawn as a ghost instead of a flag. Runs are not recorded yet.

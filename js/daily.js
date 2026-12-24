@@ -9,11 +9,11 @@ export function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {
 export function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: play on without saving */ } }
 
 export function today(store, day) {
-  if (store.day === day && store.rules !== RULES) Object.assign(store, { tries: 0, best: 0, bestTry: 0, allTime: 0 });
+  if (store.day === day && store.rules !== RULES) Object.assign(store, { tries: 0, best: 0, bestTry: 0, allTime: 0, marks: null });
   store.rules = RULES;
   if (store.day !== day) {
     store.streak = store.day === day - 1 && store.tries ? (store.streak || 1) + 1 : 1;
-    Object.assign(store, { day, tries: 0, best: 0, bestTry: 0 });
+    Object.assign(store, { day, tries: 0, best: 0, bestTry: 0, marks: null });
   }
   return store;
 }

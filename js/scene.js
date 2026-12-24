@@ -3,6 +3,7 @@ import Skier from './skier.js';
 import Paparazzo from './paparazzo.js';
 import * as cast from './cast.js';
 import { HAZARDS, WIND, blowing } from './hazards.js';
+import { drawFlag } from './flags.js';
 import { snowwoman, buried } from './snowwoman.js';
 import { FINISH, EDGE, LURK, CRASH, COVER } from './sim.js';
 
@@ -180,6 +181,8 @@ export function drawScene(c, s, view, opt = {}) {
     const H = HAZARDS[h.kind]; if (big || !H.parts || h.y > B + 300 || h.y + h.len < T - 700 || (H.near && s.haz[k] === undefined)) return;
     for (const m of H.parts(h, H.clock ? s.time : s.haz[k])) if (!m.part && m.x > L - 60 && m.x < R + 60 && m.y > T - 20 && m.y < B + 90) add(m.y, () => { c.save(); c.translate(m.x, m.y); drawMover(c, h, m, now, th); c.restore(); });
   });
+  // flags where runs have ended
+  if (!big) for (const q of opt.flags || []) if (q.y > T - 10 && q.y < B + 100) add(q.y > px.y && q.y < px.y + 90 ? px.y : q.y, () => drawFlag(c, q, now, th.shade));
   // solid forest along both sides
   for (let j = Math.floor(T / 38); j < B / 38 + 3; j++) for (const d of [-1, 1]) { const q = Math.abs(Math.sin(j * 91.7 + d) * 9973) % 1, x = d * (EDGE + 42 + q * 26 + (j % 2) * 34), y = j * 38; if (x > L - 50 && x < R + 50) add(y, () => drawTree(c, { x, y, s: .8 + q * .2, look: j & 3 }, th)); }
 

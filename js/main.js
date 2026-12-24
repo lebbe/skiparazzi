@@ -10,6 +10,7 @@ import * as sound from './sound.js';
 import { VERSION, newer, update } from './version.js';
 import { tell, isHim, setWho, other, onSwitch, portrait } from './who.js';
 import Skier from './skier.js';
+import { remember, rivals } from './flags.js';
 import { fonts, details, polaroid, show, share, shareLabel, holdTip, text, link, siteURL, challenge } from './share.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), cv = $('view'), ctx = cv.getContext('2d');
@@ -18,12 +19,13 @@ const WIDE = 390, HIGH = .32; // world units across the screen, and how far down
 let day, course, store = load(), s, fx = new Effects(), state = 'start', W = 1, H = 1, scale = 1, cx = 0, cy = 0;
 let last = 0, acc = 0, forced = null, caughtT = 0, shake = 0, glare = 0, camX = 0, photo = null, endAt = 0;
 const input = { aim: 0, jump: false };
+let flags = []; // where earlier runs, and a friend's, came to an end
 // lesson: where in the tutorial the next run starts, or null for an ordinary run. Anyone who has played before has learned it.
 if (store.learned === undefined) store.learned = store.ring = !!(store.allTime || store.tries || Object.keys(albumOf(store)).length);
 let lesson = store.learned ? null : TOP, ringTip = false, choosing = !store.learned && !store.who; // the very first thing: who is going skiing?
 
 function newDay() { const d = dayNumber(); if (d !== day) { day = d; course = courseFor(d); } today(store, d); }
-function reset() { newDay(); s = create(lesson === null ? course : withLesson(course)); if (lesson !== null) { s.y = s.py = lesson; s.chaser = lesson - 620; } ringTip = false; fx = new Effects(); caughtT = shake = glare = 0; camX = 0; acc = 0; input.aim = 0; input.jump = false; }
+function reset() { newDay(); s = create(lesson === null ? course : withLesson(course)); if (lesson !== null) { s.y = s.py = lesson; s.chaser = lesson - 620; } ringTip = false; fx = new Effects(); caughtT = shake = glare = 0; camX = 0; acc = 0; input.aim = 0; input.jump = false; flags = lesson === null ? rivals(store, challenge()) : []; }
 
 function resize() {
   const d = Math.min(devicePixelRatio || 1, 2); W = stage.clientWidth; H = stage.clientHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d);
@@ -88,10 +90,10 @@ function menuText() {
   b('sound').textContent = { all: 'Sound and music on', fx: 'Sound on, music off', off: 'Sound off' }[store.sound];
 }
 // Leaving a run halfway gives no photo, but the points she has are hers
-const quit = act => back(1, () => { if (lesson === null) { record(store, Math.floor(s.score)); save(store); } act(); });
+const quit = act => back(1, () => { if (lesson === null) { remember(store, s, false); record(store, Math.floor(s.score)); save(store); } act(); });
 const MENU = {
   go: () => history.back(), album: () => gallery.open(albumOf(store), () => save(store)), who: () => { setWho(other()); menuText(); }, sound: () => { $('mute').onclick(); menuText(); },
-  restart: () => quit(() => lesson === null ? begin() : teach(TOP)), learn: () => quit(() => teach(TOP)), home: () => { const run = lesson === null && Math.floor(s.score); back(2, () => { if (run) { record(store, run); save(store); } home(); }); }
+  restart: () => quit(() => lesson === null ? begin() : teach(TOP)), learn: () => quit(() => teach(TOP)), home: () => { const run = lesson === null && s; back(2, () => { if (run) { remember(store, run, false); record(store, Math.floor(run.score)); save(store); } home(); }); }
 };
 $('menu').onclick = e => { const b = e.target.closest('button'); if (b) MENU[b.dataset.do](); };
 $('stop').onclick = openMenu;
@@ -107,11 +109,15 @@ function again() { if (performance.now() - endAt < 450) return; if (lesson !== n
 // Tells a new player what to do, and hands over to the ordinary game at the start line
 function guide() {
   if (lesson !== null && s.y > -300 && s.mode !== 'fall' && !store.learned) { store.learned = true; save(store); }
-  if (lesson !== null && s.y >= 0) { lesson = null; store.tries++; save(store); $('hud').hidden = false; }
+  if (lesson !== null && s.y >= 0) { lesson = null; flags = rivals(store, challenge()); store.tries++; save(store); $('hud').hidden = false; }
   const q = s.course.lesson && say(s, !!finger || keys.ArrowLeft || keys.ArrowRight) || (ringTip ? { text: 'Jump when the ring closes!' } : null), box = $('say'); box.hidden = !q; if (!q) return;
   const cls = q.arrow ? (q.arrow < 0 ? 'l' : 'r') : q.now ? 'now' : ''; if (box.className !== cls) box.className = cls; const [b, n] = [box.querySelector('b'), box.querySelector('strong')], c = q.count ? String(q.count) : ''; if (b.textContent !== q.text) b.textContent = q.text; if (n.textContent !== c) { n.textContent = c; if (c) sound.play({ type: 'count' }); }
 }
 
+// Passing a flag is worth a cheer, but no points: the same run must give everyone the same score
+function passing(dt) {
+  for (const q of flags) if (q.passed) q.passed += dt; else if (s.y > q.y && s.mode !== 'crash' && s.mode !== 'fall') { q.passed = dt; fx.word(q.past, 0, 0, q.kind === 'friend' ? '#ff8d92' : q.kind === 'far' ? '#ffe14d' : '#ffffff', q.kind === 'last' ? 20 : 25); if (q.kind !== 'last') { sound.play({ type: 'pop' }); buzz(30); } }
+}
 const buzz = p => { if (!calm && !store.muted) navigator.vibrate?.(p); };
 function react(e) {
   sound.play(e);
@@ -132,19 +138,20 @@ function react(e) {
 let retake = null; // draws the last photo again when she and he change places
 async function finish() {
   $('say').hidden = $('stop').hidden = true; $('mute').hidden = false; const missed = lesson !== null; $('again').textContent = missed ? 'Try again' : 'Ski again';
-  const run = s, tries = missed ? 0 : store.tries, old = store.best, score = Math.floor(run.score), best = !missed && record(store, score);
+  const run = s, tries = missed ? 0 : store.tries, old = store.best, score = Math.floor(run.score), best = !missed && record(store, score); if (!missed) remember(store, run);
   const album = albumOf(store), ending = forced || missed && ENDINGS.find(e => e.cause === 'tutorial') || pick(run, album, store.lastPhoto), fresh = !album[ending.id], info = details(run, day, tries, ending);
   if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; if (!missed) store.lastPhoto = ending.id; save(store);
   const c = await polaroid(run, info, ending); if (s !== run) return;
   retake = async () => { const d = await polaroid(run, info, ending); if (s !== run) return; d.words = photo.words; d.url = photo.url; photo = d; show($('photo'), d); $('album').textContent = $('album').textContent.replace(/(^|! )[^!]*\. See all/, `$1${tell(ending.name)}. See all`); };
-  photo = c; photo.words = text(info); photo.url = missed ? siteURL() : link(day, score); show($('photo'), c); const count = Object.keys(album).length;
+  photo = c; photo.words = text(info); photo.url = missed ? siteURL() : link(day, info); show($('photo'), c); const count = Object.keys(album).length;
   $('album').textContent = `${fresh && (ending.rare || ending.bonus) ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${tell(ending.name)}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${tell(ending.name)}. ${num(score)} points, ${num(metres(run))} metres${tries ? `, try ${tries}` : ''}.`;
-  const dare = challenge(), v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
+  const dare = challenge()?.score || 0, v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
   v.children[1].textContent = dare && score <= dare ? `Friend: ${num(dare)}. Your best: ${num(store.best)}.` : best && old ? `Up from ${num(old)}` : `Best today: ${num(store.best)} on try ${store.bestTry}`;
   if (missed) { v.children[0].textContent = 'So close to the start!'; v.children[1].textContent = 'Let go just before the edge'; }
   setTimeout(() => { if (s !== run) return; state = 'end'; endAt = performance.now(); $('share').textContent = shareLabel; $('end').hidden = false; $('version').hidden = false; albumButton(); clock(); check(); }, 1300);
 }
 function headline() { // what the start screen says about today
+  const d = challenge(); $('dare').hidden = !d; if (d) $('dare').textContent = `Can you beat me? ${num(d.score)} pts${d.y ? `, ${num(d.y / 10)} m` : ''}`;
   $('today').textContent = `Today: ${course.today.map(k => HAZARDS[k].name).join(', ')}`;
   $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
 }
@@ -189,7 +196,7 @@ function paint(k) {
   if (!s) return; const v = { x: s.px + (s.x - s.px) * k, y: s.py + (s.y - s.py) * k, z: s.pz + (s.z - s.pz) * k };
   const j = calm ? 0 : shake * 5 * scale, zoom = state === 'caught' ? 1 + Math.min(.5, caughtT * .5) : 1;
   const e = intro * intro * (3 - 2 * intro), sc = scale + (pose.scale - scale) * e, top = cy + (pose.cy - cy) * e;
-  drawScene(ctx, s, { x: camX, y: v.y - v.z * .25, scale: sc * zoom, cx: cx + (Math.random() - .5) * j, cy: top + (Math.random() - .5) * j, w: cv.width, h: cv.height }, { her: v, noHer: choosing, caughtT, under: (c, th) => fx.under(c, th), over: (c, th) => fx.draw(c, th, v) });
+  drawScene(ctx, s, { x: camX, y: v.y - v.z * .25, scale: sc * zoom, cx: cx + (Math.random() - .5) * j, cy: top + (Math.random() - .5) * j, w: cv.width, h: cv.height }, { her: v, noHer: choosing, caughtT, flags, under: (c, th) => fx.under(c, th), over: (c, th) => fx.draw(c, th, v) });
 }
 function frame(now) {
   requestAnimationFrame(frame); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; if (choosing) twins(now);
@@ -201,7 +208,7 @@ function frame(now) {
       acc -= DT; step(s, input); input.jump = false; for (const e of s.events) react(e);
       if (s.mode === 'ski' && Math.abs(s.steer) > .45 && s.tick % 3 === 0) fx.snow(s.x - s.steer * 14, s.y + 2, 1, 70, -s.steer * 90);
     }
-    sound.glide(s.sp / 470, s.steer, s.mode === 'ski'); hud(); if (state === 'run') guide();
+    passing(dt); sound.glide(s.sp / 470, s.steer, s.mode === 'ski'); hud(); if (state === 'run') guide();
   } else if (state === 'start') { s.time += dt; } else caughtT += dt;
   if (state !== 'run') sound.glide(0, 0, false);
   sound.music(state === 'run', state === 'run' ? Math.min(1, (mult(s) - 1) / 4 + (s.mode === 'air' ? .25 : 0)) : 0);
@@ -218,6 +225,6 @@ $('update').onclick = e => { e.currentTarget.textContent = 'Updating'; update();
 $('share').textContent = $('reshare').textContent = shareLabel; for (const t of document.querySelectorAll('.tip')) t.hidden = !holdTip;
 stage.classList.toggle('first', lesson !== null); stage.classList.toggle('choosing', choosing); if (!choosing) setWho(store.who); reset(); albumButton(); speaker(); check();
 fonts(); /* have them ready long before the first photo */ headline(); if (history.state) history.replaceState(null, '');
-{ const d = challenge(); if (d) { $('dare').hidden = false; $('dare').textContent = `A friend dares you to beat ${num(d)}`; } }
+addEventListener('hashchange', () => { if (state === 'start' && lesson === null) { reset(); headline(); place(); } }); // a friend's link, opened while the game is open
 new ResizeObserver(resize).observe(stage); resize(); new ResizeObserver(place).observe($('her')); place(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
 if (new URLSearchParams(location.search).has('debug')) window.paparaski = window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, input, get state() { return state; } };

@@ -1,3 +1,4 @@
+import { beat, dare, markOf } from './flags.js';
 import { drawScene } from './scene.js';
 import { metres } from './sim.js';
 import { dayNumber } from './daily.js';
@@ -24,7 +25,7 @@ export function headline(s) {
 const localDate = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 // What is written on the frame. This is also what the album remembers.
 export function details(s, day, tries, ending) {
-  return { day, tries, score: Math.floor(s.score), m: metres(s), stars: s.stars, of: s.course.stars, beers: s.beers, ofBeers: s.course.beers, theme: s.course.theme, on: localDate(),
+  return { day, tries, ...markOf(s), m: metres(s), stars: s.stars, of: s.course.stars, beers: s.beers, ofBeers: s.course.beers, theme: s.course.theme, on: localDate(),
     head: ending.heads ? ending.heads[s.tick % ending.heads.length] : headline(s) };
 }
 
@@ -82,15 +83,15 @@ function loot(x, i, right, y) {
   x.restore(); return right - at;
 }
 
-export const link = (day, score) => `${siteURL()}#beat-${Math.floor(score)}-day-${day}`;
+export const link = (day, run) => siteURL() + beat(day, run); // run: { score, x, y }, so a friend can see how far it went
 // Short on purpose: the headline and the rest are on the picture
-export const text = i => i.tries === 0 ? 'I didn\'t even make it to the start line in Paparaski. Can you?' : i.day ? `${num(i.score)} points${i.of ? `, ${i.stars}/${i.of} ⭐` : ''}${i.ofBeers ? ` ${i.beers}/${i.ofBeers} 🍺` : ''} in Paparaski #${i.day}. ${i.day === dayNumber() ? 'Beat me:' : 'Try today\'s course:'}` : 'Paparaski, a new mountain every day:';
+export const text = i => i.tries === 0 ? 'I didn\'t even make it to the start line in Paparaski. Can you?' : i.day ? `${num(i.score)} points${i.of ? `, ${i.stars}/${i.of} ⭐` : ''}${i.ofBeers ? ` ${i.beers}/${i.ofBeers} 🍺` : ''} in Paparaski #${i.day}. ${i.day === dayNumber() ? 'Can you beat me?' : 'Try today\'s course:'}` : 'Paparaski, a new mountain every day:';
 
 // Some browsers can only pass on text. There the button says so, and holding the photo does the rest.
 const files = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
 export const shareLabel = files ? 'Share photo' : navigator.share ? 'Share score' : 'Copy score';
 export const holdTip = !files && matchMedia('(pointer:coarse)').matches;
-export function challenge() { const m = location.hash.match(/^#beat-(\d{1,9})-day-(\d{1,6})$/); return m && +m[2] === dayNumber() ? +m[1] : 0; }
+export const challenge = () => dare(location.hash, dayNumber());
 
 const toFile = c => new Promise(r => c.toBlob(r, 'image/jpeg', .92));
 // Shows a finished Polaroid. Normally its address is a short blob: one. Browsers without file sharing (DuckDuckGo on Android)
