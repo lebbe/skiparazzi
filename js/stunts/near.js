@@ -102,7 +102,7 @@ export default [
     put(c, 828, 718, 1, 6, () => { shape(c, 'M-128 -58Q0 -68 128 -58Q140 0 128 56Q0 66 -128 56Q-140 0 -128 -58Z', '#ffe14d', 13); for (let i = -108; i <= 108; i += 18) line(c, `M${i} -58v${i % 36 ? 12 : 22}`, INK, 5); c.textAlign = 'center'; words(c, '4 mm', 0, 36, 84, '#fff', undefined, 240); });
   } },
   { id: 'near3', name: 'Insurance claim', hint: 'The man with the forms fainted.', heads: ['He left the insurance business today', 'Your premium has changed. A lot.'], draw(c) {
-    slope(c, 0); pine(c, 955, 760, 1.6); bigTree(c);
+    slope(c, 0); pine(c, 955, 804, 1.6); bigTree(c);
     // the briefcase, burst open
     put(c, 368, 718, 1, -8, () => { blob(c, 0, 62, 110, 18); shape(c, 'M-84 -14L-70 -92H92L84 -14Z', '#8a4a28', 12); flat(c, 'M-66 -24L-56 -78H76L70 -24Z', '#e8bd86'); sheet(c, 6, -48, .75, 12); shape(c, 'M-92 -18H92V48Q0 62 -92 48Z', '#b5653a', 12); for (const x of [-40, 40]) shape(c, `M${x - 13} -20h26v24h-26z`, '#ffe14d', 6); });
     sheet(c, 410, 250, .9, 24); sheet(c, 440, 500, .8, -30); sheet(c, 72, 678, .75, -18);

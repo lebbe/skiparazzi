@@ -137,7 +137,7 @@ function banner(c) {
 
 export default [
   { id: 'hooks1', name: 'Limbo', hint: 'How low can you go?', heads: ['How low? This low.', 'The lift wants a rematch'], draw(c) {
-    slope(c, 0); fir(c, 960, 690, 1.3); fir(c, 70, 640, .9); fir(c, 310, 610, .7);
+    slope(c, 0); fir(c, 960, 800, 1.3); fir(c, 70, 790, .9); fir(c, 310, 766, .7);
     liftCable(c, 70, 40); limboBar(c, 612, 322, 55);
     measure(c, 240, 880);
     fan(c, 148, 952, 1.85, { suit: '#12c4c9', suit2: '#ffe14d', hat: 'beanie', hatC: '#ff7a1a', tash: 1, mouth: 'open' }, [[-42, -168], [48, -112]], '#ff7a1a');
@@ -148,7 +148,7 @@ export default [
     for (const [u, v, a] of [[400, 440, -30], [800, 450, 20]]) put(c, u, v, 1, a, () => line(c, 'M0 0v-30M26 8l12 -26', INK, 8));
   } },
   { id: 'hooks2', name: 'Catch of the day', hint: 'Something bit. It wore a hat.', heads: ['Medium size. Throw him back.', 'He took the bait. Then the hook.'], draw(c) {
-    slope(c, 0); fir(c, 945, 660, 1.35); fir(c, 560, 600, .75); fir(c, 60, 620, .9);
+    slope(c, 0); fir(c, 945, 799, 1.35); fir(c, 560, 762, .75); fir(c, 60, 791, .9);
     liftCable(c, 36, 12);
     put(c, 285, 118, .8, 0, () => catchSign(c, 0, 0));
     // the catch: hung by the collar from the scales, feet together
@@ -182,7 +182,7 @@ export default [
     put(c, nx + Math.sin(T) * up * q, ny - Math.cos(T) * up * q, q * (h ? .8 : .74), tilt, () => fishHat(c));
   } },
   { id: 'hooks3', name: 'Grand opening', hint: 'Never hand over the big scissors.', heads: ['The ribbon was the other one', 'Open for eleven seconds'], draw(c) {
-    slope(c, 0); fir(c, 560, 590, .8); fir(c, 640, 600, .55);
+    slope(c, 0); fir(c, 560, 763, .8); fir(c, 640, 761, .55);
     // the lift, in the middle of falling apart
     bar(c, 'M-30 420C100 380 130 200 260 200C390 210 290 380 250 300C220 220 380 170 480 250C570 330 600 190 560 180', '#8b92b5', 8);
     bar(c, 'M1030 300C940 270 880 260 810 215C740 170 690 190 710 232C730 270 660 262 615 238', '#8b92b5', 8);

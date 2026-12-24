@@ -91,7 +91,7 @@ function snowman(c) {
   for (const x of [-34, 58]) line(c, `M${x} -186l${x < 0 ? -8 : 10} -20`, INK, 8);
 }
 function walkies(c) {
-  slope(c, 0); cloud(c, 520, 110, 1); cloud(c, 850, 250, .75); fir(c, 70, 640, 1.2); fir(c, 180, 600, .75); fir(c, 950, 640, 1);
+  slope(c, 0); cloud(c, 520, 110, 1); cloud(c, 850, 250, .75); fir(c, 70, 795, 1.2); fir(c, 180, 776, .75); fir(c, 950, 794, 1);
   // the snowman who was having a nice quiet day
   shade(c, 800, 600, 100); put(c, 800, 598, 1.25, 8, () => snowman(c));
   // the picnic that was
@@ -117,7 +117,7 @@ function walkies(c) {
 // ---- 2: puppy pile ----
 const zed = (c, x, y, k) => centred(c, 'Z', x, y, k, '#fff');
 function pile(c) {
-  slope(c, 0); cloud(c, 420, 105, 1); cloud(c, 650, 250, .6); fir(c, 60, 610, 1.3); fir(c, 190, 570, .8); fir(c, 945, 600, 1.15);
+  slope(c, 0); cloud(c, 420, 105, 1); cloud(c, 650, 250, .6); fir(c, 60, 797, 1.3); fir(c, 190, 776, .8); fir(c, 945, 796, 1.15);
   // proud parent, keeping an eye on the rescue
   shade(c, 800, 682, 190, 30); put(c, 800, 682, 2.15, 0, () => sitting(c, { eyes: 'closed', mouth: 'proud', tongue: 0 }, -6));
   // the back row of rescuers

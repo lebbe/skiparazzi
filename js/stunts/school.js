@@ -88,7 +88,7 @@ const box = (c, x, y, w, h) => { shape(c, `M${x - w / 2} ${y}V${y - h}H${x + w /
 
 export default [
   { id: 'school1', name: 'Pizza delivery', hint: 'Something they all agree on.', heads: ['Finally, a pizza they understand', 'Fries sold separately'], draw(c) {
-    slope(c, 0); fir(c, 930, 640, 1.25); fir(c, 830, 610, .85); fir(c, 330, 560, .7);
+    slope(c, 0); fir(c, 930, 795, 1.25); fir(c, 830, 779, .85); fir(c, 330, 765, .7);
     line(c, 'M140 720V290', INK, 34); line(c, 'M140 720V290', '#a8683a', 18); shade(c, 140, 724, 60);
     arrow(c, 136, 318, 'PIZZA', '#ee1c36', 1, -4); arrow(c, 146, 408, 'FRIES', '#e58a1a', -1, 4);
     // the two at the back
@@ -108,7 +108,7 @@ export default [
     centred(c, '?', 930, 645, 120, '#ffe14d');
   } },
   { id: 'school2', name: 'Show and tell', hint: "Today's topic is on the board.", heads: ['Today we learn about a ski legend', 'Any questions? Every hand up.'], draw(c) {
-    slope(c, 0); fir(c, 950, 700, 1.3); fir(c, 640, 650, .7);
+    slope(c, 0); fir(c, 950, 799, 1.3); fir(c, 640, 764, .7);
     shade(c, 300, 790, 290, 30); blackboard(c);
     // the teacher, off duty on a very small chair
     shade(c, 150, 820, 130);
@@ -126,7 +126,7 @@ export default [
     backKid(c, 385, 985, 1, 1, -1); backKid(c, 590, 1010, 1.05, 2, 1); backKid(c, 810, 1000, 1, 3, -1); backKid(c, 940, 1035, .95, 4, 1); backKid(c, 180, 1015, 1.08, 0, 1); backKid(c, 40, 1040, .95, 5, -1);
   } },
   { id: 'school3', name: 'Diploma day', hint: 'A very small medal.', heads: ['Best in class. Also the tallest.', 'The medal was made for someone smaller'], draw(c) {
-    slope(c, 0); fir(c, 70, 640, 1.3); fir(c, 935, 620, 1.5); fir(c, 800, 590, .8);
+    slope(c, 0); fir(c, 70, 796, 1.3); fir(c, 935, 800, 1.5); fir(c, 800, 775, .8);
     bunting(c, -20, 20, 420, 40, 190, 6); bunting(c, 420, 40, 1020, 10, 230, 8);
     // the teacher, moved to tears
     shade(c, 180, 768, 110);

@@ -59,7 +59,7 @@ const tyrol = c => { shape(c, 'M-44 10C-50 -60 -10 -68 2 -52C18 -68 50 -54 44 10
 
 function excuseMe(c) {
   slope(c, 0); cloud(c, 500, 140, 1.1);
-  for (const [x, y, k] of [[395, 640, .55], [455, 650, .4], [560, 645, .45], [615, 640, .6]]) fir(c, x, y, k);
+  for (const [x, y, k] of [[395, 760, .55], [455, 757, .4], [560, 758, .45], [615, 761, .6]]) fir(c, x, y, k);
   // speed, from the middle outwards
   for (let i = 0; i < 26; i++) { const t = i / 26 * Math.PI * 2 + .12, r = 505 + (i % 3) * 45, x = 500 + Math.cos(t) * r, y = 470 + Math.sin(t) * r; if (y < 760) bolt(c, x - Math.cos(t) * 60, y - Math.sin(t) * 60, t * 180 / Math.PI, 330, 26 + (i % 2) * 14); }
   put(c, 192, 826, .93, -5, () => roundTourist(c, 1, { suit: '#ff7a1a', dark: '#d95a12', stripe: '#ffe14d', pants: '#7a35e0', skin: '#f2b48c', hair: '#6b3b22', hat: bobbleHat('#ff3fa4'), ski: RED, tash: 1 }));
