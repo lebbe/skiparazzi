@@ -1,5 +1,19 @@
 // Who and what else is on the mountain today. Pure rules: where things are, how they move, how big they are.
 // parts() gives the moving pieces t seconds after the player set them off (or by the clock, for things that never stop).
+const STICK = 64;
+export const VIEW = { long: 205, wide: .36 }; // what a phone sees: a cone, this long and this much wider for every step away from it
+const draw = n => { n = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); n = Math.imul(n ^ n >>> 12, 0x297a2d39); return ((n ^ n >>> 15) >>> 0) / 4294967296; };
+// Where the camera points: hold still, swing a bit one way or the other, hold still again
+function aim(seed, t) {
+  const TURN = .85, STEP = 1.25, n = Math.floor(t / STEP), q = Math.min(1, (t - n * STEP) / TURN); let a = draw(seed * 97 + 5) * 6.283;
+  const swing = i => { const r = draw(seed * 97 + i * 31 + 11); return (r < .5 ? -1 : 1) * (.5 + (r * 2 % 1) * .75); };
+  for (let i = 0; i < n; i++) a += swing(i); return a + swing(n) * q * q * (3 - 2 * q);
+}
+// Is x,y on the snow in the picture? The slope is seen from the side, so it is half as deep as it is wide.
+export function filmed(m, x, y) {
+  const dx = x - m.tip.x, dy = (y - m.tip.y) * 2, u = -(dx * Math.cos(m.a) + dy * Math.sin(m.a)), v = Math.abs(dx * Math.sin(m.a) - dy * Math.cos(m.a));
+  return u > 0 && Math.hypot(u, v) < VIEW.long && v < u * VIEW.wide;
+}
 export const HAZARDS = {
   bar: { name: 'après-ski bar', len: 520 },
   boarders: { name: 'snowboard gang', len: 460, near: 400, yard: 215, call: 'DUDE!',
@@ -13,10 +27,10 @@ export const HAZARDS = {
   groomer: { name: 'snow groomer', len: 700, near: 640, yard: 185, call: 'BEEP BEEP!',
     parts: (h, t) => h.lesson ? [0, 1, 2].map(i => ({ i, x: h.x + (i - 1) * 112, y: h.y + (i % 2) * 34 + Math.sin(t * 2 + i) * 5, r: 46, deep: 30, tall: 90 })) : [{ i: 0, x: h.x + Math.sin(t * .9) * 36 * h.side, y: h.y + 420 - t * 95, r: 46, deep: 30, tall: 90 }] },
   cannon: { name: 'snow cannon', len: 520 },
-  // two of them, filming a 360. The stick sweeps round at knee height
-  influencer: { name: 'influencers', len: 420, near: 470, yard: 185, call: 'PHOTOBOMB!',
-    parts: (h, t) => [0, 1].flatMap(k => { const d = k ? 1 : -1, x = h.x + d * h.side * 62, y = h.y + 70 + k * 190, a = t * 1.9 * d + k * 2, at = q => ({ x: x + Math.cos(a) * q, y: y + Math.sin(a) * q * .5 });
-      return [{ i: k * 4, x, y, r: 11, tall: 40, tip: at(88) }, ...[1, 2, 3].map(n => ({ i: k * 4 + n, ...at(24 + n * 21), r: 5, tall: 18, part: 1 }))]; }) },
+  // two of them, live. They point the camera here and there, in the same way every time, and whoever is in the picture is on the air
+  influencer: { name: 'influencers', len: 420, near: 470, yard: 185, pass: 60, call: 'OFF CAMERA!',
+    parts: (h, t) => [0, 1].flatMap(k => { const d = k ? 1 : -1, x = h.x + d * h.side * 62, y = h.y + 70 + k * 190, a = aim(Math.round(h.y) * 2 + k, t), at = q => ({ x: x + Math.cos(a) * q, y: y + Math.sin(a) * q * .5 });
+      return [{ i: k * 4, x, y, r: 11, tall: 40, look: (Math.round(h.y) + k) % 3, tip: at(STICK), a }, ...[1, 2, 3].map(n => ({ i: k * 4 + n, ...at(22 + n * 14), r: 5, tall: 18, part: 1 }))]; }) },
   // a teacher and eight pupils, one long snake across the slope. Low enough to jump
   school: { name: 'ski school', len: 560, near: 470, yard: 215, call: 'PIZZA! FRIES!',
     parts: (h, t) => Array.from({ length: 9 }, (_, i) => { const q = t + 1.3 - i * .32; return { i, x: h.x - h.side * (q > 0 ? 205 * Math.cos(q * 1.05) : 205 - q * 120), y: h.y + 40 + Math.max(0, q) * 62, r: i ? 9 : 11, tall: i ? 22 : 40, dir: h.side * (Math.sin(Math.max(0, q) * 1.05) < 0 ? -1 : 1) }; }) },

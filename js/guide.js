@@ -19,6 +19,7 @@ const HOW = {
   groomer: 'Get flattened by the snow groomer, then get caught.',
   cannon: 'Crash into the snow cannon, or into anything else while it blows you sideways. Then get caught.',
   influencer: 'Get knocked over by an influencer or her selfie stick, then get caught.',
+  live: 'Ski or jump into the picture an influencer is sending live. The run ends there.',
   school: 'Crash into the ski school, then get caught.',
   sauna: 'Crash into the sauna club, their hut or their ice hole, then get caught.',
   snowball: 'Get hit in the snowball war, or crash into a fort. Then get caught.',
@@ -44,7 +45,7 @@ export function howTo(e, album = {}, day = dayNumber(), records = {}) {
     const q = STUNTS[e.stunt], n = e.step === 1 ? q.few : q.many, out = [q.how, e.step < 3 ? `Do it ${n} times in one run.` : `Do it ${n} times in one run, and reach the finish at ${m(FINISH)}. Those after the finish count too.`];
     if (ALL.includes(e.stunt)) out.push(when(e.stunt, day)); out.push(records[e.stunt] ? `Your record: ${records[e.stunt]}.` : 'You have not done it yet.'); return out;
   }
-  const out = [HOW[e.cause]], kin = ENDINGS.filter(q => q.cause === e.cause), kind = ALL.includes(e.cause) ? e.cause : e.cause === 'beers' || e.cause === 'togo' ? 'bar' : '';
+  const out = [HOW[e.cause]], kin = ENDINGS.filter(q => q.cause === e.cause), kind = ALL.includes(e.cause) ? e.cause : e.cause === 'live' ? 'influencer' : e.cause === 'beers' || e.cause === 'togo' ? 'bar' : '';
   if (kind) out.push(when(kind, day));
   if (ALL.includes(e.cause) && e.cause !== 'disguise') out.push('It must be the last thing that stopped you.');
   if (e.cause === 'any') out.push(`The chance grows with your album. Right now: ${percent(luck(album))} each run, shared by ${kin.length} lucky photos.`);

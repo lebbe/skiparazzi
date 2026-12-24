@@ -16,7 +16,7 @@ export const STUNTS = {
   pop: { ...rare, name: 'perfect pops', how: 'Let go right at the edge of a ramp.' },
   gap: { ...rare, name: 'crevasses', how: 'Jump over a crevasse.' },
   groomer: { ...rare, name: 'dodged groomers', how: 'Pass close to the snow groomer.' },
-  influencer: { ...rare, name: 'photobombs', how: 'Pass close to an influencer without touching.' },
+  influencer: { ...rare, name: 'dodged live streams', how: 'Pass close to an influencer without getting in the picture.' },
   dog: { ...rare, name: 'licks', how: 'Let the St Bernard catch you.' },
   school: { ...rare, name: 'pupils passed', how: 'Pass close to someone from the ski school without touching.' }
 };

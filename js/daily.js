@@ -4,7 +4,7 @@ export const dayNumber = (d = new Date()) => Math.max(1, Math.floor((Date.UTC(d.
 export const msToNext = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d;
 
 // The game was first called Skiparazzi. The key stays, or everyone would lose their album.
-const KEY = 'skiparazzi', RULES = 8; // raise RULES when scores stop being comparable: today's best starts afresh
+const KEY = 'skiparazzi', RULES = 9; // raise RULES when scores stop being comparable: today's best starts afresh
 export function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
 export function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: play on without saving */ } }
 

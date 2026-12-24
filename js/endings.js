@@ -2,6 +2,7 @@
 import Skier from './skier.js';
 import Paparazzo from './paparazzo.js';
 import * as cast from './cast.js';
+import { starlet } from './starlets.js';
 import { tell, isHim } from './who.js';
 import { INK, shape, flat, line, oval, put, limb, words } from './art.js';
 import { her, him, cave, beanie, skeleton, bat, nisse, troll, steam, party, slope, corduroy, gangWall, pole, VEST, moose, ufo } from './sets.js';
@@ -22,6 +23,7 @@ import pop from './stunts/pop.js';
 import gap from './stunts/gap.js';
 import groomer from './stunts/groomer.js';
 import influencer from './stunts/influencer.js';
+import live from './live.js';
 import dog from './stunts/dog.js';
 
 // id, name, cause (what brought her down), hint (shown until it is found), heads (headlines), draw(c, scene): scene() paints the real place without her.
@@ -142,15 +144,17 @@ const CORE = [
 
   { id: 'photobomb', cause: 'influencer', name: 'Live from the slope', hint: 'She was filming herself.', heads: ['Wait. Who is that behind me?', 'Two million likes, wrong blonde'], draw(c, scene) {
     c.save(); c.translate(500, 500); c.rotate(.07); c.scale(1.1, 1.1); c.translate(-500, -500); scene(); her(c, { ...Skier.POSES.trick, mouth: 'oh', hairUp: 80 }, 670, 760, 560, 16); c.restore();
-    shape(c, 'M-40 1040C40 940 90 900 150 880L190 930L-20 1060Z', '#ff9ac4', 14); put(c, 250, 1190, 4.6, -5, () => cast.person(c, { ...cast.STARLETS[0], arms: [[-90, -60], [50, -80]] }));
+    shape(c, 'M-40 1040C40 940 90 900 150 880L190 930L-20 1060Z', '#d8203c', 14); put(c, 250, 1190, 4.6, -5, () => starlet(c, 0, { arms: [[-90, -60], [50, -80]] }));
     shape(c, 'M40 40H960V150H40Z', '#1c1235', 0); oval(c, 100, 95, 34, 34, '#ff9ac4', 7); c.fillStyle = '#fff'; c.font = '800 44px Nunito,sans-serif'; c.fillText('sparkle.on.snow', 156, 111); shape(c, 'M760 62H930V128H760Z', '#ee1c36', 0); c.fillStyle = '#fff'; c.fillText('LIVE', 795, 111); for (const [x, y, k] of [[900, 860, 2.6], [850, 740, 1.9], [925, 650, 1.5], [870, 570, 1.1]]) cast.heart(c, x, y, k); } },
   { id: 'tangled', cause: 'influencer', name: 'Good hair day', hint: 'That stick is longer than it looks.', heads: ['Stuck in the moment. Literally.', 'New hair accessory goes viral'], draw(c, scene) {
     scene(); her(c, { ...Skier.POSES.pose, gear: 0, hat: 0, heading: 0, mouth: 'grit', head: 9, handLx: -40, handLy: -8, handRx: 60, handRy: -100, hairUp: 26 }, 300, 965, 760); line(c, 'M372 150L735 560', INK, 38); line(c, 'M372 150L735 560', '#ff3fa4', 20); cast.phone(c, 360, 128, 3, -40); shape(c, 'M282 196C296 128 372 110 420 158C452 196 424 236 398 214C372 176 318 178 282 196Z', '#ffd84a', 11); line(c, 'M318 168Q366 142 408 186', '#f0a51c', 9);
-    put(c, 800, 960, 2.7, 9, () => cast.person(c, { ...cast.STARLETS[1], mouth: 'open', arms: [[-30, -148], [-10, -126]], feet: [[-36, 0], [30, 0]], lean: 12 })); for (const [x, y] of [[560, 230], [620, 170], [640, 270]]) line(c, `M${x} ${y}l34 -26`, INK, 13); } },
+    put(c, 800, 960, 2.7, 9, () => starlet(c, 1, { mouth: 'open', arms: [[-30, -148], [-10, -126]], feet: [[-36, 0], [30, 0]], lean: 12 })); for (const [x, y] of [[560, 230], [620, 170], [640, 270]]) line(c, `M${x} ${y}l34 -26`, INK, 13); } },
   { id: 'viral', cause: 'influencer', name: 'Gone viral', hint: 'Someone posted it first.', heads: ['Ten million likes. None of them his.', 'His exclusive lasted four seconds'], draw(c) {
     c.fillStyle = '#bfa6ff'; c.fillRect(0, 0, 1000, 1000); for (let i = 0; i < 26; i++) cast.heart(c, (i * 197) % 1000, (i * i * 41 + i * 73) % 1000, 1 + (i % 4) * .5, i % 2 ? '#ff8ab0' : '#d9c8ff', 0);
     shape(c, 'M250 30H690Q730 30 730 70V930Q730 970 690 970H250Q210 970 210 930V70Q210 30 250 30Z', '#2b2a44', 18); c.save(); c.beginPath(); c.rect(236, 84, 468, 830); c.fillStyle = '#8fd4ff'; c.fill(); c.clip(); flat(c, 'M200 560L360 340L470 500L590 320L760 560V940H200Z', '#dfeaff'); flat(c, 'M200 660Q480 600 760 680V940H200Z', '#fff'); her(c, { ...Skier.POSES.crash, gear: 0, puff: 1, stars: 1, mouth: 'open' }, 470, 800, 560); c.restore();
-    c.fillStyle = '#1c1235'; c.fillRect(236, 818, 468, 96); cast.heart(c, 290, 868, 1.7); words(c, '10,000,000', 338, 890, 62); put(c, 850, 960, 1, 0, () => { him(c, { ...Paparazzo.POSES.pants, bare: 0, hip: 30, hatUp: 4, mouth: 'open', camY: -30 }, 0, 0, 1.75, -1); for (const s of [-1, 1]) shape(c, `M${s * 34} -240C${s * 60} -210 ${s * 58} -180 ${s * 40} -178C${s * 22} -180 ${s * 22} -212 ${s * 34} -240Z`, '#7fd8ff', 7); }); put(c, 110, 965, 1.75, 0, () => cast.person(c, { ...cast.STARLETS[0], arms: [[-56, -80], [54, -190]] })); } },
+    c.fillStyle = '#1c1235'; c.fillRect(236, 818, 468, 96); cast.heart(c, 290, 868, 1.7); words(c, '10,000,000', 338, 890, 62); put(c, 850, 960, 1, 0, () => { him(c, { ...Paparazzo.POSES.pants, bare: 0, hip: 30, hatUp: 4, mouth: 'open', camY: -30 }, 0, 0, 1.75, -1); for (const s of [-1, 1]) shape(c, `M${s * 34} -240C${s * 60} -210 ${s * 58} -180 ${s * 40} -178C${s * 22} -180 ${s * 22} -212 ${s * 34} -240Z`, '#7fd8ff', 7); }); put(c, 110, 965, 1.75, 0, () => starlet(c, 0, { arms: [[-56, -80], [54, -190]] })); } },
+
+  ...live,
 
   { id: 'backrow', cause: 'school', name: 'Back of the class', hint: 'Join the queue.', heads: ['Demoted to the bunny slope', 'New girl is tall for her age'], draw(c) {
     slope(c, 0); line(c, 'M60 690Q200 742 330 712T600 740T900 700', INK, 20); line(c, 'M60 690Q200 742 330 712T600 740T900 700', '#ffe14d', 9); put(c, 105, 900, 2.35, 0, () => cast.teacher(c, { arms: [[-58, -186], [40, -92]] })); [[285, 0], [440, 3], [590, 1]].forEach(([x, i]) => put(c, x, 910 + (i % 2) * 14, 2.35, 0, () => cast.kid(c, i, i, { arms: [[-52, -92], [52, -92]] })));

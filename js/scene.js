@@ -2,7 +2,8 @@
 import Skier from './skier.js';
 import Paparazzo from './paparazzo.js';
 import * as cast from './cast.js';
-import { HAZARDS, WIND, blowing } from './hazards.js';
+import { influencer } from './starlets.js';
+import { HAZARDS, WIND, VIEW, blowing } from './hazards.js';
 import { drawFlag } from './flags.js';
 import { snowwoman, buried } from './snowwoman.js';
 import { FINISH, EDGE, LURK, CRASH, COVER } from './sim.js';
@@ -73,11 +74,17 @@ function drawArch(c, at = FINISH, word = 'KEEP RUNNING') {
   c.beginPath(); c.roundRect(-w - 16, -186, w * 2 + 32, 48, 10); c.stroke(); c.fill(); c.fillStyle = '#fff'; c.font = '30px "Lilita One",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(word, 0, -161); c.restore();
 }
 
+const UP = 38; // how high they hold the phone
+function drawView(c, m, hot) {
+  const w = Math.atan(VIEW.wide), dir = m.a + Math.PI, at = (r, a) => [m.tip.x + Math.cos(a) * r, m.tip.y + Math.sin(a) * r * .5], f = c.createRadialGradient(m.tip.x, m.tip.y, 10, m.tip.x, m.tip.y, VIEW.long);
+  f.addColorStop(0, hot ? 'rgba(238,28,54,.62)' : 'rgba(255,63,164,.5)'); f.addColorStop(1, hot ? 'rgba(238,28,54,.34)' : 'rgba(255,63,164,.2)');
+  c.beginPath(); c.moveTo(m.tip.x, m.tip.y - UP); for (let i = 0; i <= 12; i++) c.lineTo(...at(VIEW.long, dir - w + w * i / 6)); c.closePath(); c.fillStyle = f; c.fill(); c.lineWidth = 3.4; c.strokeStyle = hot ? '#ee1c36' : '#ff3fa4'; c.stroke();
+}
 function drawMover(c, h, m, now, th) {
   blob(c, 0, 2, m.r * 1.7, 5, th.shade); c.scale(K, K);
   if (h.kind === 'boarders') { c.scale(m.dir, 1); cast.boarder(c, m.i, now); }
   if (h.kind === 'groomer') cast.groomer(c, now);
-  if (h.kind === 'influencer') cast.influencer(c, m.i / 4, [(m.tip.x - m.x) / K, (m.tip.y - m.y) / K - 58], now);
+  if (h.kind === 'influencer') influencer(c, m.look, [(m.tip.x - m.x) / K, (m.tip.y - m.y) / K - UP / K], now);
   if (h.kind === 'school') m.i ? cast.kid(c, m.i - 1, now) : cast.teacher(c, { arms: m.dir > 0 ? [[-64, -96], [58, -186]] : [[-58, -186], [64, -96]] });
   if (h.kind === 'sauna') { c.scale(m.dir, 1); cast.sprinter(c, m.i, now); }
   if (h.kind === 'snowball') { c.translate(0, -m.z / K); cast.snowball(c); }
@@ -113,8 +120,8 @@ export function drawScene(c, s, view, opt = {}) {
   (s.course.hazards || []).forEach((h, k) => { if (h.kind !== 'groomer' || h.lesson || s.haz[k] === undefined || h.y > B || h.y + 500 < T) return; const t = s.haz[k], y = h.y + 420 - t * 95; c.strokeStyle = th.track; c.lineWidth = 2.6; c.beginPath(); for (let i = -7; i <= 7; i++) for (let v = 0; v <= 14; v++) { const q = Math.max(0, t - v * .45), x = h.x + Math.sin(q * .9) * 36 * h.side + i * 7.4, yy = h.y + 420 - q * 95; v ? c.lineTo(x, yy + (v === 14 ? 120 : 0)) : c.moveTo(x, y); } c.stroke(); });
   for (const h of s.course.hazards || []) if (h.kind === 'bar' && h.y < B + 40 && h.y + h.len > T - 40) drawDeck(c, h);
 
-  // how far the selfie sticks reach
-  (s.course.hazards || []).forEach((h, k) => { if (big || h.kind !== 'influencer' || s.haz[k] === undefined || h.y > B || h.y + h.len < T) return; for (const m of HAZARDS.influencer.parts(h, s.haz[k])) if (m.tip) { c.lineWidth = 3; c.strokeStyle = '#ff3fa4'; c.setLineDash([8, 8]); c.beginPath(); c.ellipse(m.x, m.y, 92, 46, 0, 0, 7); c.stroke(); c.setLineDash([]); } });
+  // what the influencers have in the picture: the point is at the phone, and it opens out behind them
+  (s.course.hazards || []).forEach((h, k) => { if (big || h.kind !== 'influencer' || s.haz[k] === undefined || h.y > B + 260 || h.y + h.len < T - 200) return; for (const m of HAZARDS.influencer.parts(h, s.haz[k])) if (m.tip) drawView(c, m, s.live === `${k}_${m.i}`); });
 
   // her tracks
   const tr = s.trail; c.strokeStyle = th.track; c.lineWidth = 3.4;

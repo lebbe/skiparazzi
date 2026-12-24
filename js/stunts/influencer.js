@@ -1,6 +1,7 @@
 import Skier from '../skier.js';
 import Paparazzo from '../paparazzo.js';
 import * as cast from '../cast.js';
+import { STARLETS, starlet } from '../starlets.js';
 import { INK, R, shape, flat, line, oval, put, limb, words } from '../art.js';
 import { her, him, slope } from '../sets.js';
 import { isHim } from '../who.js';
@@ -22,7 +23,7 @@ const drop = (c, x, y, k = 1, a = 0, f = '#7fd8ff') => put(c, x, y, k, a, () => 
 // ---- duck face ----
 // Head and shoulders, very close to the lens. 0,0 is the middle of the face.
 function diva(c, i, x, y, k, a) {
-  const s = cast.STARLETS[i], skin = ['#f2b48c', '#f7cba8'][i], hair = [s.hair, '#e2683a'][i], lip = ['#e4174f', '#ff3fa4'][i], fur = ['#ffffff', '#ffe14d'][i];
+  const s = STARLETS[i], skin = ['#f2b48c', '#f7cba8'][i], hair = [s.hair, '#e2683a'][i], lip = ['#e4174f', '#ff3fa4'][i], fur = ['#ffffff', '#ffe14d'][i];
   put(c, x, y, k, a, () => {
     // long hair behind, then the puffy jacket
     shape(c, 'M-112 -40C-134 -168 134 -168 112 -40C128 40 168 90 138 190C100 210 60 180 62 120L-62 120C-60 180 -100 210 -138 190C-168 90 -128 40 -112 -40Z', hair, 13);
@@ -71,7 +72,7 @@ function duckface(c) {
   diva(c, 0, 182, 442, 1.16, 9);
   diva(c, 1, 820, 420, 1.16, -9);
   // one of them holds the phone: an arm straight past the lens
-  limb(c, [[905, 655], [975, 800], [1060, 900]], cast.STARLETS[1].suit, 82, 18);
+  limb(c, [[905, 655], [975, 800], [1060, 900]], STARLETS[1].suit, 82, 18);
   const pose = { gear: 0, heading: 0, lean: -3, hipX: 2, head: 9, look: -.2, mouth: 'oh', handLx: -52, handLy: -14, handRx: 58, handRy: -86, hairUp: 4, hairX: -6 };
   her(c, pose, 492, 1140, 820);
   const [hx, hy] = hand(pose, 1, 492, 1140, 820);
@@ -95,9 +96,9 @@ function duckface(c) {
 // ---- unfollowed ----
 // An influencer on the bench, wailing over the numbers. Feet at x,y.
 function mourner(c, i, x, y, k) {
-  const s = cast.STARLETS[i], side = i ? 1 : -1;
+  const s = STARLETS[i], side = i ? 1 : -1;
   put(c, x, y, k, 0, () => {
-    cast.person(c, { ...s, shades: '', eyes: 0, mouth: 'flat', boot: '#7a35e0', hip: [0, -54], feet: [[-30, 0], [30, 0]], arms: [[-46, -76], [46, -76]] });
+    starlet(c, i, { glasses: 0, mouth: 'flat', boot: '#7a35e0', hip: [0, -54], feet: [[-30, 0], [30, 0]], arms: [[-46, -76], [46, -76]] });
     put(c, 0, -158, 1, 0, () => {
       // shades pushed up, useless now
       shape(c, 'M-24 -31H24Q26 -17 12 -17Q3 -17 0 -23Q-3 -17 -12 -17Q-26 -17 -24 -31Z', s.shades, 5);
@@ -161,7 +162,7 @@ function unfollowed(c) {
 
 // ---- ring light ----
 function helper(c, i, x, y, k, o) {
-  put(c, x, y, k, 0, () => cast.person(c, { ...cast.STARLETS[i], shades: '', mouth: 'open', boot: '#3b3a55', ...o }));
+  put(c, x, y, k, 0, () => starlet(c, i, { glasses: 0, mouth: 'open', boot: '#3b3a55', ...o }));
 }
 const sweat = (c, x, y, s) => { drop(c, x + s * 76, y - 14, 1.3, -s * 25); drop(c, x + s * 92, y + 32, .95, -s * 40); drop(c, x - s * 70, y - 24, .8, s * 30); };
 const earmuffs = (c, x, y, k, f) => put(c, x, y, k, 0, () => { line(c, 'M-30 -4C-36 -46 36 -46 30 -4', INK, 12); line(c, 'M-30 -4C-36 -46 36 -46 30 -4', '#ffffff', 5); for (const q of [-1, 1]) oval(c, q * 29, 0, 10, 13, f, 6); });

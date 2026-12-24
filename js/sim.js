@@ -1,5 +1,5 @@
 // The rules. No drawing and no clock here: step() advances exactly 1/60 s, so a run is the same on every phone.
-import { HAZARDS, WIND, blowing } from './hazards.js';
+import { HAZARDS, WIND, blowing, filmed } from './hazards.js';
 import { restart } from './tutorial.js';
 
 export const DT = 1 / 60, FINISH = 20000, EDGE = 300;
@@ -118,7 +118,8 @@ export function step(s, input) {
         else crash(s, 'crash', h.kind === 'groomer' ? s.y + 4 : s.y + 26, null, h.kind);
         break;
       }
-      const id = `h${k}_${m.i}`; if (!s[id] && s.y > m.y && s.mode !== 'crash') { s[id] = 1; if (!m.part && dx < m.r + 40 && s.safe <= 0 && (s.mode === 'ski' || s.mode === 'air')) award(s, 'dodge', 100, H.call, h.kind); }
+      if (m.tip && s.safe <= 0 && (s.mode === 'ski' || s.mode === 'air') && filmed(m, s.x, s.y)) { s.felled = 'live'; s.live = `${k}_${m.i}`; return caught(s, 'live'); } // on the air: a jump does not help
+      const id = `h${k}_${m.i}`; if (!s[id] && s.y > m.y && s.mode !== 'crash') { s[id] = 1; if (!m.part && dx < m.r + (H.pass || 40) && s.safe <= 0 && (s.mode === 'ski' || s.mode === 'air')) award(s, 'dodge', 100, H.call, h.kind); }
     }
   }
   if (s.dog && !s.dog.done) {
