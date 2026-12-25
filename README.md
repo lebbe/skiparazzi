@@ -19,7 +19,20 @@ Add `?debug` to the address to reach the running game as `window.skiparazzi` in 
 
 ## Deploy
 
-Upload the folder to any static host, served over HTTPS. Sharing the photo as a file needs HTTPS. The address printed on the Polaroid is set in `js/share.js` (`HOME`), and in the `og:image` tag in `index.html`.
+Upload the folder to any static host, served over HTTPS. Sharing the photo as a file needs HTTPS. The address printed on the Polaroid is set in `js/move.js` (`HOME`), and in the `og:image` tag in `index.html`.
+
+### skiparazzi.blurt.trade
+
+`*.blurt.trade` points at the blurt.trade server. `deploy/setup.sh` puts a game on it, next to the app: nginx serves the files, and a timer fetches the newest version every five minutes. Run this on the server, once:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/lebbe/skiparazzi/main/deploy/setup.sh -o setup.sh
+sudo bash setup.sh
+```
+
+The next game that is only static files can use the same script. This serves it at `othergame.blurt.trade`: `sudo bash setup.sh othergame https://github.com/lebbe/othergame`
+
+Keep GitHub Pages on, without a custom domain. As soon as the new address answers, the old one sends its players there with their album (`js/move.js`). With a custom domain, GitHub redirects before the game can hand over anything. Anything new that is kept in the store must be added to `merge` in `js/move.js`, or it stays behind.
 
 For every release, raise the version in both `package.json` and `js/version.js`. Players on an older copy then get an update button.
 
@@ -49,6 +62,7 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/daily.js` | Day number, attempts, best score and streak. |
 | `js/sound.js` | Synthesised sound effects and a eurodance tune. |
 | `js/christmas.js`, `christmas/` | The Christmas link: its own page and share image, and hats in December. |
+| `js/move.js` | Hands the album over from the old address to the new one. |
 | `js/version.js` | The version shown on screen, and the update button. |
 | `js/main.js` | Touch input, game loop and screens. |
 

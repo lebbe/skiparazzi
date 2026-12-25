@@ -13,13 +13,15 @@ import { tell, isHim, setWho, other, onSwitch, portrait } from './who.js';
 import Skier from './skier.js';
 import { remember, rivals } from './flags.js';
 import { arrived, season } from './christmas.js';
+import { arrive, leave } from './move.js';
 import { christmasURL, fonts, details, polaroid, show, share, shareLabel, holdTip, text, link, siteURL, challenge } from './share.js';
 
+const moved = arrive(load(), save); // first of all: it puts back what the link carried, such as #christmas
 Skier.star.hat = arrived(); // before anything is drawn
 const $ = id => document.getElementById(id), stage = $('stage'), cv = $('view'), ctx = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, num = n => Math.floor(n).toLocaleString('en-US');
 const WIDE = 390, HIGH = .32; // world units across the screen, and how far down it she stands
-let day, course, store = load(), s, fx = new Effects(), state = 'start', W = 1, H = 1, scale = 1, cx = 0, cy = 0;
+let day, course, store = moved, s, fx = new Effects(), state = 'start', W = 1, H = 1, scale = 1, cx = 0, cy = 0;
 let last = 0, acc = 0, forced = null, caughtT = 0, shake = 0, glare = 0, camX = 0, photo = null, endAt = 0;
 const input = { aim: 0, jump: false };
 const COUNTED = new Set(FOR_STUNTS.map(e => e.stunt)); // the stunts there are photos for
@@ -254,4 +256,5 @@ stage.classList.toggle('first', lesson !== null); stage.classList.toggle('choosi
 fonts(); /* have them ready long before the first photo */ headline(); if (history.state) history.replaceState(null, '');
 addEventListener('hashchange', () => { if (state === 'start' && lesson === null) { reset(); headline(); place(); } }); // a friend's link, opened while the game is open
 new ResizeObserver(resize).observe(stage); resize(); new ResizeObserver(place).observe($('her')); place(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
+leave(() => store, () => state === 'start' && !$('start').hidden && $('gallery').hidden);
 if (new URLSearchParams(location.search).has('debug')) window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, get fx() { return fx; }, input, get state() { return state; } };
