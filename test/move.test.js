@@ -1,7 +1,8 @@
 // The album must survive the move to a new address
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { merge, pack, unpack, parcel } from '../js/move.js';
+import { merge, pack, unpack, parcel, arrive, COLOURS } from '../js/move.js';
+import { RULES, today, dayNumber } from '../js/daily.js';
 
 const old = { day: 3, rules: 8, tries: 4, best: 900, bestTry: 2, allTime: 1200, streak: 3, learned: true, ring: true, who: 'him', sound: 'fx', lastPhoto: 'snow', stunts: { near: 7, dog: 2 }, marks: { last: { x: -40, y: 900, score: 5 }, far: { x: 3, y: 5000, score: 900 } },
   album: { plain: { day: 2, score: 900, m: 200, tries: 1, stars: 3, of: 40, on: '2026-12-23', head: 'Après-ski! 🍺', x: -12, y: 2000 }, snow: { score: 100 } } };
@@ -36,4 +37,26 @@ test('everything the game keeps is known to the move', async () => {
   for (const f of await readdir(dir)) if (f.endsWith('.js') && f !== 'move.js') for (const m of (await readFile(new URL(f, dir), 'utf8')).matchAll(/\bstore\.([a-zA-Z]+)/g)) keys.add(m[1]);
   keys.delete('muted'); // follows from sound
   assert.ok(keys.size > 10); for (const k of keys) assert.match(move, new RegExp(`\\b${k}\\b`), `${k} would be left behind`);
+});
+test('only colours that exist are taken in', async () => {
+  globalThis.Path2D ??= class { addPath() {} }; const { THEMES } = await import('../js/scene.js'); assert.equal(COLOURS, THEMES.length);
+  const themeOf = theme => merge({}, { album: { plain: { theme } } }).album.plain.theme;
+  for (let i = 0; i < THEMES.length; i++) assert.equal(themeOf(i), i); for (const bad of [THEMES.length, -1, 1.5, 'dusk', 'length', null]) assert.equal(themeOf(bad), undefined);
+});
+test('a photo with no points fills an entry that is only a name', () => assert.deepEqual(merge({ found: ['plain'] }, { album: { plain: { score: 0, head: 'Oops' } } }).album.plain, { score: 0, head: 'Oops' }));
+test('scores under the newest rules survive, whichever side has them', () => {
+  const day = dayNumber(), good = { day, rules: RULES, tries: 2, best: 700, bestTry: 1, allTime: 800, streak: 1 }, stale = { ...good, rules: RULES - 1, best: 9000, allTime: 9000 };
+  for (const [a, b] of [[good, stale], [stale, good], [{ ...good, day: day - 1 }, stale], [stale, { ...good, day: day - 1 }]]) assert.equal(today(merge(a, b), day).allTime, 800);
+  for (const [a, b] of [[good, stale], [stale, good]]) assert.equal(today(merge(a, b), day).best, 700);
+  for (const odd of [{ day: 1e6, rules: RULES }, { day, rules: RULES + 1 }]) assert.equal(today(merge(good, { ...stale, ...odd }), day).best, 700); // made up
+});
+test('an unfinished tutorial stays unfinished', () => {
+  assert.equal(merge({}, { learned: false, album: { plain: {} } }).learned, false); assert.equal(merge({ learned: true }, { learned: false }).learned, true); assert.equal(merge({ learned: false }, { learned: true }).learned, true);
+});
+test('a broken link never stops the game, and the address is tidied anyway', () => {
+  const keep = { learned: true, album: { plain: { score: 3 } } }, open = o => { let at; globalThis.location = { hash: parcel(o, '#christmas'), pathname: '/', search: '' }; globalThis.history = { state: null, replaceState: (s, t, u) => { at = u; } }; const r = arrive(structuredClone(keep), () => {}); assert.equal(at, '/#christmas'); return r; };
+  try {
+    const junk = [{ toString: 0 }, [], [null], 'x', -1, null, true, { x: { y: 0 } }];
+    for (const j of junk) for (const o of [{ album: j }, { found: j }, { found: [j] }, { marks: j }, { marks: { far: j, last: j } }, { stunts: j }, { day: j, rules: j, who: j, sound: j, lastPhoto: j, learned: j }, ...['on', 'theme', 'head', 'score', 'x', 'y'].map(k => ({ album: { plain: { [k]: j } } }))]) assert.equal(open(o).album.plain.score, 3, JSON.stringify(o));
+  } finally { delete globalThis.location; delete globalThis.history; }
 });
