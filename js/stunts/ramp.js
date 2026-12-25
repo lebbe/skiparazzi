@@ -109,14 +109,12 @@ function grip(c) {
   for (const y of [-17, 0, 17]) line(c, `M-15 ${y}h9`, INK, 5);
   for (const [x, y] of [[17, -28], [21, -11], [19, 7], [13, 24]]) line(c, `M${x - 3} ${y}h4`, '#ffd9bf', 5);
 }
-// Pointing to the right. One outline for the whole hand: the first finger on top, three curled in below it, and the thumb resting above.
+// Pointing to the right. One outline for the whole hand: the first finger on top, and three curled in below it. The thumb is out of sight, behind.
 function pointer(c) {
-  shape(c, 'M-4 -20C0 -38 14 -50 30 -52C44 -53 48 -40 38 -35C30 -31 26 -26 24 -16Z', SKIN, 11); line(c, 'M20 -40Q26 -44 33 -44', '#ffd9bf', 5);
-  shape(c, 'M-16 -20C-4 -24 8 -31 24 -31H98Q111 -30 111 -19Q111 -7 98 -7H63C72 -5 73 7 65 10C72 13 71 25 62 27C67 32 62 43 51 43H16C2 42 -8 34 -16 24Z', SKIN, 11);
-  flat(c, 'M2 -22L22 -27L20 -12L4 -12Z', SKIN); // the thumb grows out of the hand
+  shape(c, 'M-16 -20C-4 -25 10 -29 26 -28L102 -25Q110 -24 110 -17.500Q110 -10 102 -10L63 -7C72 -5 73 7 65 10C72 13 71 25 62 27C67 32 62 43 51 43H16C2 42 -8 34 -16 24Z', SKIN, 11);
   flat(c, 'M-14 14C-4 28 6 34 20 35H60Q58 40 50 40H16C4 40 -6 32 -14 22Z', '#e0986f');
   line(c, 'M66 -7H40C28 -6 28 9 40 10H65M40 10C27 11 27 26 39 27H62M39 27C29 28 28 37 34 41', INK, 5.5);
-  line(c, 'M92 -23h8', '#ffd9bf', 6); line(c, 'M46 -1h9M46 16h9', '#ffd9bf', 4.5);
+  line(c, 'M94 -20h7', '#ffd9bf', 4.5); line(c, 'M46 -1h9M46 16h9', '#ffd9bf', 4.5);
 }
 function controller(c) {
   // the arm with the coffee, behind him
