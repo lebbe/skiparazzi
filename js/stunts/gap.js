@@ -187,16 +187,16 @@ function train(c) {
   shape(c, 'M906 394H1040V722H906Z', '#5b7ae8', 11); shape(c, 'M924 418H1020V560H924Z', '#bdf0ff', 9); line(c, 'M973 394V722', INK, 8);
 }
 function station(c) {
-  c.fillStyle = '#1a1b58'; c.fillRect(0, 0, 1000, 1000);
-  // the strip of sky far above
-  shape(c, 'M230 -20H800L720 46L760 70L600 92L520 60L420 96L300 62Z', '#8fd4ff', 12); for (const [x, y] of [[420, 26], [640, 40]]) oval(c, x, y, 34, 14, '#ffffff', 0);
-  // tiled ice wall
-  const wall = 'M-20 120Q120 60 300 110T640 96T1020 110V780H-20Z';
+  // underground: a panelled ceiling with strip lights, and a wall of ice tiles below it
+  c.fillStyle = '#34478f'; c.fillRect(0, 0, 1000, 1000);
+  flat(c, 'M0 0H1000V26H0Z', '#2a3a7c'); for (let x = 60; x < 1000; x += 176) line(c, `M${x} 0V96`, '#22306a', 6);
+  for (const x of [236, 764]) { flat(c, `M${x - 118} 96L${x - 170} 140H${x + 170}L${x + 118} 96Z`, '#ffffff'); c.beginPath(); c.roundRect(x - 118, 38, 236, 34, 17); c.lineWidth = 11; c.strokeStyle = INK; c.stroke(); c.fillStyle = '#fff6c9'; c.fill(); line(c, `M${x - 98} 50H${x + 60}`, '#ffffff', 7); }
+  const wall = 'M-20 104H1020V780H-20Z';
   shape(c, wall, '#8fd0ee', 14);
   c.save(); c.clip(new Path2D(wall));
   for (let r = 0; r < 12; r++) for (let i = -1; i < 12; i++) { const x = i * 96 + (r % 2) * 48, y = 76 + r * 62; flat(c, `M${x + 5} ${y + 5}h86v52h-86Z`, ['#b4e4f8', '#a6dcf5', '#c4ecfb'][(i * 7 + r * 5 + 21) % 3]); line(c, `M${x + 14} ${y + 16}h22`, '#ffffff', 7); }
   flat(c, 'M-20 270H1020V306H-20Z', '#3456d8'); flat(c, 'M-20 306H1020V318H-20Z', '#ee1c36');
-  c.restore();
+  c.restore(); shape(c, 'M-20 92H1020V114H-20Z', '#c5cbe0', 11);
   for (const [x, w, h] of [[24, 26, 100], [92, 16, 56], [330, 17, 52], [372, 24, 92], [624, 16, 46], [848, 18, 60], [914, 30, 116], [980, 20, 72]]) icicle(c, x, 106, w, h);
   // the clock, hung from the wall
   line(c, 'M506 100V150', INK, 16); oval(c, 506, 206, 68, 68, '#ffcf3f', 12); oval(c, 506, 206, 52, 52, '#ffffff', 7);
@@ -206,14 +206,13 @@ function station(c) {
   // the station sign: a snowy round badge
   line(c, 'M108 100V150M232 100V150', INK, 11);
   oval(c, 170, 232, 122, 122, '#ffe14d', 14); oval(c, 170, 232, 101, 101, '#5b2a86', 8);
-  shape(c, 'M106 176H150L140 198L126 188L118 196Z', '#ffffff', 6); shape(c, 'M234 176H190L200 198L214 188L222 196Z', '#ffffff', 6); c.setLineDash([10, 11]); line(c, 'M130 166Q170 122 210 166', '#ffffff', 7); c.setLineDash([]);
-  c.textAlign = 'center'; words(c, 'THE', 170, 242, 52, '#ffffff'); words(c, 'GAP', 170, 306, 72, '#ffe14d'); c.textAlign = 'left';
+  c.textAlign = 'center'; words(c, 'MIND', 170, 212, 66, '#ffffff'); words(c, 'THE', 170, 252, 40, '#ffffff'); words(c, 'GAP', 170, 312, 66, '#ffe14d'); c.textAlign = 'left';
   // the platform
   shape(c, 'M-20 752H1020V1040H-20Z', '#c9d4ea', 13); flat(c, 'M0 760H1000V784H0Z', '#8b92b5');
   for (const x of [80, 260, 440, 620, 800, 980]) line(c, `M${x} 788L${x + (x - 500) * .25} 900`, '#aab6d6', 7);
   line(c, 'M0 840H1000', '#aab6d6', 7);
   shape(c, 'M-20 912H1020V1020H-20Z', '#ffd23c', 11); line(c, 'M0 926H1000', '#ffffff', 10);
-  c.textAlign = 'center'; words(c, 'MIND THE GAP', 395, 981, 62, '#ffffff'); c.textAlign = 'left';
+  for (let x = 22; x < 1000; x += 44) for (const y of [951, 979]) oval(c, x + (y > 960 ? 22 : 0), y, 8, 6, '#e0a21a', 0);
   // the bench and its passenger
   shadow(c, 822, 892, 172, 24);
   for (const x of [686, 950]) { line(c, `M${x} 700V886`, INK, 24); line(c, `M${x} 700V886`, '#6b6a8c', 11); }
