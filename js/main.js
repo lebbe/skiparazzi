@@ -3,7 +3,7 @@ import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD, HEAT } from '.
 import { drawScene, Effects } from './scene.js';
 import { dayNumber, msToNext, load, save, today, record, albumOf } from './daily.js';
 import { ENDINGS, FOR_STUNTS, pick, TOTAL } from './endings.js';
-import { tally, best as bestStunts } from './stunts.js';
+import { tally, bill, best as bestStunts } from './stunts.js';
 import { HAZARDS } from './hazards.js';
 import { withLesson, say, TOP, JUMP } from './tutorial.js';
 import * as gallery from './album.js';
@@ -71,6 +71,7 @@ stage.addEventListener('contextmenu', e => { if (!e.target.closest('#photo,#big 
 const keys = {};
 addEventListener('keydown', e => {
   if (gallery.isOpen()) return;
+  if (!$('bill').hidden) { if (e.key === 'Escape') history.back(); return; }
   if (e.key === 'Escape') { if (menuOpen()) history.back(); else openMenu(); return; }
   if (menuOpen()) return;
   if (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return;
@@ -115,6 +116,7 @@ $('menu').onclick = e => { const b = e.target.closest('button'); if (b) MENU[b.d
 $('stop').onclick = openMenu;
 $('home').onclick = () => back(1, home);
 addEventListener('popstate', e => {
+  if (!$('bill').hidden) { $('bill').hidden = true; return; }
   if (then) { const act = then; then = null; $('menu').hidden = true; act(); return; }
   if (e.state?.menu || e.state?.album) return; // something on top was closed
   if (menuOpen()) { $('menu').hidden = true; $('pause').hidden = false; if (e.state?.play) return; }
@@ -138,7 +140,7 @@ const buzz = p => { if (!calm && !store.muted) navigator.vibrate?.(p); };
 function react(e) {
   sound.play(e);
   const big = { ramp: 1, pop: 1, finish: 1, blur: 1, dog: 1, all: 1 }[e.type];
-  if (e.pts) { if (e.type === 'star') fx.sparks(e.x, e.y - e.z - 12); else if (e.type !== 'all' || !fx.sparks(e.x, e.y - 30)) fx.word(`${e.label}${COUNTED.has(e.stunt) ? ` ${tally(e.stunt, e.n)}` : ''} +${num(e.pts)}`, 0, 0, big ? '#ffe14d' : '#ffffff', big ? 25 : 20); }
+  if (e.pts) { if (e.type === 'star') fx.sparks(e.x, e.y - e.z - 12); else if (e.type !== 'all' || !fx.sparks(e.x, e.y - 30)) fx.word([e.label, COUNTED.has(e.stunt) && tally(e.stunt, e.n, albumOf(store)), `+${num(e.pts)}`].filter(Boolean).join(' '), 0, 0, big ? '#ffe14d' : '#ffffff', big ? 25 : 20); }
   if (e.type === 'land') { fx.snow(e.x, e.y, e.big ? 16 : 7, e.big ? 130 : 80); if (e.big) shake = .5; }
   if (e.type === 'hop' || e.type === 'ramp' || e.type === 'pop') fx.snow(e.x, e.y, 6);
   if (e.type === 'hooked') { fx.word('GOING UP!', 0, 0, '#ff8d92', 25); fx.snow(e.x, e.y, 12); shake = .7; buzz(50); }
@@ -163,6 +165,7 @@ async function finish() {
   $('album').textContent = `${fresh && (ending.rare || ending.bonus && !ending.stunt) ? 'Rare photo! ' : fresh ? 'New photo! ' : ''}${tell(ending.name)}. See all ${count} of ${TOTAL}`; $('photo').alt = `Polaroid of the skier: ${tell(ending.name)}. ${num(score)} points, ${num(metres(run))} metres${tries ? `, try ${tries}` : ''}.`;
   const dare = challenge()?.score || 0, v = $('verdict'); v.children[0].textContent = dare && score > dare ? `You beat your friend's ${num(dare)}!` : best ? (old ? 'New best today!' : 'First score of the day!') : `${num(store.best - score)} short of your best`;
   v.children[1].textContent = dare && score <= dare ? `Friend: ${num(dare)}. Your best: ${num(store.best)}.` : best && old ? `Up from ${num(old)}` : `Best today: ${num(store.best)} on try ${store.bestTry}`;
+  $('tricks').hidden = missed || !Object.keys(run.sums).length;
   if (missed) { v.children[0].textContent = 'So close to the start!'; v.children[1].textContent = 'Let go just before the edge'; }
   setTimeout(() => { if (s !== run) return; state = 'end'; endAt = performance.now(); $('share').textContent = shareLabel; $('end').hidden = false; $('version').hidden = false; albumButton(); clock(); check(); }, 1300);
 }
@@ -171,6 +174,14 @@ function headline() { // what the start screen says about today
   $('today').textContent = `Today: ${course.today.map(k => HAZARDS[k].name).join(', ')}`;
   $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
 }
+// What the points came from, on the end screen
+$('tricks').onclick = () => {
+  const { rows, way, plain, total } = bill(s), line = (tag, cells) => { const tr = document.createElement('tr'); cells.forEach((t, i) => { const q = document.createElement(i ? tag : 'th'); q.textContent = t; tr.append(q); }); return tr; };
+  $('bill').querySelector('thead').replaceChildren(line('th', ['', 'Times', 'Points', 'Multiplied']));
+  $('bill').querySelector('tbody').replaceChildren(...rows.map(r => line('td', [r.name, num(r.n), num(r.pts), num(r.all)])), line('td', ['Distance', `${num(metres(s))} m`, num(way), num(way)]));
+  $('bill').querySelector('tfoot').replaceChildren(line('td', ['Total', '', num(plain), num(total)])); $('bill').hidden = false; $('bill').scrollTop = 0; history.pushState({ play: 1, bill: 1 }, '');
+};
+$('bill').onclick = e => { if (e.target === $('bill') || e.target.closest('button')) history.back(); };
 function clock() { if (state !== 'end') return; const m = msToNext(), p = n => String(Math.floor(n)).padStart(2, '0'); $('next').textContent = `Course #${day}${store.streak > 1 ? `, day ${store.streak} in a row` : ''}. Next one in ${p(m / 36e5)}:${p(m / 6e4 % 60)}:${p(m / 1e3 % 60)}`; }
 setInterval(clock, 1000);
 const albumButton = () => { $('open').textContent = `Photo album ${Object.keys(albumOf(store)).length}/${TOTAL}`; };

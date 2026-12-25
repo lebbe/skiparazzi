@@ -23,5 +23,13 @@ export const STUNTS = {
 };
 export const stepsOf = (k, n, finished) => { const q = STUNTS[k]; return n < q.few ? 0 : n < q.many ? 1 : finished ? 3 : 2; };
 // The count to show while skiing: how many so far, and the next goal while there is one
-export const tally = (k, n) => { const { few, many } = STUNTS[k]; return n <= few ? `${n}/${few}` : n <= many ? `${n}/${many}` : String(n); };
+// The count that goes with the points while skiing: how far it is to the next photo she lacks. Nothing when she has them all, or has done enough.
+export function tally(k, n, album = {}) {
+  const { few, many } = STUNTS[k], lacks = i => !album[k + i]; return lacks(1) && n <= few ? `${n}/${few}` : (lacks(2) || lacks(3)) && n <= many ? `${n}/${many}` : '';
+}
+// How the points of a run add up: every trick with its count, its points, and its points with the multiplier. The rest is distance.
+export function bill(s) {
+  const say = t => t.toLowerCase().replace(/!$/, '').replace(/(^|! )(.)/g, (m, a, b) => a + b.toUpperCase()), rows = Object.entries(s.sums).map(([k, t]) => ({ name: say(k), ...t })).sort((a, b) => b.all - a.all), total = Math.floor(s.score), way = total - rows.reduce((a, r) => a + r.all, 0);
+  return { rows, way, plain: rows.reduce((a, r) => a + r.pts, 0) + way, total };
+}
 export function best(store, s) { const b = store.stunts ||= {}; for (const k in s.did) b[k] = Math.max(b[k] || 0, s.did[k]); }
