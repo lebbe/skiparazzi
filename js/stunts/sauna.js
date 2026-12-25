@@ -2,7 +2,7 @@ import Skier from '../skier.js';
 import * as cast from '../cast.js';
 import { isHim } from '../who.js';
 import { INK, R, shape, flat, line, oval, put, limb, words } from '../art.js';
-import { her, slope } from '../sets.js';
+import { fist, her, slope } from '../sets.js';
 
 const SKIN = ['#f6b9a0', '#c98a5e', '#f2b48c', '#8d5a3c'];
 const shadow = (c, x, y, rx, ry = rx * .18) => oval(c, x, y, rx, ry, '#1c123526', 0);
@@ -16,7 +16,6 @@ function hand(pose, side, x, y, h) {
   return [x + (x0 + dx * q) * h / 237, y + (y0 + dy * q) * h / 237];
 }
 // a gloved fist closed round whatever was drawn after her
-const grip = (c, [x, y], k, a = 0) => put(c, x, y, k, a, () => { oval(c, 0, 0, 10, 10, '#ee1c36', 4); line(c, 'M-4 -4q6 -3 10 1M-5 2q6 -2 11 1', INK, 2.2); });
 
 const cheeks = (c, x, y, d = 17) => { for (const s of [-1, 1]) oval(c, x + s * d, y, 8, 5.5, '#ff5a6e', 0); };
 // A sauna regular on his feet, towel well wrapped. About 200 tall, feet at 0,0.
@@ -81,7 +80,7 @@ function snatcher(c) {
     for (let i = 0; i < 7; i++) line(c, `M${-386 + i * 4} ${-166 + i * 17}l-26 ${4 + i % 2 * 5}`, INK, 6);
     line(c, isHim() ? 'M-440 -46q30 22 70 18' : 'M-420 -221q40 -30 90 -24M-440 -46q30 22 70 18', '#ffffff', 10);
   });
-  grip(c, [x, y], 650 / 237 * 1.05, 10);
+  fist(c, x, y, 650 / 237 * .84, 80);
 }
 
 // ---- laundry day ----
@@ -167,9 +166,9 @@ function laundry(c) {
   const pose = { gear: 0, heading: 0, hip: 106, hipX: 4, lean: -5, head: 6, look: -.3, handLx: -84, handLy: -108, handRx: 34, handRy: 2, mouth: 'smile', hairX: 6, stance: 19 };
   her(c, pose, 836, 950, 640);
   const h = hand(pose, -1, 836, 950, 640);
-  peg(c, h[0] - 22, h[1] - 16, -34); grip(c, h, 640 / 237, -30);
+  peg(c, h[0] - 22, h[1] - 16, -34); fist(c, h[0], h[1], 640 / 237 * .84, 10, 1);
   // a basket at the feet, one spare peg in the other hand
-  const r = hand(pose, 1, 836, 950, 640); peg(c, r[0] + 4, r[1] + 18, 14); grip(c, r, 640 / 237, 20);
+  const r = hand(pose, 1, 836, 950, 640); peg(c, r[0] + 4, r[1] + 18, 14); fist(c, r[0], r[1], 640 / 237 * .84, 14, -1);
 }
 
 // ---- honorary member ----
@@ -247,7 +246,7 @@ function honorary(c) {
     for (const [x, y, a] of [[-48, -108, -50], [-30, -100, -30], [-54, -136, -40], [-30, -156, -20], [-6, -176, -6], [16, -170, 14], [38, -148, 30], [56, -120, 50], [34, -102, 40], [-14, -134, -10], [14, -130, 12], [0, -100, 0], [-2, -156, 0]]) put(c, x, y, 1, a, () => { shape(c, 'M0 -24C20 -12 17 14 0 24C-17 14 -20 -12 0 -24Z', '#59b35a', 7); line(c, 'M0 -14V18', '#2f8f5a', 4); });
     shape(c, 'M-15 -58H15V-40H-15Z', '#ee1c36', 7);
   });
-  grip(c, h, k, 16);
+  fist(c, h[0], h[1], k * .84, 16, -1, undefined, undefined, undefined, isHim() ? 76 : 10);
   for (const [x, y, r] of [[322, 500, 24], [668, 610, 18], [312, 720, 15], [800, 380, 20]]) put(c, x, y, 1, 0, () => shape(c, `M0 ${-r}Q${r * .18} ${-r * .18} ${r} 0Q${r * .18} ${r * .18} 0 ${r}Q${-r * .18} ${r * .18} ${-r} 0Q${-r * .18} ${-r * .18} 0 ${-r}Z`, '#fff29a', 6));
 }
 

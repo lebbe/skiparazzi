@@ -5,7 +5,7 @@ import * as cast from './cast.js';
 import { starlet } from './starlets.js';
 import { tell, isHim } from './who.js';
 import { INK, shape, flat, line, oval, put, limb, words } from './art.js';
-import { hand, her, him, cave, beanie, skeleton, bat, nisse, troll, steam, party, slope, corduroy, gangWall, pole, VEST, moose, ufo } from './sets.js';
+import { fist, hand, her, him, cave, beanie, skeleton, bat, nisse, troll, steam, party, slope, corduroy, gangWall, pole, VEST, moose, ufo } from './sets.js';
 import { STUNTS, stepsOf } from './stunts.js';
 import near from './stunts/near.js';
 import tree from './stunts/tree.js';
@@ -105,7 +105,7 @@ const CORE = [
     scene(); [[660, 700, 1.15, 3], [770, 745, 1.3, 2], [560, 790, 1.45, 4], [870, 850, 1.65, 1], [660, 920, 1.85, 0]].forEach(([x, y, k, i]) => put(c, x, y, k, 0, () => { cast.person(c, { ...cast.TOURISTS[i], arms: [[-26, -148], [26, -148]], mouth: 'smile' }); cast.camera(c, 0, -160, .8, i === 3 ? .7 : 0); }));
     // she holds the umbrella: the stick goes through her fist, with the glove round it
     const pose = { ...Skier.POSES.pose, gear: 0, mouth: 'open', handRx: 62, handRy: -118, heading: 0, look: .6 }, [hx, hy] = hand(pose, 1, 250, 970, 700); her(c, pose, 250, 970, 700);
-    put(c, hx, hy, .95, 7, () => { c.translate(0, -180); line(c, 'M0 0V244', INK, 22); line(c, 'M0 0V244', '#e8bd86', 10); shape(c, 'M-170 10C-160 -150 160 -150 170 10Q120 -26 85 10Q42 -26 0 10Q-42 -26 -85 10Q-120 -26 -170 10Z', '#ff3fa4', 14); flat(c, 'M-85 10C-80 -60 -40 -100 0 -110C40 -100 80 -60 85 10Q42 -26 0 10Q-42 -26 -85 10Z', '#ffe14d'); }); put(c, hx, hy, 700 / 237, 7, () => { oval(c, 0, 0, 9.4, 9.4, '#ee1c36', 3.6); line(c, 'M-5 -3q6 -3 10 0M-5 3q6 -2 10 1', INK, 1.8); }); } },
+    put(c, hx, hy, .95, 7, () => { c.translate(0, -180); line(c, isHim() ? 'M0 0V196' : 'M0 0V244', INK, 22); line(c, isHim() ? 'M0 0V196' : 'M0 0V244', '#e8bd86', 10); shape(c, 'M-170 10C-160 -150 160 -150 170 10Q120 -26 85 10Q42 -26 0 10Q-42 -26 -85 10Q-120 -26 -170 10Z', '#ff3fa4', 14); flat(c, 'M-85 10C-80 -60 -40 -100 0 -110C40 -100 80 -60 85 10Q42 -26 0 10Q-42 -26 -85 10Z', '#ffe14d'); }); fist(c, hx, hy, 700 / 237 * .84, 7, -1, undefined, undefined, undefined, isHim() ? 82 : 40); } },
 
   { id: 'backwards', cause: 'hooks', name: 'Wrong way up', hint: 'Up is also a direction.', heads: ['Fastest ascent ever recorded', 'Lift pass not included'], draw(c) {
     slope(c); put(c, 640, 640, 2.7, -30, () => cast.hook(c)); him(c, { ...Paparazzo.POSES.snap, flash: 0 }, 100, 975, 1.2); her(c, { ...Skier.POSES.crash, puff: 0, stars: 0, gear: 1, skiL: -14, skiR: 20, pitchL: 30, pitchR: 20, hairUp: 70, mouth: 'open', handLx: -66, handLy: -110, handRx: 64, handRy: -100 }, 520, 700, 620, -30); for (const [x, y] of [[230, 850], [320, 790], [290, 930], [215, 770]]) oval(c, x, y, 24 + x % 17, 20 + x % 13, '#fff', 9); } },

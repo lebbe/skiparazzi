@@ -14,6 +14,14 @@ export function hand(pose, side, x, y, h) {
   const dx = p.hipX + (side < 0 ? p.handLx : p.handRx) - x0, dy = -p.hip + (side < 0 ? p.handLy : p.handRy) - y0, q = Math.min(1, 76 / Math.hypot(dx, dy));
   return [x + (x0 + dx * q) * h / 237, y + (y0 + dy * q) * h / 237];
 }
+// A hand closed round something: the back of it towards the arm, four fingers across the front. The thing held runs up and down;
+// turn it with a. side: which way the arm is, 1 is right. cuff: how far the arm is turned down from that. About 28 across.
+export const fist = (c, x, y, k, a = 0, side = 1, f = '#ee1c36', light = '#ff8d92', w = 4.4, cuff = f === '#ee1c36' ? 0 : null) => put(c, x, y, k, a, () => {
+  const back = 'M0 -12.500C9 -14.500 15 -8 15 0C15 8 9 14.500 0 12.500Z', tips = [[-11, -9.6], [-13.5, -3.2], [-13, 3.2], [-10, 9.4]], bar = ([u, v]) => { c.beginPath(); c.roundRect(u, v - 3.3, 6 - u, 6.6, 3.3); };
+  c.lineWidth = w; c.strokeStyle = INK; if (cuff !== null) { c.save(); c.rotate(cuff * Math.PI / 180); c.beginPath(); c.roundRect(13, -10, 9, 20, 3.5); c.stroke(); c.fillStyle = '#ffffff'; c.fill(); c.restore(); }
+  shape(c, back, f, w); for (const t of tips) { bar(t); c.stroke(); } c.fillStyle = f; for (const t of tips) { bar(t); c.fill(); }
+  flat(c, 'M-1 -12C8 -14 13 -8 13 0C13 8 8 14 -1 12Z', f); line(c, 'M-9 -6.400H1M-11 0H1.500M-9 6.300H1', INK, w * .4); line(c, 'M6 -9Q10 -7 10.500 -2', light, 2);
+}, side);
 export const him = (c, pose, x, y, k, flip = 1) => put(c, x, y, 1, 0, () => Paparazzo.draw(c, { ...Paparazzo.POSES.stand, ...pose }, 0, 0, k, { line: 4.4 }), flip);
 
 // ---- the bottom of a crevasse ----

@@ -1,7 +1,7 @@
 import Skier from '../skier.js';
 import * as cast from '../cast.js';
 import { INK, R, shape, flat, line, oval, put, limb, words } from '../art.js';
-import { hand, her } from '../sets.js';
+import { fist, hand, her } from '../sets.js';
 import { isHim } from '../who.js';
 
 const shadow = (c, x, y, rx, ry = rx * .18) => oval(c, x, y, rx, ry, '#1c123533', 0);
@@ -305,7 +305,7 @@ function moon(c) {
   c.save(); c.clip(new Path2D(flag)); flat(c, `M${fx - 72} ${top - 30}q-34 100 4 220h-40q-36 -110 -4 -220z`, '#b20c35'); c.restore();
   put(c, fx - 86, top + 74, 1, 0, () => { for (let i = 0; i < 3; i++) put(c, 0, 0, 1, i * 60, () => { line(c, 'M0 -44V44M-14 -40L0 -26L14 -40M-14 40L0 26L14 40', '#fff', 9); }); }); // a snowflake, for home
   oval(c, fx, top - 4, 15, 15, '#ffe14d', 8);
-  put(c, fx, fy, k, 0, () => { oval(c, 0, 0, 9.4, 9.4, '#ee1c36', 3.6); line(c, 'M-4 -3q5 -3 9 0M-5 3q6 -2 10 1', INK, 1.8); });
+  fist(c, fx, fy, k * .84);
   helmet(1);
 }
 

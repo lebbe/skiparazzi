@@ -2,7 +2,7 @@ import Skier from '../skier.js';
 import Paparazzo from '../paparazzo.js';
 import * as cast from '../cast.js';
 import { INK, R, shape, flat, line, oval, put, limb, words } from '../art.js';
-import { her, him, slope } from '../sets.js';
+import { fist, her, him, slope } from '../sets.js';
 import { isHim } from '../who.js';
 
 const shadow = (c, x, y, rx, ry = rx * .18) => oval(c, x, y, rx, ry, '#1c123526', 0);
@@ -15,7 +15,6 @@ function hand(pose, side, x, y, h) {
   const dx = p.hipX + (side < 0 ? p.handLx : p.handRx) - x0, dy = -p.hip + (side < 0 ? p.handLy : p.handRy) - y0, q = Math.min(1, 76 / Math.hypot(dx, dy));
   return [x + (x0 + dx * q) * h / 237, y + (y0 + dy * q) * h / 237];
 }
-const grip = (c, [x, y], k, a = 0) => put(c, x, y, k, a, () => { oval(c, 0, 0, 10, 10, '#ee1c36', 4); line(c, 'M-4 -4q6 -3 10 1M-5 2q6 -2 11 1', INK, 2.2); });
 
 // the wall of a snow fort, feet at 0,0, and its flag
 function wall(c, flag) {
@@ -152,9 +151,9 @@ function whiteFlag(c, x, y, s, len) {
 function prize(c, [x, y], k) {
   put(c, x, y, k, -6, () => {
     // a foot held in the fist, and a very large golden snowball on top
-    shape(c, 'M-10 14L-6 -20H6L10 14Z', '#e0a21a', 4.5); shape(c, 'M-19 13H19L22 25H-22Z', '#8a5236', 4.5); shape(c, 'M-21 -30Q0 -12 21 -30L17 -18Q0 -8 -17 -18Z', '#ffd23c', 4.5);
-    oval(c, 0, -52, 28, 28, '#ffd23c', 5); flat(c, 'M24 -62C34 -40 14 -22 -10 -28C10 -32 22 -44 24 -62Z', '#e0a21a'); oval(c, -10, -64, 8, 6, '#fff6b0', 0, -.6);
-    line(c, 'M-18 -46q6 8 14 6', '#e0a21a', 3);
+    shape(c, 'M-10 21L-6 -26H6L10 21Z', '#e0a21a', 4.5); shape(c, 'M-18 19H18L21 30H-21Z', '#8a5236', 4.5); shape(c, 'M-19 -38Q0 -20 19 -38L14 -25Q0 -16 -14 -25Z', '#ffd23c', 4.5);
+    oval(c, 0, -57, 24.5, 24.5, '#ffd23c', 5); flat(c, 'M21 -66C30 -46 12 -31 -9 -36C9 -40 19 -50 21 -66Z', '#e0a21a'); oval(c, -9, -67, 7, 5.4, '#fff6b0', 0, -.6);
+    line(c, 'M-16 -52q6 8 13 6', '#e0a21a', 3);
     for (const [u, v, r] of [[36, -70, 9], [-38, -40, 7], [-36, -68, 6]]) flat(c, `M${u} ${v - r}Q${u + 1.5} ${v - 1.5} ${u + r} ${v}Q${u + 1.5} ${v + 1.5} ${u} ${v + r}Q${u - 1.5} ${v + 1.5} ${u - r} ${v}Q${u - 1.5} ${v - 1.5} ${u} ${v - r}Z`, '#fff');
   });
 }
@@ -171,17 +170,17 @@ function peace(c) {
   bearer(c, 366, 928, 1.2, ORANGE[2], [[-50, -236], [46, -236]], 8); bearer(c, 634, 928, 1.2, BLUE[2], [[-46, -236], [50, -236]], -8);
   put(c, 0, -18, 1, 0, () => sledge(c));
   // and the three in front, both colours, hands round the edge
-  const front = [[222, 985, BLUE[1], [[-44, -250], [52, -250]], -6], [778, 985, ORANGE[0], [[-52, -250], [44, -250]], 6], [500, 992, ORANGE[1], [[-58, -262], [58, -262]], 0]];
+  const front = [[222, 985, BLUE[1], [[-56, -264], [52, -226]], -6], [778, 985, ORANGE[0], [[-52, -226], [56, -264]], 6], [500, 992, ORANGE[1], [[-58, -232], [58, -232]], 0]];
   for (const [x, y, o, arms, head] of front) {
     bearer(c, x, y, 1.28, o, arms, head);
-    for (const [ax, ay] of arms) { const u = x + ax * 1.28, v = y + ay * 1.28; oval(c, u, v, 19, 17, '#4b2fa8', 9); line(c, `M${u - 9} ${v - 6}H${u + 9}M${u - 9} ${v + 3}H${u + 9}`, INK, 3.5); }
+    for (const [ax, ay] of arms) { const up = ay < -250, out = ax < 0 ? 1 : -1; fist(c, x + ax * 1.28, y + ay * 1.28, 1.62, up ? 0 : 90, up ? out : 1, '#4b2fa8', '#8a6be0', 5.6); } // the two at the ends hold on to the curls, the rest have a runner each
   }
   shadow(c, 500, 628, 170, 20);
   const pose = { gear: 0, poles: 0, heading: 0, hip: 106, hipX: 0, lean: 3, head: -6, look: .2, stance: 20, handLx: -82, handLy: -74, handRx: 60, handRy: -126, mouth: 'open', hairX: -6, hairUp: 14 };
   const tall = isHim() ? 535 : 560; // he stands taller: keep his hair in the picture
   her(c, pose, 500, 630, tall);
   const h = hand(pose, -1, 500, 630, tall), s = tall / 237;
-  prize(c, h, s); grip(c, h, s, -10);
+  prize(c, h, s); fist(c, h[0], h[1], s * .84, -6);
   // wave marks
   const w = hand(pose, 1, 500, 630, tall); for (const r of [44, 68]) { c.beginPath(); c.arc(w[0], w[1], r, -.6, .35); c.lineWidth = 10; c.lineCap = 'round'; c.strokeStyle = INK; c.stroke(); }
 }

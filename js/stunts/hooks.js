@@ -2,7 +2,7 @@ import Skier from '../skier.js';
 import Paparazzo from '../paparazzo.js';
 import * as cast from '../cast.js';
 import { INK, shape, flat, line, oval, put, limb, words } from '../art.js';
-import { her, him, slope } from '../sets.js';
+import { fist, her, him, slope } from '../sets.js';
 import { isHim } from '../who.js';
 
 const RED = '#ee1c36', GOLD = '#ffcf3f';
@@ -11,7 +11,6 @@ const centred = (c, ...a) => { c.textAlign = 'center'; words(c, ...a); c.textAli
 const fir = (c, x, y, k) => put(c, x, y, k, 0, () => { shape(c, 'M-12 0V-30H12V0Z', '#7a4a2c', 8); shape(c, 'M0 -200L48 -124H26L64 -74H36L78 -22Q0 -4 -78 -22L-36 -74H-64L-26 -124H-48Z', '#2fae7e', 10); flat(c, 'M0 -200L26 -158Q10 -150 2 -160Q-10 -148 -26 -158Z', '#fff'); flat(c, 'M0 -190L48 -124H26L64 -74H36L78 -22Q50 -16 22 -14Q38 -90 0 -190Z', '#1f8a64'); });
 const bar = (c, d, f, w) => { line(c, d, INK, w + 16); line(c, d, f, w); };
 // a mitten closed round something, drawn over it
-const grip = (c, x, y, a = 0) => put(c, x, y, 1, a, () => { oval(c, 0, 0, 25, 23, RED, 9); oval(c, -12, -14, 15, 10, RED, 8, -.6); line(c, 'M-4 6q10 4 18 -4', '#ff8d92', 5); });
 // where a hand or a point above the neck ends up on the picture
 const pelvis = (p, x, y, H) => [x + (p.hipX || 0) * H / 237, y - p.hip * H / 237];
 const handAt = (p, x, y, H, hx, hy) => { const [a, b] = pelvis(p, x, y, H); return [a + hx * H / 237, b + hy * H / 237]; };
@@ -175,7 +174,7 @@ export default [
     const [rx, ry] = handAt(pose, x, y, H, pose.handRx, pose.handRy);
     rod(c, rx, ry, 940);
     her(c, pose, x, y, H);
-    grip(c, rx, ry, 10);
+    fist(c, rx, ry, q * .84, 0, -1, undefined, undefined, undefined, isHim() ? -40 : -15);
     // the hat
     const [px, py] = pelvis(pose, x, y, H), L = pose.lean * Math.PI / 180, n = h ? 84 : 76, nx = px + Math.sin(L) * n * q, ny = py - Math.cos(L) * n * q;
     const tilt = pose.lean * .4 + pose.head, T = tilt * Math.PI / 180, up = h ? 60 : 52;
@@ -206,7 +205,7 @@ export default [
     // what was cut: still snapping apart between the blades
     put(c, sx, sy, 1, a, () => { bar(c, 'M-112 -168Q-74 -205 -28 -178', '#8b92b5', 12); bar(c, 'M30 -184Q70 -168 92 -208', '#8b92b5', 12); for (const [u, v] of [[-28, -178], [30, -184]]) line(c, `M${u} ${v}l${-u * .5} -16M${u} ${v}l${-u * .6} 3M${u} ${v}l${-u * .4} 20`, INK, 6); });
     her(c, pose, x, y, H);
-    grip(c, rx, ry, -20);
+    fist(c, rx, ry, H / 237 * .84, 25, -1, undefined, undefined, undefined, -10);
     banner(c);
     for (let i = 0; i < 26; i++) put(c, (i * 173 + 40) % 1000, 185 + (i * 97) % 250, 1, i * 37, () => { c.fillStyle = ['#ff3fa4', '#12c4c9', '#c6ff2e', '#ffe14d', '#7a35e0'][i % 5]; c.fillRect(-9, -4, 18, 9); });
   } }
