@@ -99,6 +99,25 @@ function windowSeat(c) {
 
 // ---- air traffic ----
 const SKIN = '#f2b48c', SHIRT = '#eef3ff', SHADE = '#c3cdea';
+// a finger: from the knuckle at x0 to a round tip at x1
+const finger = (c, x0, x1, y, h, w = 7) => { c.beginPath(); c.roundRect(Math.min(x0, x1), y - h / 2, Math.abs(x1 - x0), h, h / 2); c.lineWidth = w; c.strokeStyle = INK; c.stroke(); c.fillStyle = SKIN; c.fill(); };
+// Round the mug: the back of the hand to the left, four fingers across the front
+function grip(c) {
+  shape(c, 'M-22 -36C-44 -32 -48 -6 -44 14C-42 34 -32 44 -16 42L-4 0Z', SKIN, 11);
+  [[24, -26, 17], [29, -9, 18], [27, 9, 18], [20, 26, 16]].forEach(([x, y, h]) => finger(c, -24, x, y, h));
+  flat(c, 'M-24 -33C-40 -28 -42 -4 -39 14C-37 30 -30 37 -18 37L-13 0L-14 -32Z', SKIN); // the knuckles run into the hand
+  for (const y of [-17, 0, 17]) line(c, `M-15 ${y}h9`, INK, 5);
+  for (const [x, y] of [[17, -28], [21, -11], [19, 7], [13, 24]]) line(c, `M${x - 3} ${y}h4`, '#ffd9bf', 5);
+}
+// Pointing to the right: a long first finger, three curled in, and the thumb across them
+function pointer(c) {
+  finger(c, 24, 104, -15, 20, 11); flat(c, 'M26 -24H60V-6H26Z', SKIN); line(c, 'M88 -19h7', '#ffd9bf', 6);
+  shape(c, 'M-12 -21C4 -30 26 -31 42 -25L46 8C46 28 30 35 14 34C2 33 -6 28 -12 22Z', SKIN, 11);
+  flat(c, 'M20 -24H48V-6H20Z', SKIN); line(c, 'M46 -5H62', INK, 5.5);
+  for (const [x, y, h] of [[58, 4, 17], [55, 19, 16], [48, 32, 14]]) finger(c, 22, x, y, h);
+  flat(c, 'M-10 -16C4 -25 20 -26 30 -22L31 38C18 34 4 30 -10 18Z', SKIN);
+  shape(c, 'M2 -10C14 -12 28 -5 40 6C48 14 40 24 30 19C22 14 14 12 6 12', SKIN, 7); flat(c, 'M-6 -8H8L10 9L-2 12Z', SKIN); line(c, 'M32 7l5 5', '#ffd9bf', 5);
+}
 function controller(c) {
   // the arm with the coffee, behind him
   limb(c, [[118, 822], [58, 940], [62, 862]], SHIRT, 46, 13);
@@ -133,13 +152,13 @@ function controller(c) {
     shape(c, 'M6 0C-18 -40 -14 -90 18 -80C8 -124 70 -136 66 -94C98 -90 84 -48 58 -56C40 -50 34 -30 38 -2Z', '#8a4a22', 10); line(c, 'M6 -68q10 -22 34 -22', '#c98a5e', 9);
     for (const [x, y, r] of [[8, -166, 10], [52, -168, 7], [-26, -118, 7]]) oval(c, x, y, r, r * 1.2, '#8a4a22', 6);
   });
-  coffee(c, mx - 2, my + 26, 2.4, 24); oval(c, mx, my, 27, 27, SKIN, 9); line(c, `M${mx - 4} ${my - 8}h20M${mx - 6} ${my + 8}h20`, INK, 5);
+  coffee(c, mx - 2, my + 26, 2.4, 24); put(c, mx - 6, my + 50, 1, 5, () => { c.beginPath(); c.roundRect(-30, -9, 60, 19, 8); c.lineWidth = 11; c.strokeStyle = INK; c.stroke(); c.fillStyle = '#ffffff'; c.fill(); }); put(c, mx, my, 1, 24, () => grip(c));
 }
 // The other arm, from the shoulder, along his side and out over the desk to the screen
 function pointing(c) {
   limb(c, [[318, 826], [330, 930], [398, 884]], SHIRT, 48, 13); line(c, 'M288 766C318 771 340 784 341 826', INK, 15); flat(c, 'M284 767C314 773 338 788 341 826V868L322 872L284 866V796Z', SHIRT); line(c, 'M292 846Q300 890 298 940', INK, 8); line(c, 'M300 912Q316 906 326 896M306 930Q320 926 332 914', '#9aa6cc', 5);
-  put(c, 399, 882, 1, -34, () => { c.beginPath(); c.roundRect(-9, -29, 18, 58, 7); c.lineWidth = 11; c.strokeStyle = INK; c.stroke(); c.fillStyle = '#ffffff'; c.fill(); });
-  limb(c, [[430, 856], [488, 826]], SKIN, 17, 11); oval(c, 426, 863, 27, 25, SKIN, 10); flat(c, 'M432 846L446 840L450 852L436 862Z', SKIN); line(c, 'M416 873q12 8 24 -2M420 885q10 4 18 -4', INK, 5);
+  put(c, 412, 874, 1, -30, () => pointer(c));
+  put(c, 397, 883, 1, -32, () => { c.beginPath(); c.roundRect(-10, -31, 20, 62, 8); c.lineWidth = 11; c.strokeStyle = INK; c.stroke(); c.fillStyle = '#ffffff'; c.fill(); });
 }
 // the tiny unknown object: a skier in outline
 function blip(c, x, y) {
@@ -158,7 +177,6 @@ function radar(c, x, y, r) {
   oval(c, bx, by, 47, 45, '#0e4a3a', 0); c.beginPath(); c.ellipse(bx, by, 49, 46, -.2, .2, 6.6); c.lineWidth = 10; c.strokeStyle = '#ff4a5e'; c.stroke();
   put(c, bx, by, 1.2, 0, () => blip(c, 0, 0));
   words(c, '???', x + 20, y + 58, 70, '#ffe14d');
-  for (const [a, f] of [[2.35, '#ee1c36'], [.8, '#ffe14d']]) oval(c, x + Math.cos(a) * (r + 17), y + Math.sin(a) * (r + 17), 9, 9, f, 5);
 }
 function tower(c) {
   // the view
@@ -168,6 +186,12 @@ function tower(c) {
   flat(c, 'M140 420L192 468L158 480L134 462L106 470L97 460ZM780 410L836 455L800 468L776 450L748 462L736 452Z', '#fff');
   shape(c, 'M-40 580Q500 540 1040 586V760H-40Z', '#f7fbff', 10);
   shape(c, 'M300 720L470 570H540L760 720Z', '#8b92b5', 8); line(c, 'M505 584v20M505 626v30M506 678v36', '#fff', 8);
+  // she is out there: everything after this is indoors, in front of her
+  const pose = { ...Skier.POSES.jump, heading: -58, poles: 0, lean: -5, head: -5, look: -.6, handLx: -86, handLy: -106, handRx: 68, handRy: -56, hairX: 24, hairUp: 46, mouth: 'smile' };
+  const tall = isHim() ? 365 : 400;
+  her(c, pose, 600, 520, tall);
+  const [hx, hy] = hand(pose, -1, 600, 520, tall);
+  for (const [r, a] of [[36, 1], [55, .85]]) { c.globalAlpha = a; c.lineWidth = 8; c.strokeStyle = '#fff'; c.beginPath(); c.arc(hx, hy, r, 2.8, 3.95); c.stroke(); c.globalAlpha = 1; }
   // window frame: ceiling, slanted posts, sill
   shape(c, 'M-30 -30H1030V46Q500 76 -30 46Z', '#3a3a6c', 13);
   for (const [a, b] of [[70, 8], [930, 992]]) { line(c, `M${a} 40L${b} 700`, INK, 58); line(c, `M${a} 40L${b} 700`, '#575a92', 34); }
@@ -186,10 +210,6 @@ function tower(c) {
   radar(c, 556, 848, 128);
   // he points at it: the arm lies on the desk side of him
   pointing(c);
-  const pose = { ...Skier.POSES.jump, heading: -58, poles: 0, lean: -5, head: -5, look: -.6, handLx: -86, handLy: -106, handRx: 68, handRy: -56, hairX: 24, hairUp: 46, mouth: 'smile' };
-  her(c, pose, 620, 600, 500);
-  const [hx, hy] = hand(pose, -1, 620, 600, 500);
-  for (const [r, a] of [[46, 1], [70, .85]]) { c.globalAlpha = a; c.lineWidth = 9; c.strokeStyle = '#fff'; c.beginPath(); c.arc(hx, hy, r, 2.8, 3.95); c.stroke(); c.globalAlpha = 1; }
 }
 
 // ---- moon landing ----
