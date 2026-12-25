@@ -98,25 +98,48 @@ function windowSeat(c) {
 }
 
 // ---- air traffic ----
+const SKIN = '#f2b48c', SHIRT = '#eef3ff', SHADE = '#c3cdea';
 function controller(c) {
-  const skin = '#f2b48c';
-  put(c, 206, 1085, 2.3, 0, () => {
-    cast.person(c, { suit: '#dfe9ff', suit2: '#dfe9ff', pants: '#26264a', skin, glove: skin, hair: '#6b3b22', tash: 1, mouth: 'open', eyes: 0, arms: [[-66, -98], [66, -122]] });
-    shape(c, 'M-6 -168L6 -168L11 -118L0 -104L-11 -118Z', '#ee1c36', 5);
-    // eyes out on stalks, towards the screen
-    for (const s of [-1, 1]) { oval(c, s * 11, -195, 10, 11, '#fff', 4); oval(c, s * 11 + 4, -193, 3.6, 4.4, INK, 0); line(c, `M${s * 3} -212L${s * 20} -214`, INK, 4.5); }
-    // headphones
-    line(c, 'M-31 -192C-36 -246 36 -246 31 -192', INK, 15); line(c, 'M-31 -192C-36 -246 36 -246 31 -192', '#3b3a55', 7);
-    for (const s of [-1, 1]) oval(c, s * 31, -189, 10, 17, '#ee1c36', 7);
-    line(c, 'M-31 -178Q-30 -158 -12 -168', INK, 7); oval(c, -10, -169, 6, 5, '#3b3a55', 4);
-    for (const [x, y] of [[36, -230], [44, -210]]) oval(c, x, y, 3.6, 6, '#8fe0f0', 3, -.8);
+  // the arm with the coffee, behind him
+  limb(c, [[118, 822], [58, 940], [62, 862]], SHIRT, 46, 13);
+  // neck, then the shirt round it
+  shape(c, 'M188 700V800H256V700Z', SKIN, 12); flat(c, 'M188 728Q222 776 256 728V752Q222 796 188 752Z', '#d98f68');
+  shape(c, 'M186 758C146 766 108 774 96 812C88 870 100 940 104 1040H340C346 940 356 870 348 812C336 774 298 766 258 758L222 806Z', SHIRT, 13);
+  flat(c, 'M282 850L340 850C346 910 338 970 336 1040H276C286 970 290 900 282 850Z', SHADE);
+  line(c, 'M222 860V1030', '#9aa6cc', 5);
+  shape(c, 'M206 800H238L232 830L250 940L222 976L194 940L212 830Z', '#ee1c36', 10); flat(c, 'M226 832H232L250 940L222 976Z', '#b20c35');
+  shape(c, 'M186 752L168 790L206 822L222 796Z', '#ffffff', 9); shape(c, 'M258 752L276 790L238 822L222 796Z', '#ffffff', 9);
+  shape(c, 'M126 868H176V912Q151 926 126 912Z', SHIRT, 6); line(c, 'M140 850V884', INK, 10); line(c, 'M140 852V882', '#12c4c9', 5);
+  put(c, 116, 786, 1, -24, () => { shape(c, 'M-26 -11H26V11H-26Z', '#26264a', 7); line(c, 'M-10 -8V8M4 -8V8', '#ffe14d', 5); });
+  put(c, 222, 646, 1, 4, () => { // the head
+    shape(c, 'M-74 -20C-78 -100 78 -100 74 -20C76 44 48 90 0 90C-48 90 -76 44 -74 -20Z', SKIN, 13);
+    flat(c, 'M50 -60C80 -20 72 60 10 88C60 84 76 40 74 -20C74 -40 64 -56 50 -60Z', '#e0986f');
+    // wide open eyes, on the screen
+    for (const s of [-1, 1]) { oval(c, s * 27, -16, 23, 27, '#fff', 8); oval(c, s * 27 + 9, -10, 9, 11, INK, 0); oval(c, s * 27 + 12, -14, 3, 3.6, '#fff', 0); }
+    oval(c, 3, 61, 17, 17, '#7a1230', 8); flat(c, 'M-9 68Q3 58 15 68Q10 76 3 76Q-5 76 -9 68Z', '#ff7a8a');
+    shape(c, 'M3 32C-12 20 -38 26 -50 46C-32 54 -12 52 3 44C18 52 38 54 56 46C44 26 18 20 3 32Z', '#6b3b22', 7);
+    oval(c, 4, 20, 15, 13, '#ea8d74', 7); oval(c, 0, 16, 4, 3, '#ffd0b8', 0);
+    shape(c, 'M-76 -12C-94 -100 -40 -122 6 -112C60 -122 92 -82 76 -12C72 -38 62 -62 34 -66C4 -72 -34 -74 -56 -56C-68 -44 -72 -28 -76 -12Z', '#6b3b22', 12); line(c, 'M-52 -84Q-30 -100 0 -96', '#9a6240', 7);
+    line(c, 'M-46 -55Q-28 -66 -10 -56M12 -57Q30 -68 48 -54', INK, 9);
+    // headphones and a microphone
+    const band = 'M-82 0C-100 -148 100 -148 82 0'; line(c, band, INK, 29); line(c, band, '#3b3a55', 14); line(c, 'M-58 -88C-34 -110 0 -112 20 -110', '#6b6a8c', 5);
+    line(c, 'M-84 34Q-82 82 -38 72', INK, 14); line(c, 'M-84 34Q-82 82 -38 72', '#3b3a55', 5); oval(c, -33, 70, 13, 10, '#3b3a55', 7);
+    for (const s of [-1, 1]) { oval(c, s * 86, 4, 19, 35, '#ee1c36', 12); line(c, `M${s * 90 - 4} -14Q${s * 90 - 8} 0 ${s * 90 - 5} 12`, '#ff8d92', 6); }
+    for (const [x, y] of [[112, -62], [126, -22]]) oval(c, x, y, 8, 13, '#8fe0f0', 6, -.8);
   });
   // the coffee leaves the mug, away from the face
-  const mx = 206 - 66 * 2.3, my = 1085 - 98 * 2.3;
-  shape(c, `M${mx + 6} ${my - 60}C${mx - 18} ${my - 100} ${mx - 14} ${my - 150} ${mx + 18} ${my - 140}C${mx + 8} ${my - 184} ${mx + 70} ${my - 196} ${mx + 66} ${my - 154}C${mx + 98} ${my - 150} ${mx + 84} ${my - 108} ${mx + 58} ${my - 116}C${mx + 40} ${my - 110} ${mx + 34} ${my - 90} ${mx + 38} ${my - 62}Z`, '#8a4a22', 8);
-  line(c, `M${mx + 6} ${my - 128}q10 -22 34 -22`, '#c98a5e', 8);
-  for (const [dx, dy, r] of [[16, -218, 10], [82, -198, 7], [-18, -176, 7]]) oval(c, mx + dx, my + dy, r, r * 1.2, '#8a4a22', 5);
-  coffee(c, mx - 2, my + 26, 2.4, 24); oval(c, mx, my, 27, 27, skin, 9); line(c, `M${mx - 4} ${my - 8}h20M${mx - 6} ${my + 8}h20`, INK, 5);
+  const mx = 60, my = 862;
+  put(c, mx, my - 60, .8, -8, () => {
+    shape(c, 'M6 0C-18 -40 -14 -90 18 -80C8 -124 70 -136 66 -94C98 -90 84 -48 58 -56C40 -50 34 -30 38 -2Z', '#8a4a22', 10); line(c, 'M6 -68q10 -22 34 -22', '#c98a5e', 9);
+    for (const [x, y, r] of [[8, -166, 10], [52, -168, 7], [-26, -118, 7]]) oval(c, x, y, r, r * 1.2, '#8a4a22', 6);
+  });
+  coffee(c, mx - 2, my + 26, 2.4, 24); oval(c, mx, my, 27, 27, SKIN, 9); line(c, `M${mx - 4} ${my - 8}h20M${mx - 6} ${my + 8}h20`, INK, 5);
+}
+// The other arm, from the shoulder, along his side and out over the desk to the screen
+function pointing(c) {
+  limb(c, [[318, 826], [330, 930], [398, 884]], SHIRT, 48, 13); line(c, 'M288 766C318 771 340 784 341 826', INK, 15); flat(c, 'M284 767C314 773 338 788 341 826V868L322 872L284 866V796Z', SHIRT); line(c, 'M292 846Q300 890 298 940', INK, 8); line(c, 'M300 912Q316 906 326 896M306 930Q320 926 332 914', '#9aa6cc', 5);
+  put(c, 399, 882, 1, -34, () => { c.beginPath(); c.roundRect(-9, -29, 18, 58, 7); c.lineWidth = 11; c.strokeStyle = INK; c.stroke(); c.fillStyle = '#ffffff'; c.fill(); });
+  limb(c, [[430, 856], [488, 826]], SKIN, 17, 11); oval(c, 426, 863, 27, 25, SKIN, 10); flat(c, 'M432 846L446 840L450 852L436 862Z', SKIN); line(c, 'M416 873q12 8 24 -2M420 885q10 4 18 -4', INK, 5);
 }
 // the tiny unknown object: a skier in outline
 function blip(c, x, y) {
@@ -162,11 +185,10 @@ function tower(c) {
   for (let i = 0; i < 4; i++) oval(c, 826 + i * 42, 894, 13, 11, ['#ee1c36', '#ffe14d', '#c6ff2e', '#12c4c9'][i], 7);
   radar(c, 556, 848, 128);
   // he points at it: the arm lies on the desk side of him
-  limb(c, [[266, 940], [342, 904], [404, 866]], '#dfe9ff', 46, 13);
-  limb(c, [[412, 860], [472, 834]], '#f2b48c', 17, 11); oval(c, 410, 864, 28, 25, '#f2b48c', 9); line(c, 'M398 872q12 8 24 -2M402 884q10 4 18 -4', INK, 5);
+  pointing(c);
   const pose = { ...Skier.POSES.jump, heading: -58, poles: 0, lean: -5, head: -5, look: -.6, handLx: -86, handLy: -106, handRx: 68, handRy: -56, hairX: 24, hairUp: 46, mouth: 'smile' };
-  her(c, pose, 575, 622, 535);
-  const [hx, hy] = hand(pose, -1, 575, 622, 535);
+  her(c, pose, 620, 600, 500);
+  const [hx, hy] = hand(pose, -1, 620, 600, 500);
   for (const [r, a] of [[46, 1], [70, .85]]) { c.globalAlpha = a; c.lineWidth = 9; c.strokeStyle = '#fff'; c.beginPath(); c.arc(hx, hy, r, 2.8, 3.95); c.stroke(); c.globalAlpha = 1; }
 }
 
