@@ -3,17 +3,17 @@ const EPOCH = Date.UTC(2026, 11, 22); // course #1
 export const dayNumber = (d = new Date()) => Math.max(1, Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5) + 1);
 export const msToNext = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d;
 
-// The game was first called Skiparazzi. The key stays, or everyone would lose their album.
-const KEY = 'skiparazzi', RULES = 8; // raise RULES when scores stop being comparable: today's best starts afresh
+// The key and the course seed have been the same through every name the game has had. Change it, and everyone loses their album.
+const KEY = 'skiparazzi', RULES = 9; // raise RULES when scores stop being comparable: today's best starts afresh
 export function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
 export function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: play on without saving */ } }
 
 export function today(store, day) {
-  if (store.day === day && store.rules !== RULES) Object.assign(store, { tries: 0, best: 0, bestTry: 0, allTime: 0 });
+  if (store.day === day && store.rules !== RULES) Object.assign(store, { tries: 0, best: 0, bestTry: 0, allTime: 0, marks: null });
   store.rules = RULES;
   if (store.day !== day) {
     store.streak = store.day === day - 1 && store.tries ? (store.streak || 1) + 1 : 1;
-    Object.assign(store, { day, tries: 0, best: 0, bestTry: 0 });
+    Object.assign(store, { day, tries: 0, best: 0, bestTry: 0, marks: null });
   }
   return store;
 }

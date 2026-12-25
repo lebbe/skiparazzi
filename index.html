@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Paparaski</title>
-<meta name="claude:search" content="Paparaski, a mobile downhill ski arcade game with a new course every day. Drag a thumb to steer and release to jump, while paparazzi hide behind trees and chase the star. Ends in a Polaroid with the score to share.">
+<title>Skiparazzi</title>
+<meta name="claude:search" content="Skiparazzi, a mobile downhill ski arcade game with a new course every day. Drag a thumb to steer and release to jump, while paparazzi hide behind trees and chase the star. Ends in a Polaroid with the score to share.">
 <meta name="description" content="A new mountain every day. Outski the paparazzi for as long as you can.">
 <meta name="theme-color" content="#1c1235">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta property="og:title" content="Paparaski">
+<meta property="og:title" content="Skiparazzi">
 <meta property="og:description" content="A new mountain every day. Outski the paparazzi for as long as you can.">
 <meta property="og:image" content="https://lebbe.github.io/skiparazzi/og.png">
 <link rel="icon" href="icon.svg">
@@ -23,10 +23,10 @@
   <div id="hud" hidden>
     <div><div id="score">0</div><div id="row"><span id="dist">0 m</span><span class="got"><svg viewBox="-24 -24 48 48"><path d="M0 -20L5.900 -7L20 -6L9 4L12.500 18L0 10.500L-12.500 18L-9 4L-20 -6L-5.900 -7Z" fill="#ffd21f" stroke="#1c1235" stroke-width="5" stroke-linejoin="round"/></svg><b id="stars"></b></span><span class="got" id="beerbox" hidden><svg viewBox="-22 -50 52 54"><path d="M12 -26h12v20h-12" fill="none" stroke="#1c1235" stroke-width="6"/><path d="M-14 -30H14V0H-14Z" fill="#ffb52e" stroke="#1c1235" stroke-width="5" stroke-linejoin="round"/><path d="M-17 -28C-22 -42 -8 -46 -4 -40C2 -48 14 -46 14 -38C22 -38 20 -26 16 -26Z" fill="#fff" stroke="#1c1235" stroke-width="5" stroke-linejoin="round"/></svg><b id="beers"></b></span></div></div>
     <div id="mult" hidden></div>
-    <div id="lead"><i></i></div><div id="leadtext">Lead on the paparazzo</div>
+    <div id="lead"><i></i><div id="leadtext">Lead on the paparazzo</div></div>
   </div>
   <section id="start">
-    <h1>Paparaski</h1>
+    <h1>Skiparazzi</h1>
     <div class="day" id="day"></div>
     <div id="today"></div>
     <div id="dare" hidden></div>
@@ -47,15 +47,18 @@
     <img id="photo" alt="">
     <button id="album"></button>
     <p id="verdict"><b></b><span></span></p>
+    <button id="tricks">See your tricks</button>
     <div id="acts"><button id="home" aria-label="Start screen"><svg viewBox="0 0 28 28"><path d="M3 14L14 4L25 14M6.500 12V24H11.500V17H16.500V24H21.500V12" fill="none" stroke="#1c1235" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="share">Share photo</button><button id="again">Ski again</button></div>
     <p class="tip" hidden>Hold the photo to save or share it</p>
     <p id="next"></p>
   </section>
+  <section id="bill" hidden aria-label="Your tricks"><div><h2>Your tricks</h2><table><thead></thead><tbody></tbody><tfoot></tfoot></table><button>Back</button></div></section>
   <section id="gallery" hidden aria-label="Photo album">
     <header><h2>Album</h2><span id="tally"></span><button id="swap" aria-label="Show the photos with the other star"><canvas width="96" height="96"></canvas></button><button id="rules">Rules</button><button id="close">Close</button></header>
     <div id="wall"></div>
-    <div id="big" hidden><img alt=""><i class="unknown" hidden>?</i><p></p><p class="tip" hidden>Hold the photo to save or share it</p><div id="howto" hidden><b></b><ul></ul></div><div class="acts"><button id="reshare">Share photo</button><button id="ask">How?</button><button id="back">Back</button></div></div>
+    <div id="big" hidden><img alt="" draggable="false"><i class="unknown" hidden>?</i><div id="cap"><button id="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button><p></p><button id="nextone" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20"/></svg></button></div><p class="tip" hidden>Hold the photo to save or share it</p><div id="howto" hidden><b></b><ul></ul></div><div class="acts"><button id="reshare">Share photo</button><button id="ask">How?</button><button id="back">Back</button></div></div>
   </section>
+  <canvas id="leap" hidden></canvas>
   <div id="pause" hidden>Touch to continue</div>
   <button id="stop" aria-label="Pause and menu" hidden><svg viewBox="0 0 28 28"><path d="M9 6V22M19 6V22" stroke="#1c1235" stroke-width="6" stroke-linecap="round"/></svg></button>
   <section id="menu" hidden aria-label="Menu"><div>
@@ -67,6 +70,7 @@
     <button data-do="sound"></button>
     <button data-do="learn">Retry tutorial</button>
     <button data-do="home">Start screen</button>
+    <button data-do="xmas" hidden>Copy Christmas link</button>
   </div></section>
   <div id="version"></div>
   <button id="update" hidden></button>

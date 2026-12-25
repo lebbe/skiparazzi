@@ -43,6 +43,7 @@ export function table(c, look = 0) {
   for (const x of [-50, 50]) line(c, `M${x} -34L${x * 1.12} 2`, INK, 17), line(c, `M${x} -34L${x * 1.12} 2`, '#a8683a', 8);
   shape(c, 'M-72 -48H72L78 -32H-78Z', '#d9975a', O); line(c, 'M-60 -40H60', '#a8683a', 3);
   if (look === 1) { line(c, 'M0 -46V-150', INK, 13); line(c, 'M0 -46V-150', '#f4e9d6', 5); shape(c, 'M-86 -118Q0 -210 86 -118Q58 -130 43 -116Q22 -130 0 -116Q-22 -130 -43 -116Q-58 -130 -86 -118Z', '#ee1c36', O); flat(c, 'M-43 -116Q-34 -152 0 -164Q-20 -140 -14 -122Q-28 -126 -43 -116ZM43 -116Q34 -152 0 -164Q20 -140 14 -122Q28 -126 43 -116Z', '#fff'); }
+  if (look === 4) return; // cleared
   mug(c, -40, -48, .9); if (look !== 2) mug(c, 34, -48, .9); if (look === 3) { shape(c, 'M-14 -50Q0 -64 14 -50Z', '#c97b34', 5); }
 }
 export function barrel(c) { shape(c, 'M-24 0C-34 -20 -34 -44 -24 -62H24C34 -44 34 -20 24 0Q0 6 -24 0Z', '#b06a35', O); oval(c, 0, -62, 24, 8, '#e0a262', 7); line(c, 'M-31 -20Q0 -12 31 -20M-31 -42Q0 -34 31 -42', '#6b6a8c', 6); }
@@ -110,15 +111,9 @@ export function cannon(c, t = 0, on = 1) {
   put(c, 0, -92, 1, -10 + (on ? Math.sin(t * 30) : 0), () => { shape(c, 'M-62 -34Q-76 0 -62 34L58 48V-48Z', '#ffe14d', O + 1); flat(c, 'M-20 -40L0 -42V42L-20 40Z', INK); shape(c, 'M58 -52H76V52H58Z', '#ee1c36', O); line(c, 'M-62 -20H-40M-64 0H-38M-62 20H-40', INK, 6); });
 }
 
-// ---- influencers, ski school, sauna club, snowball war ----
+// ---- ski school, sauna club, snowball war ----
 export const heart = (c, x, y, k, f = '#ff3f6c', w = 6) => put(c, x, y, k, 0, () => shape(c, 'M0 18C-34 -4 -24 -32 0 -15C24 -32 34 -4 0 18Z', f, w));
 export const phone = (c, x, y, k = 1, a = 0) => put(c, x, y, k, a, () => { shape(c, 'M-13 -24H13V24H-13Z', '#2b2a44', 8); flat(c, 'M-9 -19H9V17H-9Z', '#8fe0f0'); flat(c, 'M-7 17L0 2L8 17Z', '#fff'); });
-export const STARLETS = [{ suit: '#ff9ac4', suit2: '#ffffff', pants: '#ff9ac4', hair: '#4a2536', mullet: 1, shades: '#7a35e0', glove: '#ffffff', mouth: 'grin' }, { suit: '#bfa6ff', suit2: '#ffe14d', pants: '#bfa6ff', hair: '#1f1b2e', mullet: 1, skin: '#a86b48', shades: '#ff3fa4', glove: '#ffffff', mouth: 'grin' }];
-// tip: where the phone is, in the same units, seen from her feet
-export function influencer(c, i, tip = [150, -60], t = 0) {
-  const far = tip[1] < -36, d = Math.hypot(tip[0], tip[1] + 100) || 1, hand = [tip[0] / d * 58, -100 + (tip[1] + 100) / d * 40], stick = () => { line(c, `M${hand[0].toFixed(1)} ${hand[1].toFixed(1)}L${tip[0].toFixed(1)} ${tip[1].toFixed(1)}`, INK, 15); line(c, `M${hand[0].toFixed(1)} ${hand[1].toFixed(1)}L${tip[0].toFixed(1)} ${tip[1].toFixed(1)}`, '#ff3fa4', 7); phone(c, tip[0], tip[1], 1.25, tip[0] * .12); };
-  if (far) stick(); const right = tip[0] > 0; person(c, { ...STARLETS[i % 2], head: right ? 7 : -7, arms: right ? [[-52, -138 + Math.sin(t * 5) * 6], hand] : [hand, [52, -138 + Math.sin(t * 5) * 6]] }); if (!far) stick();
-}
 const VEST = ['#7a35e0', '#12c4c9', '#ee1c36', '#3456d8', '#ff3fa4', '#2f8f5a', '#4b2fa8', '#ff7a1a'];
 export function kid(c, i, t = 0, o = {}) {
   const w = Math.sin(t * 7 + i * 1.3); if (o.skis !== 0) for (const s of [-1, 1]) put(c, s * 17, -3, 1, s * 64, () => shape(c, 'M-34 -5H28Q42 -3 42 0Q42 4 28 6H-34Z', VEST[(i + 3) % 8], 7), s);

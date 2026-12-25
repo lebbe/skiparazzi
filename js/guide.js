@@ -1,5 +1,6 @@
 // How to get each photo, in plain words. No secrets here: if it isn't true, it's a bug.
-import { ENDINGS, FEATS, TOTAL, luck } from './endings.js';
+import { ENDINGS, FEATS, FOR_STUNTS, TOTAL, luck } from './endings.js';
+import { STUNTS } from './stunts.js';
 import { ALL, hazardsFor } from './hazards.js';
 import { dayNumber } from './daily.js';
 import { HEAT, SPEEDING, FINISH } from './sim.js';
@@ -18,6 +19,7 @@ const HOW = {
   groomer: 'Get flattened by the snow groomer, then get caught.',
   cannon: 'Crash into the snow cannon, or into anything else while it blows you sideways. Then get caught.',
   influencer: 'Get knocked over by an influencer or her selfie stick, then get caught.',
+  live: 'Ski or jump into the picture an influencer is sending live. The run ends there.',
   school: 'Crash into the ski school, then get caught.',
   sauna: 'Crash into the sauna club, their hut or their ice hole, then get caught.',
   snowball: 'Get hit in the snowball war, or crash into a fort. Then get caught.',
@@ -30,7 +32,7 @@ const HOW = {
   clean: `Reach the finish at ${m(FINISH)} without falling once. The lift counts as a fall, the dog does not.`,
   hot: `Keep x5 for ${HEAT} seconds without a break. Do something that scores at least every four seconds.`,
   any: 'Pure luck.',
-  all: `Have all the other ${TOTAL - 1} photos.`
+  all: `Have all the other ${TOTAL - 1 - FOR_STUNTS.length} photos that are not for stunts.`
 };
 const percent = p => p === 0 ? '0%' : p < .01 ? 'under 1%' : `${Math.floor(p * 100)}%`;
 function when(kind, day) { // the next day this hazard is out
@@ -38,8 +40,12 @@ function when(kind, day) { // the next day this hazard is out
   return '';
 }
 // Lines of text for one photo
-export function howTo(e, album = {}, day = dayNumber()) {
-  const out = [HOW[e.cause]], kin = ENDINGS.filter(q => q.cause === e.cause), kind = ALL.includes(e.cause) ? e.cause : e.cause === 'beers' || e.cause === 'togo' ? 'bar' : '';
+export function howTo(e, album = {}, day = dayNumber(), records = {}) {
+  if (e.stunt) {
+    const q = STUNTS[e.stunt], n = e.step === 1 ? q.few : q.many, out = [q.how, e.step < 3 ? `Do it ${n} times in one run.` : `Do it ${n} times in one run, and reach the finish at ${m(FINISH)}. Those after the finish count too.`];
+    if (ALL.includes(e.stunt)) out.push(when(e.stunt, day)); out.push(records[e.stunt] ? `Your record: ${records[e.stunt]}.` : 'You have not done it yet.'); return out;
+  }
+  const out = [HOW[e.cause]], kin = ENDINGS.filter(q => q.cause === e.cause), kind = ALL.includes(e.cause) ? e.cause : e.cause === 'live' ? 'influencer' : e.cause === 'beers' || e.cause === 'togo' ? 'bar' : '';
   if (kind) out.push(when(kind, day));
   if (ALL.includes(e.cause) && e.cause !== 'disguise') out.push('It must be the last thing that stopped you.');
   if (e.cause === 'any') out.push(`The chance grows with your album. Right now: ${percent(luck(album))} each run, shared by ${kin.length} lucky photos.`);
@@ -52,7 +58,8 @@ export const RULES_OF_ALBUM = [
   'Every run gives you one photo.',
   'What stopped you, and what you managed, decide which photos you can get.',
   'A photo you don\'t have goes before one you do.',
-  `The finest feat goes first: ${[...FEATS].reverse().map(id => ENDINGS.find(e => e.id === id).name).join(', ')}.`,
+  `The finest feat goes first: ${[...FEATS].reverse().map(id => ENDINGS.find(e => e.id === id)).filter(e => !e.stunt).map(e => e.name).join(', ')}.`,
+  'Stunts have three photos each: bronze for a few in one run, silver for many, gold for many and the finish.',
   'Otherwise you get the most common one. Lucky photos come last.',
-  'The very last photo comes when you have all the others.'
+  'The very last photo comes when you have all the others. It does not wait for the stunts.'
 ];

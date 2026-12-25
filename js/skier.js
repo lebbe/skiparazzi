@@ -1,4 +1,4 @@
-/* Paparaski – the star. One rig, two renderers (canvas for the game, SVG for the Polaroid).
+/* Skiparazzi – the star. One rig, two renderers (canvas for the game, SVG for the Polaroid).
    Units: 0,0 is the snow between her boots, y is negative upwards, she is about 237 units tall.
    heading: degrees, 0 = straight down the screen, positive = towards screen right. */
 const Skier = (() => {
@@ -16,7 +16,7 @@ const Skier = (() => {
     heading: 0, hip: 102, hipX: 0, lean: 0, twist: 0, head: 0, look: 0, rot: 0,
     footLx: 0, footLy: 0, footRx: 0, footRy: 0, stance: 16, skiL: 0, skiR: 0, pitchL: 0, pitchR: 0, knee: 5, kneeUp: 0,
     handLx: -64, handLy: -9, handRx: 64, handRy: -9, poleL: -20, poleR: 20,
-    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0, gear: 1, mohawk: 0
+    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0, gear: 1, mohawk: 0, poles: 1, hat: 1, vest: 0, tail: 1 // tail: 0 tucks the loose hair away, inside a helmet; hat: 0 when something else sits on her head; vest: { a, b, whistle }, its two colours
   };
   const P = o => Object.assign({}, BASE, o);
   const POSES = {
@@ -55,7 +55,8 @@ const Skier = (() => {
 
   // ---- shape helpers: all return SVG path strings, which Path2D also understands ----
   const circ = (x, y, r, ry = r) => `M${n(x - r)} ${n(y)}a${n(r)} ${n(ry)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(ry)} 0 1 0 ${n(-2 * r)} 0Z`;
-  const bulge = (x, y, r) => `M${n(x - r)} ${n(y)}a${n(r)} ${n(r)} 0 1 1 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 1 ${n(-2 * r)} 0Z`; // a muscle: turns the same way as cap, so the two can share a path
+  // his forearm: one smooth muscle, widest below the elbow and slim at the wrist. Turns the same way as cap, so the two can share a path
+  const fore = (x1, y1, x2, y2) => { const q = (u, v) => `${n(x1 + (x2 - x1) * u - (y2 - y1) * v)} ${n(y1 + (y2 - y1) * u + (x2 - x1) * v)}`, l = Math.hypot(x2 - x1, y2 - y1) || 1, w = r => r / l; return `M${q(0, w(-10.5))}C${q(.22, w(-12.8))} ${q(.5, w(-11))} ${q(1, w(-6.8))}L${q(1, w(6.8))}C${q(.5, w(11))} ${q(.22, w(12.8))} ${q(0, w(10.5))}Z`; };
   function cap(x1, y1, r1, x2, y2, r2) { // tapered limb segment
     const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
     if (d <= Math.abs(r1 - r2) + .1) return r1 > r2 ? circ(x1, y1, r1) : circ(x2, y2, r2);
@@ -64,7 +65,7 @@ const Skier = (() => {
   }
 
   // Who is on the skis: 'her' or 'him'. Same skeleton and poses, other body.
-  const star = { who: 'her' };
+  const star = { who: 'her', hat: false }; // hat: the red one with a pompom, for those who came by the Christmas link
 
   // Builds the drawing as a flat list: {d, f:fill, s:stroke, w:width, m:matrix, x:detail only}
   function build(pose, opt = {}) {
@@ -77,6 +78,7 @@ const Skier = (() => {
     const det = (d, f, s, w) => { if (!small) add(d, f, s, w); };
     const group = (list) => { for (const [d] of list) add(d, C.line, C.line, W * 2); for (const [d, f] of list) fill(d, f); }; // one outline round many shapes
     const main = () => {
+      const M0 = M;
       const a = p.heading * R, sa = Math.sin(a), ca = Math.cos(a);
       const foot = (side) => { const L = side < 0, v = side * p.stance; return { side, x: v * ca + (L ? p.footLx : p.footRx), y: -v * sa * G + (L ? p.footLy : p.footRy), h: (p.heading + (L ? p.skiL : p.skiR)) * R, pitch: (L ? p.pitchL : p.pitchR) * R }; };
       const feet = [foot(-1), foot(1)].sort((q, r) => q.y - r.y);
@@ -109,7 +111,7 @@ const Skier = (() => {
           return `M${q(0, w)}C${q(.35, w * 1.5 - b)} ${q(.72, w * 1.15 - b)} ${q(1, 0)}C${q(.8, -w * .9 - b * .8)} ${q(.4, -w * 1.5 - b)} ${q(0, -w)}Z`;
         };
         const L = he ? [lock(-20, -32, 13, -37, 5, -10), lock(20, -32, 13, 37, 4, 10), lock(-8, -26, 13, -22, 10, -6), lock(8, -26, 13, 22, 10, 6)] : [lock(-17, -34, 17, -50, 34, -24), lock(17, -34, 17, 49, 31, 24), lock(-9, -30, 17, -28, 50, -16), lock(9, -30, 17, 29, 47, 16), lock(0, -30, 16, 1, 42, 0)];
-        group([...L.map(d => [d, C.hairShade]), [he ? circ(0, -43, 25, 24) : circ(0, -33, 31, 30), C.hairShade]]);
+        group([...(p.tail ? L : []).map(d => [d, C.hairShade]), [he ? circ(0, -43, 25, 24) : circ(0, -33, 31, 30), C.hairShade]]); if (!p.tail) return;
         if (he) { det(lock(-25, -30, 5, -35, 0, -10), C.hair); det(lock(25, -30, 5, 35, -1, 10), C.hair); return; }
         det(lock(-20, -34, 8, -46, 26, -25), C.hair); det(lock(20, -34, 8, 45, 23, 25), C.hair);
       });
@@ -129,28 +131,26 @@ const Skier = (() => {
         return cap(...q(u0, 1.7), ...q(u1, 1.4));
       };
       const arms = [-1, 1].map(s => {
-        const L = s < 0, [x0, y0] = T(s * (he ? 32.5 : 20), he ? -56 : -60.5), A = 38, B = 39;
+        const L = s < 0, [x0, y0] = T(s * (he ? 32.5 : 20), he ? -56 : -60.5), A = 38, B = he ? 46 : 39, far = 76; // far: how far a hand can be from the shoulder. His forearm is longer, so his elbow is always a little bent
         let x2 = px + (L ? p.handLx : p.handRx), y2 = py + (L ? p.handLy : p.handRy), dx = x2 - x0, dy = y2 - y0, d = Math.hypot(dx, dy);
-        if (d > A + B - 1) { const q = (A + B - 1) / d; dx *= q; dy *= q; x2 = x0 + dx; y2 = y0 + dy; d = A + B - 1; }
+        if (d > far) { const q = far / d; dx *= q; dy *= q; x2 = x0 + dx; y2 = y0 + dy; d = far; }
         const bend = he ? Math.max(-1, Math.min(1, (dy + 17) / 13)) : 1; // hands up: his elbows go out and down, to show off
         const e = Math.atan2(dy, dx) - s * bend * Math.acos(Math.max(-1, Math.min(1, (A * A + d * d - B * B) / (2 * A * d))));
         const ux = Math.cos(e), uy = Math.sin(e), on = u => [x0 + ux * A * u, y0 + uy * A * u], [ex, ey] = on(1);
-        return { s, L, x0, y0, x2, y2, ex, ey, ux, uy, on, up: he ? cap(x0, y0, 15.5, ex, ey, 9.4) + bulge(...on(.55), 13.6) : cap(x0, y0, 9.2, ex, ey, 6.4) };
+        return { s, L, x0, y0, x2, y2, ex, ey, ux, uy, on, up: he ? cap(x0, y0, 15.500, ex, ey, 10.5) : cap(x0, y0, 9.2, ex, ey, 6.4) };
       });
       const nk = 'M-13.500 -16L-14 1Q-17 9 -27 13.500Q0 20 27 13.500Q17 9 14 1L13.500 -16Z';
       if (he) at(nx, ny, p.lean * .4 + p.head, () => add(nk, C.line, C.line, W * 1.9)); // his neck shares the outline of the shoulders
       at(px, py, p.lean, () => { add(torso, C.line, C.line, W * 2); if (!he) for (const q of [-1, 1]) add(breast(q, p.twist * 4), C.line, C.line, W * 2); });
       for (const a of arms) add(a.up, C.line, C.line, W * 2);
+      // the far leg with its boot first, then the near one: seen from the side, the near leg hides the far boot
       for (const l of legs) {
         const s = legShape(l); for (const d of s) add(d, C.line, C.line, W * 2); for (const d of s) fill(d, C.skin);
         det(cap(l.qx + 9, l.qy + 4, 3.6, l.kx + 6, l.ky, 2.2), C.skinShade); det(cap(l.kx + 6, l.ky, 2.2, l.ax + 4.6, l.ay, 1.8), C.skinShade);
         det(`M${n(l.kx - 4)} ${n(l.ky + 3)}q4 3 8 0`, null, C.skinShade, 2.4);
-      }
-
-      // ski boots, drawn over the legs
-      for (const l of legs) {
-        const f = l.f, s = Math.sin(f.h), c = Math.cos(f.h), lift = Math.sin(f.pitch), cp = Math.cos(f.pitch);
-        const gx = u => f.x + u * s * cp, gy = u => f.y - 7 + u * c * G * cp - u * lift;
+        // the ski boot, over its leg
+        const f = l.f, sn = Math.sin(f.h), c = Math.cos(f.h), lift = Math.sin(f.pitch), cp = Math.cos(f.pitch);
+        const gx = u => f.x + u * sn * cp, gy = u => f.y - 7 + u * c * G * cp - u * lift;
         const shaft = cap(l.ax, l.ay - 5, 11, f.x, f.y - 9, 10), shoe = cap(gx(-8), gy(-8), 8, gx(15), gy(15), 8.6);
         group([[shaft, C.boot], [shoe, C.boot]]);
         det(cap(l.ax - 5, l.ay - 6, 2.6, f.x - 5, f.y - 12, 2.4), C.bootLight);
@@ -162,11 +162,12 @@ const Skier = (() => {
         const t = p.twist * 4;
         fill(torso, C.skin);
         if (he) {
-          det('M40 -50C40 -38 31 -29 25 -19C22 -13 25 -8 28 -1L19 -2C15 -14 25 -28 30 -44Z', C.skinShade);
+          add('M40 -50C40 -38 31 -29 25 -19C22 -13 25 -8 28 -1L19 -2C15 -14 25 -28 30 -44Z', C.skinShade);
           for (const q of [-1, 1]) { const g = (x, y) => `${n(q * x + t)} ${y}`; // chest, stomach, and the lines down to the hips
-            det(`M${g(1.5, -43)}C${g(8, -36)} ${g(24, -34)} ${g(32, -49)}C${g(30, -37)} ${g(14, -27.5)} ${g(1.5, -36.5)}Z`, C.skinShade); det(`M${g(9, -62)}Q${g(18, -65)} ${g(24, -59)}`, null, '#ffe3c4', 4);
-            for (const y of [-31, -22, -13]) det(`M${g(3.4, y)}q${q * 4.5} 3.4 ${q * 9} 0`, null, C.skinShade, 2.8); det(`M${g(19.5, -12)}Q${g(16, -4)} ${g(11, 0)}`, null, C.skinShade, 3); }
-          det(`M${n(t)} -61V-42M${n(t)} -35V-10`, null, C.skinShade, 2.8); det(`M${n(t)} -5.6v2.6`, null, C.skinShade, 3); return;
+            // drawn at every size: without them he is one large bare patch on the course
+            add(`M${g(1.5, -43)}C${g(8, -36)} ${g(24, -34)} ${g(32, -49)}C${g(30, -37)} ${g(14, -27.5)} ${g(1.5, -36.5)}Z`, C.skinShade); add(`M${g(9, -62)}Q${g(18, -65)} ${g(24, -59)}`, null, '#ffe3c4', 4);
+            for (const y of [-31, -22, -13]) add(`M${g(3.4, y)}q${q * 4.5} 3.4 ${q * 9} 0`, null, C.skinShade, 2.8); add(`M${g(19.5, -12)}Q${g(16, -4)} ${g(11, 0)}`, null, C.skinShade, 3); }
+          add(`M${n(t)} -61V-42M${n(t)} -35V-10`, null, C.skinShade, 2.8); add(`M${n(t)} -5.6v2.6`, null, C.skinShade, 3); return;
         }
         det(legs[1].ky > legs[1].qy ? 'M27 1C26 -12 13 -16 13 -24C13 -27 15 -30 17.5 -32C10 -33 7 -27 8 -21C9 -12 19 -9 20 4C22 6 27 5 27 1Z' : 'M17.4 -10C18 -14 13 -17 13 -24C13 -27 15 -30 17.5 -32C10 -33 7 -27 8 -21C8.500 -14 12 -11 13 -7Z', C.skinShade);
         det(`M${n(-22 + t)} -34Q${n(t)} -14 ${n(22 + t)} -34Z`, C.skinShade);
@@ -175,26 +176,37 @@ const Skier = (() => {
       // upper arms grow out of the shoulders: shared outline, then only the armpit edge is inked
       for (const a of arms) {
         fill(a.up, C.skin);
-        const o = (he ? 12.8 : 7.6) + W / 2, ax = -a.s * a.uy * o, ay = a.s * a.ux * o, [x1, y1] = a.on(he ? .34 : .42), [x3, y3] = a.on(he ? .66 : .95);
-        ink(`M${n(x1 + ax)} ${n(y1 + ay)}L${n(x3 + ax * (he ? 1 : .92))} ${n(y3 + ay * (he ? 1 : .92))}`, W);
+        const o = (he ? 13.6 : 7.6) + W / 2, ax = -a.s * a.uy * o, ay = a.s * a.ux * o, [x1, y1] = a.on(he ? .34 : .42), [x3, y3] = a.on(he ? 1 : .95);
+        ink(`M${n(x1 + ax)} ${n(y1 + ay)}L${n(x3 + ax * (he ? .8 : .92))} ${n(y3 + ay * (he ? .8 : .92))}`, W);
         if (he) { det(under(a.x0, a.y0, 14.6, a.ex, a.ey, 9.4, .4, .9), C.skinShade); const [hx1, hy1] = a.on(.5); det(`M${n(hx1 + a.s * a.uy * 5.500 - a.ux * 6)} ${n(hy1 - a.s * a.ux * 5.500 - a.uy * 6)}l${n(a.ux * 11)} ${n(a.uy * 11)}`, null, '#ffe3c4', 3.4); } else
         det(under(a.x0, a.y0, 9.2, a.ex, a.ey, 6.4, .3, .9), C.skinShade);
       }
+      // How far out her side is at height y, seen from the hips: the body or the thigh, whichever sticks out more.
+      // The thighs do not lean with the body, so the swimwear can't have a fixed width: it has to reach the edge on both sides.
+      const thighs = legs.map(l => { const k = -p.lean * R, to = (x, y) => [(x - px) * Math.cos(k) - (y - py) * Math.sin(k), (x - px) * Math.sin(k) + (y - py) * Math.cos(k)]; return he ? [...to(l.qx + l.f.side * 1.5, l.qy), 17.5, ...to(l.kx + l.f.side, l.ky), 13] : [...to(l.qx, l.qy), 14.5, ...to(l.kx, l.ky), 9.6]; });
+      const reach = (q, y) => {
+        let m = he ? (y < -1 ? 28 - (-1 - y) * .5 : 28.3) : (y < 1 ? 27 - (1 - y) * .35 : 27);
+        for (const [x1, y1, r1, x2, y2, r2] of thighs) for (let i = 0; i <= 20; i++) { const u = i / 20, r = r1 + (r2 - r1) * u, d = y - y1 - (y2 - y1) * u; if (Math.abs(d) < r) m = Math.max(m, q * (x1 + (x2 - x1) * u) + Math.sqrt(r * r - d * d)); }
+        return m + .5;
+      };
+      // the two ends of the side seam, and a point between them so that it follows the curve of the hip
+      const seam = (q, u, a, b, crease) => { const w = y => q * (reach(q, y) * (1 - u) + crease * u), m = (a + b) / 2; return { xa: w(a), xb: w(b), xm: 2 * w(m) - (w(a) + w(b)) / 2, m }; };
+      const knee = q => { const l = legs.find(k => k.f.side === q); return Math.max(0, Math.min(1, 1 - (l.ky - l.qy) / 16)); };
       at(px, py, p.lean, () => {
         const t = p.twist * 4;
         if (he) { // swimming trunks, small ones
-          const [ul, ur] = legs.map(l => Math.max(0, Math.min(1, 1 - (l.ky - l.qy) / 16))), side = (q, u) => ({ x: q * (28.600 - 10.500 * u), a: -4 - 3 * u, b: 6.500 - 13.500 * u, cx: q * (15 - 2.500 * u), cy: 10 - 4 * u, e: q * (7 + 1.4 * u) }), l = side(-1, ul), r = side(1, ur);
-          const band = `M${n(l.x)} ${n(l.a)}Q${n(t)} ${n(3 - 3 * Math.max(ul, ur))} ${n(r.x)} ${n(r.a)}`, cut = `${n(r.x)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} 19Q${n(t)} 22 ${n(l.e + t)} 19Q${n(l.cx)} ${n(l.cy)} ${n(l.x)} ${n(l.b)}`;
-          fill(`${band}L${cut}Z`, C.red); det(`M${n(10 + t)} 13L${n(r.e + t)} 19Q${n(t)} 22 ${n(l.e + t)} 19L${n(-10 + t)} 13Q${n(t)} 17 ${n(10 + t)} 13Z`, C.redShade);
-          det(`M${n(l.x + 3)} ${n(l.a + 3.600)}Q${n(t)} ${n(6.6 - 3 * Math.max(ul, ur))} ${n(r.x - 3)} ${n(r.a + 3.600)}`, null, '#ff8d92', 2.2); ink(`${band}M${cut}`, W * .5); det(`M${n(t)} 2.500l-3.500 6M${n(t)} 2.500l3.500 5.500`, null, C.white, 2.2);
+          const ul = knee(-1), ur = knee(1), side = (q, u) => ({ ...seam(q, u, -4 - 3 * u, 6.500 - 13.500 * u, 18.1), a: -4 - 3 * u, b: 6.500 - 13.500 * u, cx: q * (15 - 2.500 * u), cy: 10 - 4 * u, e: q * (7 + 1.4 * u) }), l = side(-1, ul), r = side(1, ur);
+          const band = `M${n(l.xa)} ${n(l.a)}Q${n(t)} ${n(3 - 3 * Math.max(ul, ur))} ${n(r.xa)} ${n(r.a)}`, cut = `${n(r.xb)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} 19Q${n(t)} 22 ${n(l.e + t)} 19Q${n(l.cx)} ${n(l.cy)} ${n(l.xb)} ${n(l.b)}`;
+          fill(`${band}Q${n(r.xm)} ${n(r.m)} ${cut}Q${n(l.xm)} ${n(l.m)} ${n(l.xa)} ${n(l.a)}Z`, C.red); det(`M${n(10 + t)} 13L${n(r.e + t)} 19Q${n(t)} 22 ${n(l.e + t)} 19L${n(-10 + t)} 13Q${n(t)} 17 ${n(10 + t)} 13Z`, C.redShade);
+          det(`M${n(l.xa + 3)} ${n(l.a + 3.600)}Q${n(t)} ${n(6.6 - 3 * Math.max(ul, ur))} ${n(r.xa - 3)} ${n(r.a + 3.600)}`, null, '#ff8d92', 2.2); ink(`${band}M${cut}`, W * .5); det(`M${n(t)} 2.500l-3.500 6M${n(t)} 2.500l3.500 5.500`, null, C.white, 2.2);
           for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5) ink(`M${q * 21} -15Q${q * 20} -10 ${n(q * 17.6)} -6`, W * .5);
           return;
         }
         // bikini
         // Sitting down with her knees up, the thighs lie in front of it: only the part between the two creases shows
-        const [ul, ur] = legs.map(l => Math.max(0, Math.min(1, 1 - (l.ky - l.qy) / 16))), side = (q, u) => ({ x: q * (26.6 - 9.2 * u), a: -5 - 4 * u, b: 4 - 13 * u, cx: q * (13 - 1.6 * u), cy: 8 - 3 * u, e: q * (4.6 + 3.2 * u) }), l = side(-1, ul), r = side(1, ur);
-        const band = `M${n(l.x)} ${n(l.a)}Q${n(t)} ${n(6 - 5 * Math.max(ul, ur))} ${n(r.x)} ${n(r.a)}`, cut = `${n(r.x)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} 19.5Q${n(t)} 23 ${n(l.e + t)} 19.5Q${n(l.cx)} ${n(l.cy)} ${n(l.x)} ${n(l.b)}`;
-        fill(`${band}L${cut}Z`, C.red);
+        const ul = knee(-1), ur = knee(1), side = (q, u) => ({ ...seam(q, u, -5 - 4 * u, 4 - 13 * u, 17.4), a: -5 - 4 * u, b: 4 - 13 * u, cx: q * (13 - 1.6 * u), cy: 8 - 3 * u, e: q * (4.6 + 3.2 * u) }), l = side(-1, ul), r = side(1, ur);
+        const band = `M${n(l.xa)} ${n(l.a)}Q${n(t)} ${n(6 - 5 * Math.max(ul, ur))} ${n(r.xa)} ${n(r.a)}`, cut = `${n(r.xb)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} 19.5Q${n(t)} 23 ${n(l.e + t)} 19.5Q${n(l.cx)} ${n(l.cy)} ${n(l.xb)} ${n(l.b)}`;
+        fill(`${band}Q${n(r.xm)} ${n(r.m)} ${cut}Q${n(l.xm)} ${n(l.m)} ${n(l.xa)} ${n(l.a)}Z`, C.red);
         det(`M${n(9 + t * .5 + .2 * ur)} 13.6L${n(r.e + t)} 19.5Q${n(t)} 23 ${n(l.e + t)} 19.5L${n(-9 + t * .5 - .2 * ul)} 13.6Q${n(t)} 18 ${n(9 + t * .5 + .2 * ur)} 13.6Z`, C.redShade);
         ink(`${band}M${cut}`, W * .5);
         for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5) ink(`M${q * 16.4} -17Q${q * 18} -13 ${n(q * 17.4)} -9`, W * .5); // the crease goes on up to the hip
@@ -218,11 +230,31 @@ const Skier = (() => {
         for (const [w, c] of [[7, C.line], [3.6, C.red]]) ink([-1, 1].map(q => `M${n(q * 17.4 + t)} -59Q${nk(q * 13, 8)} ${nk(q * 10.6, 2)}Q${nk(q * 8.4, -3.5)} ${nk(q * 5, -8)}`).join(''), w, c);
       });
 
+      // the ski school's vest: over the body, but the arms come out of it
+      const vest = () => { if (!p.vest) return; const k = M; M = M0; at(px, py, p.lean, () => {
+        const t = p.twist * 4, { a, b, whistle } = p.vest;
+        const d = he ? 'M-14 -76L-28 -72C-23 -62 -25 -50 -35 -43C-33 -32 -29 -24 -29 -14L-34 15Q0 23 34 15L29 -14C29 -24 33 -32 35 -43C25 -50 23 -62 28 -72L14 -76Q8 -60 0 -55Q-8 -60 -14 -76Z' : 'M-10.500 -72L-21 -70C-17 -62 -19 -57 -25 -53C-36 -50 -37 -38 -32 -31C-27 -25 -29 -8 -34 15Q0 23 34 15C29 -8 27 -25 32 -31C37 -38 36 -50 25 -53C19 -57 17 -62 21 -70L10.500 -72Q7 -59 0 -55Q-7 -59 -10.500 -72Z';
+        add(d, a, C.line, W * 1.45); const [u, v] = he ? [33, 29.500] : [33.500, 28];
+        fill(`M${-u} -38L${n(-17 + t)} -47L${n(t)} -37L${n(17 + t)} -47L${u} -38L${v} -25L${n(16 + t)} -34L${n(t)} -24L${n(-16 + t)} -34L${-v} -25Z`, b);
+        det(he ? 'M34 -43C33 -32 28.500 -24 28.500 -14L33 15Q27 17 21 18C25 -6 22 -24 28 -39Z' : 'M31 -31C26 -25 27 -8 33 15Q27 17 21 18C24 -4 20 -22 26 -32Z', '#1c123528');
+        ink(`M${n(t)} -54V18`, W * .75); add(d, null, C.line, W * 1.45);
+        if (whistle) { ink(`M-11 -70Q${n(t)} -26 11 -70`, 3); add(`M${n(t - 6)} -47h13v8h-13Z`, '#c5cbe0', C.line, 3); }
+      }); M = k; };
+      if (!he) vest();
+
+      // the Christmas hat: a soft red cone that falls to one side, and swings with the hair
+      const santa = () => {
+        if (!star.hat || !p.hat || p.mohawk) return; const up = Math.min(26, Math.max(0, hu) * .5), x = 47 + hx * .35 - up * .5, y = -52 - up, y0 = he ? -62 : -52, w = he ? 29.500 : 32;
+        const cone = `M${-w + 3} ${y0 - 2}C${-w + 2} ${y0 - 26} ${n(-12 + hx * .1)} ${y0 - 46} ${n(10 + hx * .15)} ${y0 - 42}C${n(30 + hx * .2)} ${y0 - 39} ${n(x + 4)} ${n(y - 20)} ${n(x + 4)} ${n(y)}L${n(x - 7)} ${n(y + 1)}C${n(x - 9)} ${n(y - 12)} ${n(w + 1)} ${n(y0 - 20)} ${w - 3} ${y0 - 2}Z`;
+        add(cone, C.line, C.line, W * 1.5); fill(cone, C.red); det(`M${w - 3} ${y0 - 2}C${n(w - 2)} ${y0 - 20} ${n(24 + hx * .1)} ${y0 - 32} ${n(8 + hx * .1)} ${y0 - 35}C${n(14 + hx * .1)} ${y0 - 26} ${n(12)} ${y0 - 12} 12 ${y0 - 2}Z`, C.redShade);
+        const band = `M${-w} ${y0 - 7}Q0 ${y0 - 17} ${w} ${y0 - 7}Q${w + 6} ${y0} ${w + 1} ${y0 + 6}Q0 ${y0 - 4} ${-w - 1} ${y0 + 6}Q${-w - 6} ${y0} ${-w} ${y0 - 7}Z`; add(band, C.line, C.line, W * 1.5); fill(band, C.white); det(`M${w - 8} ${y0 + 2}Q0 ${y0 - 5} ${-w + 8} ${y0 + 2}`, null, C.whiteShade, 2.6);
+        add(circ(x - 1, y + 5, 8.5), C.white, C.line, W * .9);
+      };
       // neck and head
       at(nx, ny, p.lean * .4 + p.head, () => {
         const k = p.look * 6;
         if (he) {
-          fill(nk, C.skin); fill('M-24 11H24V20H-24Z', C.skin); fill('M-13.500 -16L-13.800 0Q0 9 13.800 0L13.500 -16Z', C.skinShade); det('M-10 14Q-6 17 -2.500 17.500M10 14Q6 17 2.500 17.500', null, C.skinShade, 2.6);
+          fill(nk, C.skin); fill('M-24 11H24V20H-24Z', C.skin); fill('M-13.500 -16L-13.800 0Q0 9 13.800 0L13.500 -16Z', C.skinShade); det('M-10 14Q-6 17 -2.500 17.500M10 14Q6 17 2.500 17.500', null, C.skinShade, 2.6); vest();
           for (const q of [-1, 1]) { add(circ(q * 26 - k * .6, -29, 5, 7), C.skin, C.line, W * 1.1); det(`M${n(q * 27 - k * .6)} -31v4`, null, C.skinShade, 2.4); }
         } else {        fill('M-7.5 -14L-7.9 -1L-7.6 3Q0 7 7.6 3L7.9 -1L7.5 -14Z', C.skin); fill('M-7.5 -14L-7.7 -4Q0 3.5 7.7 -4L7.5 -14Z', C.skinShade); ink('M-7.6 -10L-7.9 -2L-8.3 2.6M7.6 -10L7.9 -2L8.3 2.6', W * .5);
         const face = `M-24 -36C-24 -58 24 -58 24 -36C24 -22 ${n(16 + k * .4)} -9 ${n(k * .7)} -6C${n(-16 + k * .4)} -9 -24 -22 -24 -36Z`;
@@ -256,25 +288,25 @@ const Skier = (() => {
         });
         if (he) { // short on top, long at the back: it is 1995
           const w = hx * .1, up = Math.min(8, hu * .1), top = `M-28 -40C-33 -58 -27 -68 ${n(-14 + w)} ${n(-70 - up)}C${n(-6 + w)} ${n(-80 - up)} ${n(16 + w)} ${n(-80 - up)} ${n(22 + w)} ${n(-70 - up)}C33 -66 32 -50 28 -40C28 -47 25 -52 20 -54C12 -50 4 -51 -1 -55C-7 -50 -15 -50 -20 -54C-25 -52 -28 -47 -28 -40Z`;
-          add(top, C.line, C.line, W * 1.5); fill(top, C.hair); det(`M${n(-18 + w)} ${n(-63 - up)}C${n(-8 + w)} ${n(-74 - up)} ${n(6 + w)} ${n(-74 - up)} ${n(12 + w)} ${n(-70 - up)}C${n(2 + w)} ${n(-69 - up)} ${n(-8 + w)} -64 -13 -58Z`, C.hairLight); ink(`M-1 -55Q${n(4 + w)} -62 ${n(14 + w)} ${n(-64 - up)}M-20 -54Q-19 -59 -15 -62`, W * .45); det(`M20 -54C26 -54 29 -50 29 -45`, null, C.hairShade, 3); return;
+          add(top, C.line, C.line, W * 1.5); fill(top, C.hair); det(`M${n(-18 + w)} ${n(-63 - up)}C${n(-8 + w)} ${n(-74 - up)} ${n(6 + w)} ${n(-74 - up)} ${n(12 + w)} ${n(-70 - up)}C${n(2 + w)} ${n(-69 - up)} ${n(-8 + w)} -64 -13 -58Z`, C.hairLight); ink(`M-1 -55Q${n(4 + w)} -62 ${n(14 + w)} ${n(-64 - up)}M-20 -54Q-19 -59 -15 -62`, W * .45); det(`M20 -54C26 -54 29 -50 29 -45`, null, C.hairShade, 3); santa(); return;
         }
         // fringe
         const w = hx * .12, fr = `M${n(-6 + w)} -65C-30 -66 -37 -44 -30 -20C-28 -32 -22 -44 -4 -50C8 -46 22 -48 26 -40C28 -34 29 -28 30 -20C38 -46 28 -67 ${n(-6 + w)} -65Z`;
         add(fr, C.line, C.line, W * 1.5); fill(fr, C.hair);
-        det('M-12 -60C-24 -56 -29 -45 -29 -34C-24 -44 -17 -51 -5 -55Z', C.hairLight); ink('M-4 -50C-6 -55 -7 -59 -4 -64', W * .45); det('M8 -49C16 -50 24 -46 28 -36', null, C.hairShade, 3);
+        det('M-12 -60C-24 -56 -29 -45 -29 -34C-24 -44 -17 -51 -5 -55Z', C.hairLight); ink('M-4 -50C-6 -55 -7 -59 -4 -64', W * .45); det('M8 -49C16 -50 24 -46 28 -36', null, C.hairShade, 3); santa();
       });
 
       // arms and poles
       for (const { L, x0, y0, x2, y2, ex, ey, on } of arms) {
         const pd = (L ? p.poleL : p.poleR) * R, ps = Math.sin(pd), pc = Math.cos(pd), q = u => `${n(x2 + ps * u)} ${n(y2 + pc * u)}`;
-        if (p.gear) {
+        if (p.gear && p.poles) {
         const stick = `M${q(-13)}L${q(70)}`;
         ink(stick, W + 4.4); ink(`M${q(0)}L${q(69)}`, 4, C.pole); ink(`M${q(-12)}L${q(0)}`, 5.4, C.red);
         const bx = x2 + ps * 59, by = y2 + pc * 59;
         at(bx, by, -(L ? p.poleL : p.poleR), () => add(circ(0, 0, 8.5, 3.4), C.red, C.line, W * .7));
         }
-        const lo = he ? cap(ex, ey, 9.4, x2, y2, 6.8) + bulge(ex + (x2 - ex) * .3, ey + (y2 - ey) * .3, 11.4) : cap(ex, ey, 6.4, x2, y2, 5), [mx, my] = on(.82);
-        add(lo, C.line, C.line, W * 2); fill(lo, C.skin); fill(he ? cap(mx, my, 10, ex, ey, 9.4) : cap(mx, my, 6.9, ex, ey, 6.4), C.skin);
+        const lo = he ? cap(ex, ey, 10.5, ex, ey + .1, 10.5) + fore(ex, ey, x2, y2) : cap(ex, ey, 6.4, x2, y2, 5), [mx, my] = on(.82);
+        add(lo, C.line, C.line, W * 2); fill(lo, C.skin); fill(he ? cap(mx, my, 11.4, ex, ey, 10.5) : cap(mx, my, 6.9, ex, ey, 6.4), C.skin);
 if (he) det(under(ex, ey, 10.6, x2, y2, 6.8, .24, .86), C.skinShade); else { det(under(x0, y0, 9.2, ex, ey, 6.4, .82, .9), C.skinShade); det(under(ex, ey, 6.4, x2, y2, 5, .2, .9), C.skinShade); }
         const ux = x2 - ex, uy = y2 - ey, ul = Math.hypot(ux, uy) || 1, cx = x2 - ux / ul * 8, cy = y2 - uy / ul * 8;
         const gl = circ(x2, y2, 8.6), cu = cap(cx - uy / ul * 5, cy + ux / ul * 5, 3.6, cx + uy / ul * 5, cy - ux / ul * 5, 3.6);
@@ -297,6 +329,7 @@ if (he) det(under(ex, ey, 10.6, x2, y2, 6.8, .24, .86), C.skinShade); else { det
   }
   // draw at x,y (snow contact point) with her total height in pixels
   function draw(ctx, pose, x, y, height, opt) {
+    if (star.seen?.(ctx, pose, x, y, height, opt)) return; // the album wants to know where she is, and draws her itself
     paint(ctx, build(pose, opt || (height < 100 ? { small: true, line: 6.4 } : {})), x, y, height / 237);
   }
   function paint(ctx, list, x, y, k) { // shared by every character

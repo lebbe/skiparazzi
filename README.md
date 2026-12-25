@@ -1,6 +1,6 @@
-# Paparaski
+# Skiparazzi
 
-First called Skiparazzi. The repository, the storage key and the course seed keep the old name on purpose.
+Called Paparaski for a while (v0.19 to v0.27). The storage key and the course seed never changed.
 
 A mobile ski game with a new mountain every day. Drag to steer, release to jump, and stay ahead of the paparazzo for as long as you can. One clear photo and the run is over. The run ends in a Polaroid you can share.
 
@@ -15,23 +15,24 @@ npm test       # checks the rules and the courses, needs Node 20 or later
 
 Opening `index.html` straight from disk does not work, because browsers block JavaScript modules there.
 
-Add `?debug` to the address to reach the running game as `window.paparaski` in the console.
+Add `?debug` to the address to reach the running game as `window.skiparazzi` in the console.
 
 ## Deploy
 
 Upload the folder to any static host, served over HTTPS. Sharing the photo as a file needs HTTPS. The address printed on the Polaroid is set in `js/move.js` (`HOME`), and in the `og:image` tag in `index.html`.
 
-### paparaski.blurt.trade
+### skiparazzi.blurt.trade
 
-`deploy/setup.sh` sets the game up on the blurt.trade server, next to the app: nginx serves the files, and a timer fetches `main` every five minutes. Point the DNS name at the server first, then run this there, once:
+`*.blurt.trade` points at the blurt.trade server. `deploy/setup.sh` puts a game on it, next to the app: nginx serves the files, and a timer fetches the newest version every five minutes. Run this on the server, once:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/lebbe/skiparazzi/main/deploy/setup.sh -o setup.sh
-less setup.sh
 sudo bash setup.sh
 ```
 
-Keep GitHub Pages on, without a custom domain. As soon as the new address answers, the old one sends its players there with their album (`js/move.js`). With a custom domain, GitHub redirects before the game can hand over anything.
+The next game that is only static files can use the same script. This serves it at `othergame.blurt.trade`: `sudo bash setup.sh othergame https://github.com/lebbe/othergame`
+
+Keep GitHub Pages on, without a custom domain. As soon as the new address answers, the old one sends its players there with their album (`js/move.js`). With a custom domain, GitHub redirects before the game can hand over anything. Anything new that is kept in the store must be added to `merge` in `js/move.js`, or it stays behind.
 
 For every release, raise the version in both `package.json` and `js/version.js`. Players on an older copy then get an update button.
 
@@ -49,12 +50,18 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/snowwoman.js` | What she, or he, looks like after a crash. |
 | `js/who.js` | Her or him: the choice, the texts that change, and the portraits on the buttons. |
 | `js/endings.js` | Every photo in the album, and how one is chosen. |
+| `js/stunts.js` | The stunts she gets points for, how many it takes, and the count while skiing. |
+| `js/stunts/` | Three photos for each stunt, one file per stunt. |
+| `js/sets.js` | Backdrops, figures and creatures shared by the photos. |
 | `js/album.js` | The photo album. |
+| `js/leap.js` | Swiping between photos: the star leaps from one pose into the next. |
 | `js/guide.js` | How to get each photo, as the album explains it. |
 | `js/art.js` | Small drawing kit shared by game and photos. |
 | `js/share.js` | Polaroid, share text and challenge links. |
+| `js/flags.js` | Flags where runs ended, and the challenge link. |
 | `js/daily.js` | Day number, attempts, best score and streak. |
 | `js/sound.js` | Synthesised sound effects and a eurodance tune. |
+| `js/christmas.js`, `christmas/` | The Christmas link: its own page and share image, and hats in December. |
 | `js/move.js` | Hands the album over from the old address to the new one. |
 | `js/version.js` | The version shown on screen, and the update button. |
 | `js/main.js` | Touch input, game loop and screens. |
@@ -71,7 +78,9 @@ Both are drawn by the same rig in `js/skier.js` with the same poses. `Skier.star
 
 Each day draws three of the twelve hazards in `js/hazards.js`: the après-ski bar, the snowboard gang, paparazzi in disguise, snowplough tourists, a runaway ski lift, a St Bernard, a snow groomer, a snow cannon, influencers with selfie sticks, a ski school, a sauna club and a snowball war. Within every twelve days each one turns up three times.
 
-There are sixty photos: three for each hazard, some for crevasses and open snow, one that only the tutorial can give, six feats, four lucky ones and the last one. The album explains how to get each of them (`js/guide.js`), so keep that text true when the rules change. The last thing that knocked her over (`s.felled`) decides which ones a run can give, so players can go hunting for the ones they miss. One run gives one photo, and only one it has qualified for. A new photo always beats one already in the album, and of several new ones she gets the finest feat (stars, a run without a fall, beers, finish, fifteen seconds at x5, beer to go), or else the most common. With nothing new, she gets her finest feat again. The lucky photos can't come with an empty album; the odds grow with it and reach 1 when only they are left. The last photo comes when all the others are found. `js/endings.js` is the full list, with spoilers.
+The influencers point their phones here and there. It looks random, but the moves come from the place on the course, so they are the same every time. What a phone sees is drawn as a cone (`VIEW` and `filmed` in `js/hazards.js`). Whoever is in it is live, and the run is over, on the ground or in the air. Touching the stick from the outside is an ordinary fall.
+
+There are sixty-three photos, and more for stunts (see below): three for each hazard, three for skiing into an influencer's live stream, some for crevasses and open snow, one that only the tutorial can give, six feats, four lucky ones and the last one. The album explains how to get each of them (`js/guide.js`), so keep that text true when the rules change. The last thing that knocked her over (`s.felled`) decides which ones a run can give, so players can go hunting for the ones they miss. One run gives one photo, and only one it has qualified for. A new photo always beats one already in the album, and of several new ones she gets the finest feat (stars, a run without a fall, beers, finish, fifteen seconds at x5, beer to go), or else the most common. With nothing new, she gets her finest feat again. The lucky photos can't come with an empty album; the odds grow with it and reach 1 when only they are left. The last photo comes when all the others are found. `js/endings.js` is the full list, with spoilers.
 
 **After any change to `sim.js`, `course.js` or `hazards.js`, run `npm run salts`.** It lets the test skier find a safe course for every day and stores the answer in `js/salts.js`, so phones do not have to. The table covers 730 days. After that the phone works it out itself.
 
@@ -93,3 +102,25 @@ Fonts: Lilita One, Nunito and Permanent Marker, licences in `fonts/`.
 ## Menu
 
 The pause button during a run (or Escape, or the phone's back button) opens a menu: continue, restart, album, switch star, sound, tutorial, start screen. The house on the end screen also leads to the start screen. A run that is left halfway keeps its score but gives no photo.
+
+## Swiping in the album
+
+Each photo is taken apart into what is behind the star, how she stands and what is in front of her (`js/leap.js`), so she can move from pose to pose while the photos slide. That works as long as a photo draws her once, with `her(...)`, and without flipping her. A photo that copies pieces of itself, like `corrupt`, needs `whole: 1`.
+
+In the drawing code, whatever stands behind her must be drawn before `her(...)`, also when it does not touch her: she may leap past it.
+
+## Flags
+
+`js/flags.js` plants a flag where she fell last, one at the furthest place today, and one where a friend's run ended. They live in `store.marks` and are cleared with the day's best. They are nothing to steer around and give no points, so they change neither courses nor scores.
+
+A shared link looks like `#beat-10688-day-3-at-17380-288`: score, course and place. Anything after the place is ignored, so a later version can add the id of a run kept on a server. A rival in `rivals()` can then carry the run itself and be drawn as a ghost instead of a flag. Runs are not recorded yet.
+
+## Stunt photos
+
+Each stunt can have three photos: bronze for a few in one run, silver for many, gold for many and the finish. `js/stunts.js` says how many, and what the count is while skiing; 5 and 10 for the common ones, 3 and 6 for the middle ones, 2 and 3 for the rare and the hard ones (the snowplough tourists, the tables, the lift hooks and the snowballs). To add a stunt, draw a file in `js/stunts/` and list it in `FOR_STUNTS` in `js/endings.js`. All seventeen have their three, so the album holds 111 photos. The count is only shown while there is a photo of that stunt left to get. The end screen has a list of every trick in the run, with its points before and after the multiplier (`bill` in `js/stunts.js`).
+
+They come on top of the sixty-three: neither luck nor the very last photo waits for them. Once they are found, bronze and silver are no finer than the ordinary photos, since most runs have a few close calls.
+
+## The Christmas link
+
+`christmas/index.html` exists for the preview: sites that show a link read the picture from the page and do not run its script. It sends people on to `../#christmas`, which `js/christmas.js` uses once and removes, so a refresh takes the hats off. Hats and the "Copy Christmas link" button only work in December, every year. The page has absolute addresses, like `index.html`: change them when the game moves. In a photo where something else sits on the star's head, put `hat: 0` in the pose.
