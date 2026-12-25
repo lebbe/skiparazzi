@@ -245,8 +245,23 @@ function moon(c) {
   line(c, tether, INK, 15); line(c, tether, '#ffe14d', 7);
   cast.camera(c, 688, 420, 1.6, .55);
   shadow(c, 450, 882, 190, 32); shadow(c, 205, 880, 46, 11);
-  const he = isHim(), pose = { ...Skier.POSES.pose, heading: 34, poles: 0, lean: -4, hip: 104, hipX: 0, head: 3, look: -.2, handLx: -92, handLy: -48, handRx: 58, handRy: -6, mouth: 'smile', hairX: 0, hairUp: 18, stance: 19 };
+  const he = isHim(), pose = { ...Skier.POSES.pose, heading: 34, poles: 0, lean: -4, hip: 104, hipX: 0, head: 3, look: -.2, handLx: -92, handLy: -48, handRx: 58, handRy: -6, mouth: 'smile', hairX: 0, hairUp: 0, stance: 19, tail: 0, hat: 0 };
   const X = 455, Y = 868, H = 630, k = H / 237;
+  // a proper helmet, like his: the inside goes behind her head, the white shell in front. It follows the tilt of the head
+  const a = pose.lean * R, ny = he ? -84 : -76, nx = X + (pose.hipX - ny * Math.sin(a)) * k, nY = Y + (-pose.hip + ny * Math.cos(a)) * k;
+  const helmet = front => put(c, nx, nY, k, pose.lean * .4 + pose.head, () => {
+    const y = he ? -37 : -38, w = he ? 45 : 42, h = he ? 43 : 39.5, W = he ? 57 : 53, V = he ? 54 : 50, oy = y + 2;
+    if (!front) { oval(c, 0, oy, w, h, '#33457f', 0); return; }
+    // the ring it locks on to
+    shape(c, 'M-33 6Q0 20 33 6L36 17Q0 33 -36 17Z', '#8b92b5', 4.4); line(c, 'M-27 14.500Q0 25 27 14.500', '#c5cbe0', 2.4);
+    for (const s of [-1, 1]) { c.beginPath(); c.roundRect(s * (W + 3) - 7, y - 11, 14, 24, 5); c.lineWidth = 8.6; c.strokeStyle = INK; c.stroke(); c.fillStyle = '#ee1c36'; c.fill(); }
+    const shell = new Path2D(); shell.ellipse(0, y, W, V, 0, 0, 7); shell.closePath(); const hole = new Path2D(); hole.ellipse(0, oy, w, h, 0, 0, 7); hole.closePath(); const both = new Path2D(shell); both.addPath(hole);
+    c.lineWidth = 8.6; c.strokeStyle = INK; c.save(); const out = new Path2D(); out.rect(-200, -200, 400, 400); out.addPath(hole); c.clip(out, 'evenodd'); c.stroke(shell); c.restore();
+    c.fillStyle = '#f4f7ff'; c.fill(both, 'evenodd'); c.save(); c.clip(both, 'evenodd'); flat(c, `M30 ${y - 60}C62 ${y - 20} 50 ${y + 40} -10 ${y + 60}H70V${y - 60}Z`, '#c5cfee'); line(c, `M${-W + 11} ${y - 24}Q${-W + 23} ${y - V + 9} -12 ${y - V + 4.5}`, '#ffffff', 5); c.restore();
+    c.lineWidth = 4; c.stroke(hole);
+    c.save(); c.clip(hole); c.globalAlpha = .75; line(c, `M${-w + 7} ${oy - 8}Q${-w + 11} ${oy - h + 13} ${-w + 27} ${oy - h + 8}`, '#fff', 4.4); line(c, `M${w - 7} ${oy + 13}l-3 7`, '#fff', 4); c.restore();
+  });
+  helmet(0);
   her(c, pose, X, Y, H);
   // the flag, planted
   const [fx, fy] = hand(pose, -1, X, Y, H), top = 170;
@@ -257,12 +272,7 @@ function moon(c) {
   put(c, fx - 86, top + 74, 1, 0, () => { for (let i = 0; i < 3; i++) put(c, 0, 0, 1, i * 60, () => { line(c, 'M0 -44V44M-14 -40L0 -26L14 -40M-14 40L0 26L14 40', '#fff', 9); }); }); // a snowflake, for home
   oval(c, fx, top - 4, 15, 15, '#ffe14d', 8);
   put(c, fx, fy, k, 0, () => { oval(c, 0, 0, 9.4, 9.4, '#ee1c36', 3.6); line(c, 'M-4 -3q5 -3 9 0M-5 3q6 -2 10 1', INK, 1.8); });
-  // the bubble: round the head, following its tilt
-  const a = pose.lean * R, ny = he ? -84 : -76, nx = X + (pose.hipX - ny * Math.sin(a)) * k, nY = Y + (-pose.hip + ny * Math.cos(a)) * k;
-  const t = (pose.lean * .4 + pose.head) * R, up = he ? 40 : 33, r = (he ? 56 : 61) * k, bx = nx + up * k * Math.sin(t), by = nY - up * k * Math.cos(t);
-  const ring = (w, s, from = 0, to = 7, q = r) => { c.beginPath(); c.arc(bx, by, q, from, to); c.lineWidth = w; c.strokeStyle = s; c.stroke(); };
-  ring(11, '#1c123588'); ring(6, '#dff6ff');
-  ring(12, '#ffffffdd', 3.5, 4.15, r - 18); ring(12, '#ffffffdd', 4.3, 4.42, r - 18); ring(7, '#ffffff99', .35, .9, r - 14);
+  helmet(1);
 }
 
 export default [

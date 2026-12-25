@@ -16,7 +16,7 @@ const Skier = (() => {
     heading: 0, hip: 102, hipX: 0, lean: 0, twist: 0, head: 0, look: 0, rot: 0,
     footLx: 0, footLy: 0, footRx: 0, footRy: 0, stance: 16, skiL: 0, skiR: 0, pitchL: 0, pitchR: 0, knee: 5, kneeUp: 0,
     handLx: -64, handLy: -9, handRx: 64, handRy: -9, poleL: -20, poleR: 20,
-    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0, gear: 1, mohawk: 0, poles: 1, hat: 1, vest: 0 // hat: 0 when something else sits on her head; vest: { a, b, whistle }, its two colours
+    hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0, gear: 1, mohawk: 0, poles: 1, hat: 1, vest: 0, tail: 1 // tail: 0 tucks the loose hair away, inside a helmet; hat: 0 when something else sits on her head; vest: { a, b, whistle }, its two colours
   };
   const P = o => Object.assign({}, BASE, o);
   const POSES = {
@@ -111,7 +111,7 @@ const Skier = (() => {
           return `M${q(0, w)}C${q(.35, w * 1.5 - b)} ${q(.72, w * 1.15 - b)} ${q(1, 0)}C${q(.8, -w * .9 - b * .8)} ${q(.4, -w * 1.5 - b)} ${q(0, -w)}Z`;
         };
         const L = he ? [lock(-20, -32, 13, -37, 5, -10), lock(20, -32, 13, 37, 4, 10), lock(-8, -26, 13, -22, 10, -6), lock(8, -26, 13, 22, 10, 6)] : [lock(-17, -34, 17, -50, 34, -24), lock(17, -34, 17, 49, 31, 24), lock(-9, -30, 17, -28, 50, -16), lock(9, -30, 17, 29, 47, 16), lock(0, -30, 16, 1, 42, 0)];
-        group([...L.map(d => [d, C.hairShade]), [he ? circ(0, -43, 25, 24) : circ(0, -33, 31, 30), C.hairShade]]);
+        group([...(p.tail ? L : []).map(d => [d, C.hairShade]), [he ? circ(0, -43, 25, 24) : circ(0, -33, 31, 30), C.hairShade]]); if (!p.tail) return;
         if (he) { det(lock(-25, -30, 5, -35, 0, -10), C.hair); det(lock(25, -30, 5, 35, -1, 10), C.hair); return; }
         det(lock(-20, -34, 8, -46, 26, -25), C.hair); det(lock(20, -34, 8, 45, 23, 25), C.hair);
       });

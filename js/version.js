@@ -1,4 +1,4 @@
-export const VERSION = '0.27.7'; // same as in package.json, checked by the tests
+export const VERSION = '0.27.8'; // same as in package.json, checked by the tests
 
 // Browsers may keep old files for a while. Ask the server which version is out, past the cache.
 export async function newer() {
