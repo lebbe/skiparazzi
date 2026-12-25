@@ -170,10 +170,10 @@ function peace(c) {
   bearer(c, 366, 928, 1.2, ORANGE[2], [[-50, -236], [46, -236]], 8); bearer(c, 634, 928, 1.2, BLUE[2], [[-46, -236], [50, -236]], -8);
   put(c, 0, -18, 1, 0, () => sledge(c));
   // and the three in front, both colours, hands round the edge
-  const front = [[222, 985, BLUE[1], [[-56, -264], [52, -226]], -6], [778, 985, ORANGE[0], [[-52, -226], [56, -264]], 6], [500, 992, ORANGE[1], [[-58, -232], [58, -232]], 0]];
+  const front = [[264, 985, BLUE[1], [[-50, -227], [50, -227]], -6], [736, 985, ORANGE[0], [[-50, -227], [50, -227]], 6], [500, 992, ORANGE[1], [[-56, -232], [56, -232]], 0]];
   for (const [x, y, o, arms, head] of front) {
     bearer(c, x, y, 1.28, o, arms, head);
-    for (const [ax, ay] of arms) { const up = ay < -250, out = ax < 0 ? 1 : -1; fist(c, x + ax * 1.28, y + ay * 1.28, 1.62, up ? 0 : 90, up ? out : 1, '#4b2fa8', '#8a6be0', 5.6); } // the two at the ends hold on to the curls, the rest have a runner each
+    for (const [ax, ay] of arms) { const q = ax < 0 ? 1 : -1; fist(c, x + ax * 1.28, y + ay * 1.28, 1.62, q * 90, q, '#4b2fa8', '#8a6be0', 5.6); } // palms out, thumbs in
   }
   shadow(c, 500, 628, 170, 20);
   const pose = { gear: 0, poles: 0, heading: 0, hip: 106, hipX: 0, lean: 3, head: -6, look: .2, stance: 20, handLx: -82, handLy: -74, handRx: 60, handRy: -126, mouth: 'open', hairX: -6, hairUp: 14 };

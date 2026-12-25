@@ -80,7 +80,7 @@ function snatcher(c) {
     for (let i = 0; i < 7; i++) line(c, `M${-386 + i * 4} ${-166 + i * 17}l-26 ${4 + i % 2 * 5}`, INK, 6);
     line(c, isHim() ? 'M-440 -46q30 22 70 18' : 'M-420 -221q40 -30 90 -24M-440 -46q30 22 70 18', '#ffffff', 10);
   });
-  fist(c, x, y, 650 / 237 * .84, 80);
+  fist(c, x, y, 650 / 237 * .84, -80, -1);
 }
 
 // ---- laundry day ----

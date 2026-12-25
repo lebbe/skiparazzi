@@ -14,13 +14,16 @@ export function hand(pose, side, x, y, h) {
   const dx = p.hipX + (side < 0 ? p.handLx : p.handRx) - x0, dy = -p.hip + (side < 0 ? p.handLy : p.handRy) - y0, q = Math.min(1, 76 / Math.hypot(dx, dy));
   return [x + (x0 + dx * q) * h / 237, y + (y0 + dy * q) * h / 237];
 }
-// A hand closed round something: the back of it towards the arm, four fingers across the front. The thing held runs up and down;
-// turn it with a. side: which way the arm is, 1 is right. cuff: how far the arm is turned down from that. About 28 across.
-export const fist = (c, x, y, k, a = 0, side = 1, f = '#ee1c36', light = '#ff8d92', w = 4.4, cuff = f === '#ee1c36' ? 0 : null) => put(c, x, y, k, a, () => {
-  const back = 'M0 -12.500C9 -14.500 15 -8 15 0C15 8 9 14.500 0 12.500Z', tips = [[-11, -9.6], [-13.5, -3.2], [-13, 3.2], [-10, 9.4]], bar = ([u, v]) => { c.beginPath(); c.roundRect(u, v - 3.3, 6 - u, 6.6, 3.3); };
+// A hand closed round something, seen as we see it when the one who holds it faces us: the palm is towards us, behind the thing held.
+// The fingers come round it from the far side, their tips point back at the wrist, and the thumb lies across them. The thing held runs up
+// and down, thumb side up; turn it with a. side: which way the arm is, 1 is right. cuff: how far the arm is turned down from that.
+export const fist = (c, x, y, k, a = 0, side = 1, f = '#ee1c36', light = '#ff8d92', w = 4.4, cuff = f === '#ee1c36' ? 0 : null, thumb = 1) => put(c, x, y, k, a, () => {
   c.lineWidth = w; c.strokeStyle = INK; if (cuff !== null) { c.save(); c.rotate(cuff * Math.PI / 180); c.beginPath(); c.roundRect(13, -10, 9, 20, 3.5); c.stroke(); c.fillStyle = '#ffffff'; c.fill(); c.restore(); }
-  shape(c, back, f, w); for (const t of tips) { bar(t); c.stroke(); } c.fillStyle = f; for (const t of tips) { bar(t); c.fill(); }
-  flat(c, 'M-1 -12C8 -14 13 -8 13 0C13 8 8 14 -1 12Z', f); line(c, 'M-9 -6.400H1M-11 0H1.500M-9 6.300H1', INK, w * .4); line(c, 'M6 -9Q10 -7 10.500 -2', light, 2);
+  shape(c, 'M-4 -12.500C8 -14 15 -9 15 0C15 9 8 14 -4 12.500Z', f, w); // the palm
+  const tips = [[-11, 3, -9.6], [-13.5, 5, -3.2], [-13.5, 4.5, 3.2], [-11, 2, 9.4]], bar = ([u, v, q]) => { c.beginPath(); c.roundRect(u, q - 3.3, v - u, 6.6, 3.3); };
+  for (const t of tips) { bar(t); c.lineWidth = w; c.stroke(); } c.fillStyle = f; for (const t of tips) { bar(t); c.fill(); c.lineWidth = w * .4; c.stroke(); }
+  line(c, 'M-9.500 -4.500V-1.900M-9.500 1.900V4.500', light, 1.8);
+  if (thumb) { shape(c, 'M13 -2C10 -6 6 -7 -1 -6C-6 -5.500 -6.500 -12 -1.500 -12.800C5 -14 11 -12.500 14 -8Z', f, w * .55); flat(c, 'M9 -8L13.600 -7L13.300 1L8 -2Z', f); line(c, 'M-1.500 -9.800H2', light, 1.8); }
 }, side);
 export const him = (c, pose, x, y, k, flip = 1) => put(c, x, y, 1, 0, () => Paparazzo.draw(c, { ...Paparazzo.POSES.stand, ...pose }, 0, 0, k, { line: 4.4 }), flip);
 
