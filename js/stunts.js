@@ -12,7 +12,7 @@ export const STUNTS = {
   snowball: { ...some, name: 'dodged snowballs', how: 'Pass close to a snowball in the snowball war.' },
   blur: { ...some, name: 'blurred photos', how: 'Be in the air when a paparazzo takes his picture from close by.' },
   far: { ...some, name: 'shots from too far', how: 'Be just out of range when a paparazzo takes his picture.' },
-  ramp: { ...rare, name: 'big jumps', how: 'Ski over a ramp.' },
+  ramp: { ...rare, name: 'big jumps', how: 'Ski over a ramp without jumping.' },
   pop: { ...rare, name: 'perfect pops', how: 'Let go right at the edge of a ramp.' },
   gap: { ...rare, name: 'crevasses', how: 'Jump over a crevasse.' },
   groomer: { ...rare, name: 'dodged groomers', how: 'Pass close to the snow groomer.' },
