@@ -79,3 +79,7 @@ test('the old address sends players on only when the game is up there and nobody
     let skiing = false; assert.equal(await visit({ answer: async () => { skiing = true; return up; }, ready: () => !skiing }), null); // she set off while we asked
   } finally { delete globalThis.location; globalThis.fetch = real; }
 });
+test('the link previews point at the address where the game lives', async () => {
+  const { readFile } = await import('node:fs/promises'), { HOME } = await import('../js/move.js');
+  for (const f of ['index.html', 'christmas/index.html']) for (const [, u] of (await readFile(new URL(`../${f}`, import.meta.url), 'utf8')).matchAll(/content="(https:[^"]+)"/g)) assert.ok(u.startsWith(HOME), `${f}: ${u}`);
+});

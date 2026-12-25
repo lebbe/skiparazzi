@@ -19,7 +19,7 @@ Add `?debug` to the address to reach the running game as `window.skiparazzi` in 
 
 ## Deploy
 
-Upload the folder to any static host, served over HTTPS. Sharing the photo as a file needs HTTPS. The address printed on the Polaroid is set in `js/move.js` (`HOME`), and in the `og:image` tag in `index.html`.
+Upload the folder to any static host, served over HTTPS. Sharing the photo as a file needs HTTPS. The address printed on the Polaroid is set in `js/move.js` (`HOME`), and in the `og:` tags in `index.html` and `christmas/index.html`.
 
 ### skiparazzi.blurt.trade
 
