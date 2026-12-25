@@ -103,7 +103,7 @@ A shared link looks like `#beat-10688-day-3-at-17380-288`: score, course and pla
 
 ## Stunt photos
 
-Each stunt can have three photos: bronze for a few in one run, silver for many, gold for many and the finish. `js/stunts.js` says how many, and what the count is while skiing; 5 and 10 for the common ones, 3 and 6 for the middle ones, 2 and 3 for the rare and the hard ones (the snowplough tourists, the tables and the snowballs). To add a stunt, draw a file in `js/stunts/` and list it in `FOR_STUNTS` in `js/endings.js`. All seventeen have their three, so the album holds 111 photos. The count is only shown while there is a photo of that stunt left to get. The end screen has a list of every trick in the run, with its points before and after the multiplier (`bill` in `js/stunts.js`).
+Each stunt can have three photos: bronze for a few in one run, silver for many, gold for many and the finish. `js/stunts.js` says how many, and what the count is while skiing; 5 and 10 for the common ones, 3 and 6 for the middle ones, 2 and 3 for the rare and the hard ones (the snowplough tourists, the tables, the lift hooks and the snowballs). To add a stunt, draw a file in `js/stunts/` and list it in `FOR_STUNTS` in `js/endings.js`. All seventeen have their three, so the album holds 111 photos. The count is only shown while there is a photo of that stunt left to get. The end screen has a list of every trick in the run, with its points before and after the multiplier (`bill` in `js/stunts.js`).
 
 They come on top of the sixty-three: neither luck nor the very last photo waits for them. Once they are found, bronze and silver are no finer than the ordinary photos, since most runs have a few close calls.
 
