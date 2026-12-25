@@ -60,3 +60,22 @@ test('a broken link never stops the game, and the address is tidied anyway', () 
     for (const j of junk) for (const o of [{ album: j }, { found: j }, { found: [j] }, { marks: j }, { marks: { far: j, last: j } }, { stunts: j }, { day: j, rules: j, who: j, sound: j, lastPhoto: j, learned: j }, ...['on', 'theme', 'head', 'score', 'x', 'y'].map(k => ({ album: { plain: { [k]: j } } }))]) assert.equal(open(o).album.plain.score, 3, JSON.stringify(o));
   } finally { delete globalThis.location; delete globalThis.history; }
 });
+test('the old address sends players on only when the game is up there and nobody is skiing', async () => {
+  const real = globalThis.fetch, store = { best: 5 }, up = { ok: true, json: async () => ({ name: 'skiparazzi' }) };
+  // Loads the module afresh, as a page does, and says where it went
+  const visit = async ({ host = 'lebbe.github.io', hash = '', later = hash, answer = async () => up, ready = () => true }) => {
+    let to = null; globalThis.location = { hostname: host, hash, search: '?debug', replace: u => { to = u; } }; globalThis.fetch = answer;
+    const { leave } = await import(`../js/move.js?visit=${Math.random()}`); globalThis.location.hash = later; await leave(() => store, ready); return to;
+  };
+  try {
+    const url = new URL(await visit({ hash: '#beat-9-day-3' })), [, packed, rest] = url.hash.match(/^#move\.([\w-]*)\.(.*)$/);
+    assert.equal(url.origin + url.pathname + url.search, 'https://skiparazzi.blurt.trade/?debug'); assert.deepEqual(unpack(packed), store); assert.equal(rest, 'beat-9-day-3');
+    assert.ok((await visit({ hash: '#christmas', later: '' })).endsWith('.christmas')); // the game has tidied it away by then
+    assert.equal(await visit({ host: 'skiparazzi.blurt.trade' }), null);
+    assert.equal(await visit({ answer: async () => { throw new TypeError('no such host'); } }), null);
+    assert.equal(await visit({ answer: async () => ({ ...up, ok: false }) }), null);
+    assert.equal(await visit({ answer: async () => ({ ok: true, json: async () => ({ name: 'blurt.trade' }) }) }), null);
+    assert.equal(await visit({ answer: async () => ({ ok: true, json: async () => JSON.parse('<html>') }) }), null);
+    let skiing = false; assert.equal(await visit({ answer: async () => { skiing = true; return up; }, ready: () => !skiing }), null); // she set off while we asked
+  } finally { delete globalThis.location; globalThis.fetch = real; }
+});

@@ -28,7 +28,30 @@ getent hosts "$host" >/dev/null || { echo "$host has no DNS record" >&2; exit 1;
 id blurtgames >/dev/null 2>&1 || useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin blurtgames
 install -d -m 755 "$games"
 install -d -m 755 -o blurtgames -g blurtgames "$dir"
-[ -d "$dir/.git" ] || (cd "$dir" && runuser -u blurtgames -- git clone --depth 1 "$repo" "$dir")
+[ -d "$dir/repo.git" ] || (cd "$dir" && runuser -u blurtgames -- git clone --quiet --bare --depth 1 "$repo" "$dir/repo.git")
+
+# Each version gets a folder of its own, and `current` is switched over once it is complete.
+# So nobody is served half an update.
+install -d /usr/local/lib/blurtgames
+cat > /usr/local/lib/blurtgames/update.sh <<'UPDATE'
+#!/usr/bin/env bash
+# update.sh <folder of the game>. Installed by setup.sh in https://github.com/lebbe/skiparazzi
+set -euo pipefail
+cd "$1"
+git --git-dir=repo.git fetch --quiet --depth 1 origin HEAD
+version=$(git --git-dir=repo.git rev-parse FETCH_HEAD)
+[ "$(readlink current || true)" != "versions/$version" ] || exit 0
+rm -rf versions/new
+mkdir -p versions/new
+git --git-dir=repo.git archive "$version" | tar -x -C versions/new
+rm -rf "versions/$version"
+mv versions/new "versions/$version"
+touch "versions/$version"
+ln -sfn "versions/$version" next
+mv -T next current
+# Keep the one before, for requests on their way.
+ls -1t versions | tail -n +3 | while read -r old; do rm -rf "versions/$old"; done
+UPDATE
 
 # One pair of units for all games; %i is the name.
 cat > /etc/systemd/system/blurtgame-update@.service <<UNIT
@@ -41,8 +64,7 @@ After=network-online.target
 Type=oneshot
 User=blurtgames
 WorkingDirectory=$games/%i
-ExecStart=/usr/bin/git fetch --quiet --depth 1 origin HEAD
-ExecStart=/usr/bin/git reset --quiet --hard FETCH_HEAD
+ExecStart=/bin/bash /usr/local/lib/blurtgames/update.sh $games/%i
 ProtectSystem=strict
 ReadWritePaths=$games/%i
 ProtectHome=true
@@ -70,7 +92,7 @@ server {
     listen 80;
     listen [::]:80;
     server_name $host;
-    root $dir;
+    root $dir/current;
 
     gzip on;
     gzip_types text/css text/javascript application/javascript application/json image/svg+xml;
