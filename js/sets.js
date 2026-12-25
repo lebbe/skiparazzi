@@ -1,11 +1,19 @@
 // Sets and extras for the photos: the figures, the backdrops, and everyone who lives on this mountain.
 import Skier from './skier.js';
+import { isHim } from './who.js';
 import Paparazzo from './paparazzo.js';
 import * as cast from './cast.js';
 import { INK, shape, flat, line, oval, put, limb } from './art.js';
 
 // Everything here is drawn on a 1000 x 1000 picture.
 export const her = (c, pose, x, y, h, a = 0) => put(c, x, y, 1, a, () => Skier.draw(c, { ...Skier.POSES.pose, ...pose }, 0, 0, h, { line: 4.4 }));
+// Where one of her hands ends up in the photo: side -1 is the one to the left. For things she holds.
+export function hand(pose, side, x, y, h) {
+  const p = { ...Skier.BASE, ...Skier.POSES.pose, ...pose }, he = isHim(), a = p.lean * Math.PI / 180, sx = side * (he ? 32.5 : 20), sy = he ? -56 : -60.5;
+  const x0 = p.hipX + sx * Math.cos(a) - sy * Math.sin(a), y0 = -p.hip + sx * Math.sin(a) + sy * Math.cos(a);
+  const dx = p.hipX + (side < 0 ? p.handLx : p.handRx) - x0, dy = -p.hip + (side < 0 ? p.handLy : p.handRy) - y0, q = Math.min(1, 76 / Math.hypot(dx, dy));
+  return [x + (x0 + dx * q) * h / 237, y + (y0 + dy * q) * h / 237];
+}
 export const him = (c, pose, x, y, k, flip = 1) => put(c, x, y, 1, 0, () => Paparazzo.draw(c, { ...Paparazzo.POSES.stand, ...pose }, 0, 0, k, { line: 4.4 }), flip);
 
 // ---- the bottom of a crevasse ----

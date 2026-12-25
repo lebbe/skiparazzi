@@ -1,7 +1,7 @@
 import Skier from '../skier.js';
 import * as cast from '../cast.js';
 import { INK, R, shape, flat, line, oval, put, limb, words } from '../art.js';
-import { her } from '../sets.js';
+import { hand, her } from '../sets.js';
 import { isHim } from '../who.js';
 
 const shadow = (c, x, y, rx, ry = rx * .18) => oval(c, x, y, rx, ry, '#1c123533', 0);
@@ -11,12 +11,6 @@ const sky = (c, top, bottom, h = 1000) => { const g = c.createLinearGradient(0, 
 const cloud = (c, x, y, k, f = '#fff', o = 9) => put(c, x, y, k, 0, () => shape(c, 'M-90 20C-130 20 -120 -30 -76 -24C-70 -70 10 -74 22 -34C60 -60 110 -20 84 0C124 2 110 30 84 26Q0 34 -90 20Z', f, o / k));
 
 // Where one of the star's hands ends up on the picture (the rig shortens an arm that is asked to reach too far)
-function hand(pose, side, x, y, h) {
-  const p = { ...Skier.BASE, ...Skier.POSES.pose, ...pose }, he = isHim(), a = p.lean * R, sx = side * (he ? 32.5 : 20), sy = he ? -56 : -60.5;
-  const x0 = p.hipX + sx * Math.cos(a) - sy * Math.sin(a), y0 = -p.hip + sx * Math.sin(a) + sy * Math.cos(a);
-  const dx = p.hipX + (side < 0 ? p.handLx : p.handRx) - x0, dy = -p.hip + (side < 0 ? p.handLy : p.handRy) - y0, q = Math.min(1, 76 / Math.hypot(dx, dy));
-  return [x + (x0 + dx * q) * h / 237, y + (y0 + dy * q) * h / 237];
-}
 
 // a paper cup of coffee with its lid gone; 0,0 is the bottom
 const coffee = (c, x, y, k, a) => put(c, x, y, k, a, () => { shape(c, 'M-17 -38H17L12 0H-12Z', '#fff', 6); flat(c, 'M-15.4 -26H15.4L13.6 -11H-13.6Z', '#c97b34'); oval(c, 0, -38, 18, 6, '#6b3418', 5); });
