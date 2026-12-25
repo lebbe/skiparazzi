@@ -109,14 +109,14 @@ function grip(c) {
   for (const y of [-17, 0, 17]) line(c, `M-15 ${y}h9`, INK, 5);
   for (const [x, y] of [[17, -28], [21, -11], [19, 7], [13, 24]]) line(c, `M${x - 3} ${y}h4`, '#ffd9bf', 5);
 }
-// Pointing to the right: a long first finger, three curled in, and the thumb across them
+// Pointing to the right. One outline for the whole hand: the first finger on top, three curled in below it, and the thumb resting above.
 function pointer(c) {
-  finger(c, 24, 104, -15, 20, 11); flat(c, 'M26 -24H60V-6H26Z', SKIN); line(c, 'M88 -19h7', '#ffd9bf', 6);
-  shape(c, 'M-12 -21C4 -30 26 -31 42 -25L46 8C46 28 30 35 14 34C2 33 -6 28 -12 22Z', SKIN, 11);
-  flat(c, 'M20 -24H48V-6H20Z', SKIN); line(c, 'M46 -5H62', INK, 5.5);
-  for (const [x, y, h] of [[58, 4, 17], [55, 19, 16], [48, 32, 14]]) finger(c, 22, x, y, h);
-  flat(c, 'M-10 -16C4 -25 20 -26 30 -22L31 38C18 34 4 30 -10 18Z', SKIN);
-  shape(c, 'M2 -10C14 -12 28 -5 40 6C48 14 40 24 30 19C22 14 14 12 6 12', SKIN, 7); flat(c, 'M-6 -8H8L10 9L-2 12Z', SKIN); line(c, 'M32 7l5 5', '#ffd9bf', 5);
+  shape(c, 'M-4 -20C0 -38 14 -50 30 -52C44 -53 48 -40 38 -35C30 -31 26 -26 24 -16Z', SKIN, 11); line(c, 'M20 -40Q26 -44 33 -44', '#ffd9bf', 5);
+  shape(c, 'M-16 -20C-4 -24 8 -31 24 -31H98Q111 -30 111 -19Q111 -7 98 -7H63C72 -5 73 7 65 10C72 13 71 25 62 27C67 32 62 43 51 43H16C2 42 -8 34 -16 24Z', SKIN, 11);
+  flat(c, 'M2 -22L22 -27L20 -12L4 -12Z', SKIN); // the thumb grows out of the hand
+  flat(c, 'M-14 14C-4 28 6 34 20 35H60Q58 40 50 40H16C4 40 -6 32 -14 22Z', '#e0986f');
+  line(c, 'M66 -7H40C28 -6 28 9 40 10H65M40 10C27 11 27 26 39 27H62M39 27C29 28 28 37 34 41', INK, 5.5);
+  line(c, 'M92 -23h8', '#ffd9bf', 6); line(c, 'M46 -1h9M46 16h9', '#ffd9bf', 4.5);
 }
 function controller(c) {
   // the arm with the coffee, behind him
@@ -157,7 +157,7 @@ function controller(c) {
 // The other arm, from the shoulder, along his side and out over the desk to the screen
 function pointing(c) {
   limb(c, [[318, 826], [330, 930], [398, 884]], SHIRT, 48, 13); line(c, 'M288 766C318 771 340 784 341 826', INK, 15); flat(c, 'M284 767C314 773 338 788 341 826V868L322 872L284 866V796Z', SHIRT); line(c, 'M292 846Q300 890 298 940', INK, 8); line(c, 'M300 912Q316 906 326 896M306 930Q320 926 332 914', '#9aa6cc', 5);
-  put(c, 412, 874, 1, -30, () => pointer(c));
+  put(c, 414, 872, 1, -27, () => pointer(c));
   put(c, 397, 883, 1, -32, () => { c.beginPath(); c.roundRect(-10, -31, 20, 62, 8); c.lineWidth = 11; c.strokeStyle = INK; c.stroke(); c.fillStyle = '#ffffff'; c.fill(); });
 }
 // the tiny unknown object: a skier in outline
