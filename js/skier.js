@@ -143,16 +143,14 @@ const Skier = (() => {
       if (he) at(nx, ny, p.lean * .4 + p.head, () => add(nk, C.line, C.line, W * 1.9)); // his neck shares the outline of the shoulders
       at(px, py, p.lean, () => { add(torso, C.line, C.line, W * 2); if (!he) for (const q of [-1, 1]) add(breast(q, p.twist * 4), C.line, C.line, W * 2); });
       for (const a of arms) add(a.up, C.line, C.line, W * 2);
+      // the far leg with its boot first, then the near one: seen from the side, the near leg hides the far boot
       for (const l of legs) {
         const s = legShape(l); for (const d of s) add(d, C.line, C.line, W * 2); for (const d of s) fill(d, C.skin);
         det(cap(l.qx + 9, l.qy + 4, 3.6, l.kx + 6, l.ky, 2.2), C.skinShade); det(cap(l.kx + 6, l.ky, 2.2, l.ax + 4.6, l.ay, 1.8), C.skinShade);
         det(`M${n(l.kx - 4)} ${n(l.ky + 3)}q4 3 8 0`, null, C.skinShade, 2.4);
-      }
-
-      // ski boots, drawn over the legs
-      for (const l of legs) {
-        const f = l.f, s = Math.sin(f.h), c = Math.cos(f.h), lift = Math.sin(f.pitch), cp = Math.cos(f.pitch);
-        const gx = u => f.x + u * s * cp, gy = u => f.y - 7 + u * c * G * cp - u * lift;
+        // the ski boot, over its leg
+        const f = l.f, sn = Math.sin(f.h), c = Math.cos(f.h), lift = Math.sin(f.pitch), cp = Math.cos(f.pitch);
+        const gx = u => f.x + u * sn * cp, gy = u => f.y - 7 + u * c * G * cp - u * lift;
         const shaft = cap(l.ax, l.ay - 5, 11, f.x, f.y - 9, 10), shoe = cap(gx(-8), gy(-8), 8, gx(15), gy(15), 8.6);
         group([[shaft, C.boot], [shoe, C.boot]]);
         det(cap(l.ax - 5, l.ay - 6, 2.6, f.x - 5, f.y - 12, 2.4), C.bootLight);
