@@ -203,23 +203,26 @@ function portrait(c) {
   oval(c, 500, 390, 190, 220, '#5f7fe0', 0);
   flat(c, 'M250 700Q500 660 750 700V784H250Z', '#7a2e4a'); line(c, 'M250 700Q500 660 750 700', INK, 9);
   c.restore();
+  // the portrait: all of her is in the picture, behind glass
+  for (const [x, y, r] of [[300, 210, 26], [704, 300, 20], [306, 560, 16], [700, 610, 24]]) put(c, x, y, 1, 0, () => shape(c, `M0 ${-r}Q${r * .18} ${-r * .18} ${r} 0Q${r * .18} ${r * .18} 0 ${r}Q${-r * .18} ${r * .18} ${-r} 0Q${-r * .18} ${-r * .18} 0 ${-r}Z`, '#fff29a', 6));
+  oval(c, 500, 750, 104, 15, '#1c123550', 0);
+  her(c, { ...Skier.POSES.pose, gear: 0, heading: 0, hip: 108, hipX: 0, lean: -4, head: 5, look: .2, handLx: -30, handLy: -6, handRx: 62, handRy: -100, mouth: 'smile', hairX: 0, hairUp: 0 }, 500, 746, isHim() ? 505 : 530);
+  c.save(); c.clip(new Path2D(inside)); flat(c, 'M250 136H750V160H276V784H250Z', '#1c123555'); // the frame throws a shadow on it
+  for (const [x, w] of [[600, 74], [706, 26]]) flat(c, `M${x} 120H${x + w}L${x + w - 330} 800H${x - 330}Z`, '#ffffff2e'); c.restore();
   line(c, inside, INK, 11);
   // ornaments on the corners and the crown of the frame
   for (const [x, y] of [[223, 109], [777, 109], [223, 811], [777, 811]]) { for (let i = 0; i < 6; i++) put(c, x, y, 1, i * 60, () => oval(c, 0, -26, 16, 22, gold, 8)); oval(c, x, y, 21, 21, goldDark, 8); oval(c, x - 6, y - 7, 6, 6, '#fff2a8', 0); }
   shape(c, 'M424 98C398 52 448 50 462 78C466 32 534 32 538 78C552 50 602 52 576 98Z', gold, 10); oval(c, 500, 82, 16, 16, '#ee1c36', 7); oval(c, 495, 77, 5, 5, '#fff', 0);
   for (const s of [-1, 1]) for (const y of [300, 460, 620]) put(c, 500 + s * 277, y, 1, 0, () => { oval(c, 0, -24, 13, 24, gold, 7); oval(c, 0, 24, 13, 24, gold, 7); oval(c, 0, 0, 13, 13, goldDark, 7); });
   // brass plate
+  c.save(); c.translate(44, 0);
   shape(c, 'M178 860Q178 850 190 850H722Q734 850 734 860V918Q734 928 722 928H190Q178 928 178 918Z', '#e8b64a', 12); line(c, 'M194 863H718', '#fff2a8', 6);
   for (const x of [198, 714]) oval(c, x, 892, 7, 7, '#b97a12', 4);
-  c.textAlign = 'center'; c.fillStyle = INK; let size = 40; c.font = `${size}px "Lilita One",sans-serif`; c.fillText('EMPLOYEE OF THE MONTH', 456, 904, 470); c.textAlign = 'left';
-  // the portrait itself, one boot over the edge
-  oval(c, 448, 804, 62, 12, '#1c123540', 0); oval(c, 556, 832, 60, 11, '#1c123540', 0);
-  her(c, { ...Skier.POSES.pose, gear: 0, heading: 0, hip: 108, hipX: 0, lean: -4, head: 5, look: .2, footRy: 14, footRx: 8, handLx: -30, handLy: -6, handRx: 62, handRy: -100, mouth: 'smile' }, 500, 798, isHim() ? 608 : 640);
-  for (const [x, y, r] of [[290, 190, 26], [712, 240, 20], [306, 560, 16], [704, 620, 24]]) put(c, x, y, 1, 0, () => shape(c, `M0 ${-r}Q${r * .18} ${-r * .18} ${r} 0Q${r * .18} ${r * .18} 0 ${r}Q${-r * .18} ${r * .18} ${-r} 0Q${-r * .18} ${-r * .18} 0 ${-r}Z`, '#fff29a', 6));
+  c.textAlign = 'center'; c.fillStyle = INK; let size = 40; c.font = `${size}px "Lilita One",sans-serif`; c.fillText('EMPLOYEE OF THE MONTH', 456, 904, 470); c.textAlign = 'left'; c.restore();
 }
 
 export default [
   { id: 'table1', name: 'Mind the soup', hint: 'Something flew over lunch.', heads: ['Waiter! There is a skier over my soup', 'Table for one. No landing.'], draw: soup },
-  { id: 'table2', name: 'Table for ten', hint: 'Ten tables in one go.', heads: ['Ten tables. No reservation.', 'The waiter has handed in his apron'], draw: tables },
+  { id: 'table2', name: 'Table for ten', hint: 'One table after another.', heads: ['So many tables. No reservation.', 'The waiter has handed in his apron'], draw: tables },
   { id: 'table3', name: 'Employee of the month', hint: 'Framed, on the wall of the bar.', heads: ['Never worked here. Best we have had.', 'Employee of the month. Again.'], draw: portrait }
 ];
