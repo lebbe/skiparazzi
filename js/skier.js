@@ -43,13 +43,13 @@ const Skier = (() => {
     stand: S({ hip: 97, stance: 15, fold: .06, arm: .08, handLx: -62, handLy: -10, handRx: 62, handRy: -10, poleL: -26, poleR: 26 }),
     standTurn: S({ heading: 42, hip: 92, hipX: 13, lean: -5, head: 3, look: .5, fold: .1, edge: .3, stance: 16, footRx: 5, footRy: 3, handLx: -60, handLy: -14, handRx: 54, handRy: -30, poleL: -42, poleR: 6, hairX: -16, hairUp: 10 }),
     standSkid: S({ heading: 74, hip: 88, hipX: 15, lean: -8, head: 4, look: .4, fold: .14, edge: .4, stance: 15, footRx: 6, footRy: 1, handLx: -66, handLy: -18, handRx: 52, handRy: -34, poleL: -50, poleR: 10, hairX: -16, hairUp: 12, mouth: 'grit' }),
-    tuck: S({ hip: 53, stance: 29, knee: 14, fold: .92, arm: .42, back: 1, handLx: -11, handLy: -31, handRx: 11, handRy: -31, poleL: -104, poleR: 104, hairUp: 8 }),
+    tuck: S({ hip: 56, stance: 29, knee: 14, fold: .92, arm: .42, back: 1, handLx: -11, handLy: -31, handRx: 11, handRy: -31, poleL: -104, poleR: 104, hairUp: 8 }),
     carve: S({ heading: 42, hip: 64, hipX: 27, lean: -13, head: 8, look: .5, fold: .6, edge: .4, stance: 21, footRx: 8, footRy: 4, arm: .35, handLx: -58, handLy: -6, handRx: 46, handRy: -26, poleL: -76, poleR: 48, hairX: -20, hairUp: 22 }),
     skid: S({ heading: 74, hip: 62, hipX: 26, lean: -16, head: 9, look: .3, fold: .55, edge: .5, stance: 19, footRx: 10, footRy: 2, arm: .3, handLx: -62, handLy: -10, handRx: 46, handRy: -30, poleL: -80, poleR: 44, hairX: -20, hairUp: 22, mouth: 'grit' }),
     push: S({ hip: 106, stance: 14, fold: 0, handLx: -72, handLy: -78, handRx: 72, handRy: -78, poleL: -50, poleR: 50, hairUp: 0, mouth: 'open' }), // the legs straighten and the arms swing up
     fly: S({ hip: 68, stance: 14, fold: .5, arm: .15, handLx: -68, handLy: -14, handRx: 68, handRy: -14, poleL: -64, poleR: 64, pitchL: 8, pitchR: 8, hairUp: 58, mouth: 'open' }), // knees up under her
     reach: S({ hip: 92, stance: 17, fold: .25, handLx: -76, handLy: -26, handRx: 76, handRy: -26, poleL: -50, poleR: 50, hairUp: 48, mouth: 'open' }), // legs down to meet the snow
-    land: S({ hip: 54, stance: 22, fold: .7, arm: .15, handLx: -70, handLy: -6, handRx: 70, handRy: -6, poleL: -66, poleR: 66, hairUp: 4, mouth: 'grit' }) // and they give way as she lands
+    land: S({ hip: 57, stance: 22, fold: .7, arm: .15, handLx: -70, handLy: -6, handRx: 70, handRy: -6, poleL: -66, poleR: 66, hairUp: 4, mouth: 'grit' }) // and they give way as she lands
   };
   function mix(a, b, t) {
     const o = {};
@@ -177,8 +177,11 @@ const Skier = (() => {
         // real bones: what the leg does not need to reach the boot, it bends forwards over the ski
         const a2 = ax + Math.sin(f.h) * 5 + p.edge * 5, L = he ? 43 : 41, d = Math.hypot(a2 - qx, ay - qy), k = Math.sqrt(Math.max(9, L * L - d * d / 4)), t = p.flex;
         // facing us, a deep crouch shows the knees out in front, as high as the shins let them, and the hips behind them
-        const front = Math.max(0, Math.cos(f.h)) ** 4, high = ay - L * Math.cos(Math.min(1, k / L) * .62);
-        return { f, ax: ax + (a2 - ax) * t, ay, qx, qy, kx: kx + ((a2 + qx) / 2 + Math.sin(f.h) * k * .8 + f.side * (2 + k * (.12 + .16 * front) + Math.max(0, p.knee - 5) * front) - kx) * t, ky: ky + (((ay + qy) / 2 + Math.cos(f.h) * k * .1) * (1 - front) + Math.max(high, (ay + qy) / 2 - k * .55) * front - ky) * t };
+        const front = Math.max(0, Math.cos(f.h)) ** 4, high = ay - L * Math.cos(Math.min(1, k / L) * .35);
+        const nkx = kx + ((a2 + qx) / 2 + Math.sin(f.h) * k * .8 + f.side * (2 + k * (.12 + .16 * front) + Math.max(0, p.knee - 5) * front) - kx) * t, nky = ky + (((ay + qy) / 2 + Math.cos(f.h) * k * .1) * (1 - front) + Math.max(high, (ay + qy) / 2 - k * .55) * front - ky) * t;
+        // the boot holds the shin: same angle, and shorter when the shin points towards us
+        const bx = nkx - f.x, by = nky - f.y + 9, l = Math.hypot(bx, by) || 1, tilt = Math.atan2(bx, -by) / R * t, tall = 1 + (Math.min(1, l / 56) * (.92 - .2 * front * Math.min(1, k / L)) - 1) * t;
+        return { f, ax: ax + (f.x + bx / l * 14 * tall - ax) * t, ay: ay + (f.y - 9 + by / l * 14 * tall - ay) * t, qx, qy, kx: nkx, ky: nky, tilt, tall };
       });
       const legShape = l => he ? [cap(l.qx + l.f.side * 1.5, l.qy, 17.5, l.kx + l.f.side, l.ky, 13), cap(l.kx + l.f.side, l.ky, 13, l.ax, l.ay, 10.500)] : [cap(l.qx, l.qy, 14.5, l.kx, l.ky, 9.6), cap(l.kx, l.ky, 9.6, l.ax, l.ay, 7.6)];
       const torso = he ? 'M0 -78C10 -78 15 -75 26 -71C38 -68 42 -60 40 -50C40 -38 31 -29 25 -19C22 -13 25 -8 28 -1C30 12 14 18 0 18C-14 18 -30 12 -28 -1C-25 -8 -22 -13 -25 -19C-31 -29 -40 -38 -40 -50C-42 -60 -38 -68 -26 -71C-15 -75 -10 -78 0 -78Z' : 'M0 -72C8 -72 13 -71 19 -69.5C27 -67 27 -60 23.5 -54C24 -45 21 -37 17.5 -32C14 -29 13 -27 13 -24C13 -16 26 -12 27 1C27 12 14 17 0 18C-14 17 -27 12 -27 1C-26 -12 -13 -16 -13 -24C-13 -27 -14 -29 -17.5 -32C-21 -37 -24 -45 -23.5 -54C-27 -60 -27 -67 -19 -69.5C-13 -71 -8 -72 0 -72Z';
@@ -200,6 +203,12 @@ const Skier = (() => {
         // the ski boot, over its leg
         const f = l.f, sn = Math.sin(f.h), c = Math.cos(f.h), lift = Math.sin(f.pitch), cp = Math.cos(f.pitch);
         const gx = u => f.x + u * sn * cp, gy = u => f.y - 7 + u * c * G * cp - u * lift;
+        if (l.tall) {
+          const h = l.tall, shoe = cap(gx(-8), gy(-8), 8, gx(15), gy(15), 8.6), leg = fn => at(f.x, f.y - 9, l.tilt, fn), shaft = cap(0, -17 * h, 11, 0, 0, 10);
+          leg(() => add(shaft, C.line, C.line, W * 2)); add(shoe, C.line, C.line, W * 2); fill(shoe, C.boot);
+          leg(() => { fill(shaft, C.boot); det(cap(-5, -18 * h, 2.6, -5, -3, 2.4), C.bootLight); fill(cap(-8, -24.5 * h, 3.4, 8, -24.5 * h, 3.4), C.white); ink(`M-8.5 ${n(-13 * h)}h17`, 3.6, C.buckle); det('M-8 -3h16', null, C.buckle, 3.4); });
+          continue;
+        }
         const shaft = cap(l.ax, l.ay - 5, 11, f.x, f.y - 9, 10), shoe = cap(gx(-8), gy(-8), 8, gx(15), gy(15), 8.6);
         group([[shaft, C.boot], [shoe, C.boot]]);
         det(cap(l.ax - 5, l.ay - 6, 2.6, f.x - 5, f.y - 12, 2.4), C.bootLight);
