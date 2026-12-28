@@ -80,6 +80,7 @@ Both are drawn by the same rig in `js/skier.js` with the same poses. `Skier.star
 
 - Finger down: a racing crouch and full speed. Finger up: standing, at 84 % (`STAND` in `js/sim.js`). On a keyboard, the left, right and down arrows count as finger down.
 - In a turn the hips go in and the shoulders stay out over the outer ski: long outer leg, bent inner leg, chest down the hill.
+- The arms do not steer (`quiet()`): the hands stay at the same place from the shoulders in every turn. The racing crouch, with the hands at the face, comes after half a second straight ahead (`s.low`).
 - A jump goes from the crouch into a push, knees up in the air, legs down to meet the snow, and knees that give way on landing.
 
 `python3 tools/og.py` draws `og.png` and `og-christmas.png` again. Run it when the characters change.

@@ -18,7 +18,7 @@ export const hopLength = y => speedAt(y) * HOP;
 
 export function create(course) {
   return {
-    course: { hazards: [], ...course }, tick: 0, time: 0, mode: 'ski', x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, vx: 0, vy: 0, sp: 150, steer: 0, sway: 0, tuck: 0, // tuck: 0 standing, 1 crouching
+    course: { hazards: [], ...course }, tick: 0, time: 0, mode: 'ski', x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, vx: 0, vy: 0, sp: 150, steer: 0, sway: 0, tuck: 0, still: 1, low: 0, // tuck: 0 standing, 1 crouching. still: seconds straight ahead. low: 1 in the racing crouch, which she leaves as soon as she turns
     at: 0, airT: 0, airH: 0, rest: 0, want: 0, hold: 0, safe: 0, crashY: 0, crashX: 0,
     chaser: -START_LEAD, over: 0, finished: false, score: 0, combo: 0, comboT: 0, by: '', crashes: 0, hit: null, felled: '', did: {}, sums: {}, haz: {}, dog: null, wind: 0, flat: false, nextHaz: 0, shed: [], snowed: false, lastFlash: -9, lurker: null, stars: 0, beers: 0, heat: 0, hot: false, clean: false, fast: false,
     trail: [], events: [], next: 0, nextRamp: 0, nextGap: 0
@@ -82,6 +82,7 @@ export function step(s, input) {
   } else {
     s.steer += (Math.max(-1, Math.min(1, input.aim)) - s.steer) * Math.min(1, DT * 10);
     const up = input.hold === false; s.tuck += ((up ? 0 : 1) - s.tuck) * Math.min(1, DT * (up ? 7 : 11));
+    s.still = Math.abs(s.steer) > .2 ? 0 : s.still + DT; s.low += ((s.still > .5 ? 1 : 0) - s.low) * DT * (s.still > .5 ? 6 : 9);
     s.sp += (V * (up ? STAND : 1) * (1 - .4 * s.steer * s.steer) - s.sp) * DT * 2.4;
     const a = s.steer * 1.15; s.x += Math.sin(a) * s.sp * DT; s.y += (s.y < 0 ? Math.min(200, s.sp * 1.7) : Math.cos(a) * s.sp) * DT; /* an even pace while learning, so the countdown is even too */
   }

@@ -41,11 +41,12 @@ const Skier = (() => {
   const S = o => P({ flex: 1, ...o });
   const STANCE = {
     stand: S({ hip: 97, stance: 15, fold: .06, arm: .08, handLx: -62, handLy: -10, handRx: 62, handRy: -10, poleL: -26, poleR: 26 }),
-    standTurn: S({ heading: 42, hip: 92, hipX: 13, lean: -5, head: 3, look: .5, fold: .1, edge: .3, stance: 16, footRx: 5, footRy: 3, handLx: -60, handLy: -14, handRx: 54, handRy: -30, poleL: -42, poleR: 6, hairX: -16, hairUp: 10 }),
-    standSkid: S({ heading: 74, hip: 88, hipX: 15, lean: -8, head: 4, look: .4, fold: .14, edge: .4, stance: 15, footRx: 6, footRy: 1, handLx: -66, handLy: -18, handRx: 52, handRy: -34, poleL: -50, poleR: 10, hairX: -16, hairUp: 12, mouth: 'grit' }),
+    standTurn: S({ heading: 42, hip: 92, hipX: 13, lean: -4, head: 2, look: .5, fold: .1, edge: .3, stance: 16, footRx: 5, footRy: 3, handLx: -60, handLy: -14, handRx: 54, handRy: -30, poleL: -42, poleR: 6, hairX: -16, hairUp: 10 }),
+    standSkid: S({ heading: 74, hip: 88, hipX: 15, lean: -5, head: 3, look: .4, fold: .14, edge: .4, stance: 15, footRx: 6, footRy: 1, handLx: -66, handLy: -18, handRx: 52, handRy: -34, poleL: -50, poleR: 10, hairX: -16, hairUp: 12, mouth: 'grit' }),
     tuck: S({ hip: 56, stance: 29, knee: 14, fold: .92, arm: .42, back: 1, handLx: -11, handLy: -31, handRx: 11, handRy: -31, poleL: -104, poleR: 104, hairUp: 8 }),
-    carve: S({ heading: 42, hip: 64, hipX: 27, lean: -13, head: 8, look: .5, fold: .6, edge: .4, stance: 21, footRx: 8, footRy: 4, arm: .35, handLx: -58, handLy: -6, handRx: 46, handRy: -26, poleL: -76, poleR: 48, hairX: -20, hairUp: 22 }),
-    skid: S({ heading: 74, hip: 62, hipX: 26, lean: -16, head: 9, look: .3, fold: .55, edge: .5, stance: 19, footRx: 10, footRy: 2, arm: .3, handLx: -62, handLy: -10, handRx: 46, handRy: -30, poleL: -80, poleR: 44, hairX: -20, hairUp: 22, mouth: 'grit' }),
+    ready: S({ hip: 64, stance: 21, fold: .6, hairUp: 18 }), // straight ahead between two turns: as low as in the turn, but no racing crouch
+    carve: S({ heading: 42, hip: 64, hipX: 26, lean: -7, head: 4, look: .5, fold: .6, edge: .4, stance: 21, footRx: 8, footRy: 4, arm: .35, handLx: -58, handLy: -6, handRx: 46, handRy: -26, poleL: -76, poleR: 48, hairX: -20, hairUp: 22 }),
+    skid: S({ heading: 74, hip: 62, hipX: 26, lean: -9, head: 5, look: .3, fold: .55, edge: .5, stance: 19, footRx: 10, footRy: 2, arm: .3, handLx: -62, handLy: -10, handRx: 46, handRy: -30, poleL: -80, poleR: 44, hairX: -20, hairUp: 22, mouth: 'grit' }),
     push: S({ hip: 106, stance: 14, fold: 0, handLx: -72, handLy: -78, handRx: 72, handRy: -78, poleL: -50, poleR: 50, hairUp: 0, mouth: 'open' }), // the legs straighten and the arms swing up
     fly: S({ hip: 68, stance: 14, fold: .5, arm: .15, handLx: -68, handLy: -14, handRx: 68, handRy: -14, poleL: -64, poleR: 64, pitchL: 8, pitchR: 8, hairUp: 58, mouth: 'open' }), // knees up under her
     reach: S({ hip: 92, stance: 17, fold: .25, handLx: -76, handLy: -26, handRx: 76, handRy: -26, poleL: -50, poleR: 50, hairUp: 48, mouth: 'open' }), // legs down to meet the snow
@@ -64,18 +65,26 @@ const Skier = (() => {
     sw('handLx', 'handRx', -1); sw('handLy', 'handRy', 1); sw('poleL', 'poleR', -1);
     return o;
   }
-  // One call per frame. steer -1..1, tuck 0..1 (finger down), time in seconds, sway = lagging sideways speed,
+  // The arms do not take part in the steering. The hands are held in front, a little out to the sides, at the same place and height
+  // from the shoulders in every turn, and only the poles give the side away. low: 0 standing, 1 as deep as in a carved turn
+  const quiet = (o, low, steer) => {
+    const k = o.lean * R, y = -58 * (1 - .5 * o.fold), x0 = -y * Math.sin(k), y0 = y * Math.cos(k), w = 60 - 5 * low, h = 46 - 14 * low, turn = 6 * steer, back = 28 + 34 * low;
+    return Object.assign(o, { arm: .08 + .24 * low, handLx: x0 - w, handRx: x0 + w, handLy: y0 + h, handRy: y0 + h, poleL: -back - turn, poleR: back - turn });
+  };
+  // One call per frame. steer -1..1, tuck 0..1 (finger down), low 0..1 (straight ahead long enough for the racing crouch), time in seconds, sway = lagging sideways speed,
   // at and airT: seconds since take-off and in the air altogether, landed: 1 as she touches down, falling to 0
-  function live({ steer = 0, tuck = 0, at = -1, airT = 1, landed = 0, time = 0, sway = 0 }) {
+  function live({ steer = 0, tuck = 0, low = 1, at = -1, airT = 1, landed = 0, time = 0, sway = 0 }) {
     const k = Math.abs(steer), side = q => steer < 0 ? mirror(q) : q, ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
     const along = (a, b, c) => k < .7 ? mix(a, side(b), k / .7) : mix(side(b), side(c), (k - .7) / .3);
-    let o = mix(along(STANCE.stand, STANCE.standTurn, STANCE.standSkid), along(STANCE.tuck, STANCE.carve, STANCE.skid), ease(tuck));
+    const down = ease(tuck);
+    let o = quiet(mix(along(STANCE.stand, STANCE.standTurn, STANCE.standSkid), along(STANCE.ready, STANCE.carve, STANCE.skid), down), down, steer);
+    o = mix(o, STANCE.tuck, down * ease(low) * (1 - ease(k / .4)));
     o.mouth = k > .92 ? 'grit' : 'smile';
     const to = (q, t) => { const m = o.mouth; o = mix(o, { ...q, heading: o.heading }, t); o.mouth = t > .3 ? q.mouth : m; };
     if (at >= 0) { to(STANCE.push, ease(at / .1)); to(STANCE.fly, ease((at - .1) / .16)); to(STANCE.reach, ease((at - airT + .2) / .18)); }
     else if (landed > 0) to(STANCE.land, landed > .6 ? ease((1 - landed) / .4) * .5 + .5 : ease(landed / .6));
     const f = Math.sin(time * 9), g = Math.sin(time * 6.1), calm = 1 - .6 * tuck;
-    o.hip += f * 1.1; o.handLy += g * 1.5 * calm; o.handRy += f * 1.5 * calm; o.hairUp += 9 + g * 4; o.hairX = -sway * 24 + f * 2.5;
+    o.hip += f * 1.1; o.handLy += g * calm; o.handRy += g * calm; o.hairUp += 9 + g * 4; o.hairX = -sway * 24 + f * 2.5;
     return o;
   }
 
@@ -247,8 +256,9 @@ const Skier = (() => {
       // How far out her side is at height y, seen from the hips: the body or the thigh, whichever sticks out more.
       // The thighs do not lean with the body, so the swimwear can't have a fixed width: it has to reach the edge on both sides.
       const thighs = legs.map(l => { const k = -p.lean * R, to = (x, y) => [(x - px) * Math.cos(k) - (y - py) * Math.sin(k), (x - px) * Math.sin(k) + (y - py) * Math.cos(k)]; return he ? [...to(l.qx + l.f.side * 1.5, l.qy), 17.5, ...to(l.kx + l.f.side, l.ky), 13] : [...to(l.qx, l.qy), 14.5, ...to(l.kx, l.ky), 9.6]; });
+      const body = y => he ? (y < -19 ? 24.4 + (-19 - y) * .6 : y < -1 ? Math.max(24.4, 28 - (-1 - y) * .5) : 28.3) : (y < 1 ? 27 - (1 - y) * .35 : 27);
       const reach = (q, y) => {
-        let m = he ? (y < -1 ? 28 - (-1 - y) * .5 : 28.3) : (y < 1 ? 27 - (1 - y) * .35 : 27);
+        let m = body(y);
         for (const [x1, y1, r1, x2, y2, r2] of thighs) for (let i = 0; i <= 20; i++) { const u = i / 20, r = r1 + (r2 - r1) * u, d = y * short - y1 - (y2 - y1) * u; if (Math.abs(d) < r) m = Math.max(m, q * (x1 + (x2 - x1) * u) + Math.sqrt(r * r - d * d)); }
         return m + .5;
       };
@@ -256,25 +266,37 @@ const Skier = (() => {
       const seam = (q, u, a, b, crease) => { const w = y => q * (reach(q, y) * (1 - u) + crease * u), m = (a + b) / 2; return { xa: w(a), xb: w(b), xm: 2 * w(m) - (w(a) + w(b)) / 2, m }; };
       // the back gets short when they bend forward, but the swimwear still goes all the way down between the thighs
       const low = y => n(y * (1 + (1 / short - 1) * Math.min(1, p.flex)));
+      // When a thigh comes up, the waistband follows the edge of the hip up to the notch where the thigh meets the waist. up: how far it has come, 0..1
+      const notch = q => { let y = -4; while (y > -34 && reach(q, y) > body(y) + 1.5) y -= .5; const up = Math.max(0, Math.min(1, (reach(q, -4) - body(-4) - 1) / 7)); return { up: up * up * (3 - 2 * up), y }; };
+      // In a deep crouch the notch is high up at the waist. There the band stops at the thigh, which lies in front of the stomach, and the edge of the thigh goes on up
+      const hem = (q, a, b, o) => {
+        const { up, y } = notch(q), top = Math.max(y, -(he ? 12 : 10) / short), deep = Math.max(0, Math.min(1, (top - y - 1) / 4)), t = a + (top - a) * up, u = b + (top + 5 / short - b) * up, l = seam(q, 0, t, u, 0);
+        const to = (x, v) => { const m = q * (body(v) - 1); return x + (m - x) * deep * up; }, xa = to(l.xa, t), xb = to(l.xb, u);
+        return { xa, xb, xm: l.xm + ((xa + xb) / 2 - l.xm) * deep * up, m: l.m, a: t, b: u, cx: o.cx, cy: low(o.cy), e: o.e, crease: deep * up > .6 && `M${n(q * (body(y) - 3))} ${n(y + 1)}Q${n(q * (body(y) + 1))} ${n((y + t) / 2)} ${n(xa)} ${n(t)}` };
+      };
       const knee = q => { const l = legs.find(k => k.f.side === q); return Math.max(0, Math.min(1, 1 - (l.ky - l.qy) / 16)); };
       bent(() => at(px, py, p.lean, () => {
         const t = p.twist * 4;
         if (he) { // swimming trunks, small ones
-          const ul = knee(-1), ur = knee(1), side = (q, u) => ({ ...seam(q, u, -4 - 3 * u, 6.500 - 13.500 * u, 18.1), a: -4 - 3 * u, b: 6.500 - 13.500 * u, cx: q * (15 - 2.500 * u), cy: 10 - 4 * u, e: q * (7 + 1.4 * u) }), l = side(-1, ul), r = side(1, ur);
-          const band = `M${n(l.xa)} ${n(l.a)}Q${n(t)} ${n(3 - 3 * Math.max(ul, ur))} ${n(r.xa)} ${n(r.a)}`, cut = `${n(r.xb)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} ${low(19)}Q${n(t)} ${low(22)} ${n(l.e + t)} ${low(19)}Q${n(l.cx)} ${n(l.cy)} ${n(l.xb)} ${n(l.b)}`;
+          const ul = knee(-1), ur = knee(1), side = (q, u) => ({ ...seam(q, u, -4 - 3 * u, 6.500 - 13.500 * u, 18.1), a: -4 - 3 * u, b: 6.500 - 13.500 * u, cx: q * (15 - 2.500 * u), cy: 10 - 4 * u, e: q * (7 + 1.4 * u) }), l = p.flex ? hem(-1, -4, 6.5, { cx: -15, cy: 10, e: -7 }) : side(-1, ul), r = p.flex ? hem(1, -4, 6.5, { cx: 15, cy: 10, e: 7 }) : side(1, ur);
+          const mid = p.flex ? 3 - (l.a + r.a + 8) * .3 : 3 - 3 * Math.max(ul, ur), tie = p.flex ? n(((l.a + r.a) / 2 + mid + 1) / 2 + 2.5) : '2.500';
+          const band = `M${n(l.xa)} ${n(l.a)}Q${n(t)} ${n(mid)} ${n(r.xa)} ${n(r.a)}`, cut = `${n(r.xb)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} ${low(19)}Q${n(t)} ${low(22)} ${n(l.e + t)} ${low(19)}Q${n(l.cx)} ${n(l.cy)} ${n(l.xb)} ${n(l.b)}`;
           fill(`${band}Q${n(r.xm)} ${n(r.m)} ${cut}Q${n(l.xm)} ${n(l.m)} ${n(l.xa)} ${n(l.a)}Z`, C.red); det(`M${n(10 + t)} ${low(13)}L${n(r.e + t)} ${low(19)}Q${n(t)} ${low(22)} ${n(l.e + t)} ${low(19)}L${n(-10 + t)} ${low(13)}Q${n(t)} ${low(17)} ${n(10 + t)} ${low(13)}Z`, C.redShade);
-          det(`M${n(l.xa + 3)} ${n(l.a + 3.600)}Q${n(t)} ${n(6.6 - 3 * Math.max(ul, ur))} ${n(r.xa - 3)} ${n(r.a + 3.600)}`, null, '#ff8d92', 2.2); ink(`${band}M${cut}`, W * .5); det(`M${n(t)} 2.500l-3.500 6M${n(t)} 2.500l3.500 5.500`, null, C.white, 2.2);
-          for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5) ink(`M${q * 21} -15Q${q * 20} -10 ${n(q * 17.6)} -6`, W * .5);
+          det(`M${n(l.xa + 3)} ${n(l.a + 3.600)}Q${n(t)} ${n(mid + 3.6)} ${n(r.xa - 3)} ${n(r.a + 3.600)}`, null, '#ff8d92', 2.2); ink(`${band}M${cut}`, W * .5); det(`M${n(t)} ${tie}l-3.500 6M${n(t)} ${tie}l3.500 5.500`, null, C.white, 2.2);
+          for (const o of [l, r]) if (o.crease) ink(o.crease, W * .5);
+          for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5 && !p.flex) ink(`M${q * 21} -15Q${q * 20} -10 ${n(q * 17.6)} -6`, W * .5);
           return;
         }
         // bikini
         // Sitting down with her knees up, the thighs lie in front of it: only the part between the two creases shows
-        const ul = knee(-1), ur = knee(1), side = (q, u) => ({ ...seam(q, u, -5 - 4 * u, 4 - 13 * u, 17.4), a: -5 - 4 * u, b: 4 - 13 * u, cx: q * (13 - 1.6 * u), cy: 8 - 3 * u, e: q * (4.6 + 3.2 * u) }), l = side(-1, ul), r = side(1, ur);
-        const band = `M${n(l.xa)} ${n(l.a)}Q${n(t)} ${n(6 - 5 * Math.max(ul, ur))} ${n(r.xa)} ${n(r.a)}`, cut = `${n(r.xb)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} ${low(19.5)}Q${n(t)} ${low(23)} ${n(l.e + t)} ${low(19.5)}Q${n(l.cx)} ${n(l.cy)} ${n(l.xb)} ${n(l.b)}`;
+        const ul = knee(-1), ur = knee(1), side = (q, u) => ({ ...seam(q, u, -5 - 4 * u, 4 - 13 * u, 17.4), a: -5 - 4 * u, b: 4 - 13 * u, cx: q * (13 - 1.6 * u), cy: 8 - 3 * u, e: q * (4.6 + 3.2 * u) }), l = p.flex ? hem(-1, -5, 4, { cx: -13, cy: 8, e: -4.6 }) : side(-1, ul), r = p.flex ? hem(1, -5, 4, { cx: 13, cy: 8, e: 4.6 }) : side(1, ur);
+        const mid = p.flex ? 6 - (l.a + r.a + 10) * .3 : 6 - 5 * Math.max(ul, ur);
+        const band = `M${n(l.xa)} ${n(l.a)}Q${n(t)} ${n(mid)} ${n(r.xa)} ${n(r.a)}`, cut = `${n(r.xb)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} ${low(19.5)}Q${n(t)} ${low(23)} ${n(l.e + t)} ${low(19.5)}Q${n(l.cx)} ${n(l.cy)} ${n(l.xb)} ${n(l.b)}`;
         fill(`${band}Q${n(r.xm)} ${n(r.m)} ${cut}Q${n(l.xm)} ${n(l.m)} ${n(l.xa)} ${n(l.a)}Z`, C.red);
         det(`M${n(9 + t * .5 + .2 * ur)} ${low(13.6)}L${n(r.e + t)} ${low(19.5)}Q${n(t)} ${low(23)} ${n(l.e + t)} ${low(19.5)}L${n(-9 + t * .5 - .2 * ul)} ${low(13.6)}Q${n(t)} ${low(18)} ${n(9 + t * .5 + .2 * ur)} ${low(13.6)}Z`, C.redShade);
         ink(`${band}M${cut}`, W * .5);
-        for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5) ink(`M${q * 16.4} -17Q${q * 18} -13 ${n(q * 17.4)} -9`, W * .5); // the crease goes on up to the hip
+        for (const o of [l, r]) if (o.crease) ink(o.crease, W * .5);
+        for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5 && !p.flex) ink(`M${q * 16.4} -17Q${q * 18} -13 ${n(q * 17.4)} -9`, W * .5); // the crease goes on up to the hip
         // bust: skin first, then cups that follow the full outer and lower curve, with a band round the ribs
         for (const q of [-1, 1]) fill(breast(q, t), C.skin);
         det(`M${n(-7 + t)} -58Q${n(t - .5)} -53 ${n(t)} -38Q${n(t + 1)} -53 ${n(8 + t)} -58Q${n(6 + t)} -45 ${n(t + 1)} -38H${n(t - 1)}Q${n(-5 + t)} -45 ${n(-7 + t)} -58Z`, C.skinShade);

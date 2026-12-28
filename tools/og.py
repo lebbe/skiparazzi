@@ -19,7 +19,7 @@ JS = r"""async xmas => {
   c.fillStyle='#12c4c9';c.fillRect(0,0,1200,630);flat(c,'M0 330Q560 240 1200 350V630H0Z','#f7fbff');tree(88,420,1);tree(1150,430,.8);
   Z.draw(c,{...Z.POSES.snap,flash:1},1040,560,1.45,{line:4.4});
   shade(775,592,85);S.draw(c,{...S.STANCE.fly,heading:-24,hairUp:40,hairX:8,poleL:-30,poleR:24},775,512,390,{line:4.4,who:'him'});
-  shade(420,532,100);S.draw(c,{...S.STANCE.carve,mouth:'open',poleR:16},405,508,440,{line:4.4,who:'her'});spray(330,540,1);
+  shade(420,532,100);S.draw(c,{...S.live({steer:.7,tuck:1,low:0}),hairX:-20,hairUp:22,mouth:'open',poleR:16},405,508,440,{line:4.4,who:'her'});spray(330,540,1);
   text('Skiparazzi',40,132,112,'#ee1c36',-3);return}
  const g=c.createLinearGradient(0,0,0,420);g.addColorStop(0,'#1b1a5e');g.addColorStop(1,'#4b5fc4');c.fillStyle=g;c.fillRect(0,0,1200,630);
  flat(c,'M0 400L150 250L290 390L450 230L640 400L820 260L980 390L1100 290L1200 380V630H0Z','#5f74d6');flat(c,'M150 250L186 288L150 278L118 284ZM450 230L494 276L450 262L414 268ZM820 260L858 296L820 286L786 292Z','#fff');
@@ -30,7 +30,7 @@ JS = r"""async xmas => {
  Z.draw(c,{...Z.POSES.snap,flash:1},1045,592,1.35,{line:4.4});
  // Santa, on skis
 SANTA
- shade(280,556,85);S.draw(c,{...S.STANCE.carve,mouth:'open',hairUp:8,poleL:-60,poleR:4},268,536,385,{line:4.4,who:'her'});spray(200,562,.8);
+ shade(280,556,85);S.draw(c,{...S.live({steer:.7,tuck:1,low:0}),hairX:-20,hairUp:22,mouth:'open',hairUp:8,poleL:-60,poleR:4},268,536,385,{line:4.4,who:'her'});spray(200,562,.8);
  shade(850,602,80);S.draw(c,{...S.STANCE.fly,heading:-24,hairUp:26,hairX:8,poleL:-22,poleR:8},850,540,360,{line:4.4,who:'him'});
  // a string of lights
  line(c,'M-10 18Q150 66 300 22T600 22T900 22T1210 18',INK,7);const f=['#ff3fa4','#ffe14d','#12c4c9','#c6ff2e','#ff7a1a'];for(let i=0;i<20;i++){const x=30+i*61,t=((x+10)%300)/300,y=22+(Math.floor((x+10)/300)%2?-1:1)*Math.sin(t*Math.PI)*16+12;oval(c,x,y,8,12,f[i%5],6)}
