@@ -269,17 +269,19 @@ const Skier = (() => {
       const low = y => n(y * (1 + (1 / short - 1) * Math.min(1, p.flex)));
       // When a thigh comes up, the waistband follows the edge of the hip up to the notch where the thigh meets the waist. up: how far it has come, 0..1
       const notch = q => { let y = -4; while (y > -34 && reach(q, y) > body(y) + 1.5) y -= .5; const up = Math.max(0, Math.min(1, (reach(q, -4) - body(-4) - 1) / 7)); return { up: up * up * (3 - 2 * up), y }; };
-      // In a deep crouch the notch is high up at the waist. There the band stops at the thigh, which lies in front of the stomach, and the edge of the thigh goes on up
+      // The edge can be the knee, when the thighs point forwards. So the band never goes further out than the hip bone (`wide`):
+      // past that the thigh lies in front of the stomach, and its edge goes on up to the notch.
       const hem = (q, a, b, o) => {
-        const { up, y } = notch(q), top = Math.max(y, -(he ? 12 : 10) / short), deep = Math.max(0, Math.min(1, (top - y - 1) / 4)), t = a + (top - a) * up, u = b + (top + 5 / short - b) * up, l = seam(q, 0, t, u, 0);
-        const to = (x, v) => { const m = q * (body(v) - 1); return x + (m - x) * deep * up; }, xa = to(l.xa, t), xb = to(l.xb, u);
-        return { xa, xb, xm: l.xm + ((xa + xb) / 2 - l.xm) * deep * up, m: l.m, a: t, b: u, cx: o.cx, cy: low(o.cy), e: o.e, crease: deep * up > .6 && `M${n(q * (body(y) - 3))} ${n(y + 1)}Q${n(q * (body(y) + 1))} ${n((y + t) / 2)} ${n(xa)} ${n(t)}` };
+        const { up, y } = notch(q), top = Math.max(y, -11 / short), t = a + (top - a) * up, u = b + (top + 5 / short - b) * up, l = seam(q, 0, t, u, 0);
+        const wide = 30, xa = q * Math.min(wide, q * l.xa), xb = q * Math.min(wide, q * l.xb), over = q * l.xa - wide, inside = xa !== l.xa || xb !== l.xb;
+        return { xa, xb, xm: inside ? (xa + xb) / 2 : l.xm, m: l.m, a: t, b: u, cx: o.cx, cy: low(o.cy), e: o.e, over, crease: over > 3 && y < t - 3 && `M${n(q * (body(y) - 2))} ${n(y + 1)}Q${n(q * (wide + 1))} ${n((y + t) / 2)} ${n(xa)} ${n(t)}` };
       };
       const knee = q => { const l = legs.find(k => k.f.side === q); return Math.max(0, Math.min(1, 1 - (l.ky - l.qy) / 16)); };
       bent(() => at(px, py, p.lean, () => {
         const t = p.twist * 4;
         if (he) { // swimming trunks, small ones
           const ul = knee(-1), ur = knee(1), side = (q, u) => ({ ...seam(q, u, -4 - 3 * u, 6.500 - 13.500 * u, 18.1), a: -4 - 3 * u, b: 6.500 - 13.500 * u, cx: q * (15 - 2.500 * u), cy: 10 - 4 * u, e: q * (7 + 1.4 * u) }), l = p.flex ? hem(-1, -4, 6.5, { cx: -15, cy: 10, e: -7 }) : side(-1, ul), r = p.flex ? hem(1, -4, 6.5, { cx: 15, cy: 10, e: 7 }) : side(1, ur);
+          if (p.flex) out.hem = [l, r];
           const mid = p.flex ? 3 - (l.a + r.a + 8) * .3 : 3 - 3 * Math.max(ul, ur), tie = p.flex ? n(((l.a + r.a) / 2 + mid + 1) / 2 + 2.5) : '2.500';
           const band = `M${n(l.xa)} ${n(l.a)}Q${n(t)} ${n(mid)} ${n(r.xa)} ${n(r.a)}`, cut = `${n(r.xb)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} ${low(19)}Q${n(t)} ${low(22)} ${n(l.e + t)} ${low(19)}Q${n(l.cx)} ${n(l.cy)} ${n(l.xb)} ${n(l.b)}`;
           fill(`${band}Q${n(r.xm)} ${n(r.m)} ${cut}Q${n(l.xm)} ${n(l.m)} ${n(l.xa)} ${n(l.a)}Z`, C.red); det(`M${n(10 + t)} ${low(13)}L${n(r.e + t)} ${low(19)}Q${n(t)} ${low(22)} ${n(l.e + t)} ${low(19)}L${n(-10 + t)} ${low(13)}Q${n(t)} ${low(17)} ${n(10 + t)} ${low(13)}Z`, C.redShade);
@@ -291,6 +293,7 @@ const Skier = (() => {
         // bikini
         // Sitting down with her knees up, the thighs lie in front of it: only the part between the two creases shows
         const ul = knee(-1), ur = knee(1), side = (q, u) => ({ ...seam(q, u, -5 - 4 * u, 4 - 13 * u, 17.4), a: -5 - 4 * u, b: 4 - 13 * u, cx: q * (13 - 1.6 * u), cy: 8 - 3 * u, e: q * (4.6 + 3.2 * u) }), l = p.flex ? hem(-1, -5, 4, { cx: -13, cy: 8, e: -4.6 }) : side(-1, ul), r = p.flex ? hem(1, -5, 4, { cx: 13, cy: 8, e: 4.6 }) : side(1, ur);
+        if (p.flex) out.hem = [l, r]; // for the tests
         const mid = p.flex ? 6 - (l.a + r.a + 10) * .3 : 6 - 5 * Math.max(ul, ur);
         const band = `M${n(l.xa)} ${n(l.a)}Q${n(t)} ${n(mid)} ${n(r.xa)} ${n(r.a)}`, cut = `${n(r.xb)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} ${low(19.5)}Q${n(t)} ${low(23)} ${n(l.e + t)} ${low(19.5)}Q${n(l.cx)} ${n(l.cy)} ${n(l.xb)} ${n(l.b)}`;
         fill(`${band}Q${n(r.xm)} ${n(r.m)} ${cut}Q${n(l.xm)} ${n(l.m)} ${n(l.xa)} ${n(l.a)}Z`, C.red);
