@@ -222,3 +222,10 @@ test('a live stream: in the picture the run is over, even in the air; behind the
     const m = all(1 + 1 / 60)[0]; s.x = m.tip.x - Math.cos(m.a) * 150; s.y = m.tip.y - Math.sin(m.a) * 75; step(s, { aim: 0, jump: false }); assert.equal(s.by, 'live', mode); assert.equal(pick(s, {}, '', () => .999).cause, 'live');
   }
 });
+test('finger down is crouching at full speed, finger up is standing and slower, and a jump costs no speed', () => {
+  const empty = { ...courseFor(3), things: [], ramps: [], gaps: [], hazards: [], lurkers: [] }, run = hold => { const s = create(empty); for (let i = 0; i < 240; i++) step(s, { aim: 0, hold }); return s; };
+  const down = run(true), up = run(false), bot = run(undefined);
+  assert.ok(down.tuck > .99 && up.tuck < .01); assert.ok(up.sp < down.sp * .87 && up.sp > down.sp * .8); assert.equal(bot.y, down.y);
+  const before = down.sp; step(down, { aim: 0, hold: false, jump: true }); assert.equal(down.mode, 'air'); assert.ok(down.sp > before * .99);
+  while (down.mode === 'air') step(down, { aim: 0, hold: false }); assert.ok(down.rest > 0 && down.tuck > .5); for (let i = 0; i < 60; i++) step(down, { aim: 0, hold: false }); assert.ok(down.tuck < .01);
+});

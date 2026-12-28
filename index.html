@@ -18,7 +18,7 @@
 </head>
 <body>
 <main id="stage">
-  <canvas id="view" aria-label="Ski slope. Drag to steer, release to jump."></canvas>
+  <canvas id="view" aria-label="Ski slope. Hold to go fast, drag to steer, release to jump."></canvas>
   <div id="glare"></div>
   <div id="hud" hidden>
     <div><div id="score">0</div><div id="row"><span id="dist">0 m</span><span class="got"><svg viewBox="-24 -24 48 48"><path d="M0 -20L5.900 -7L20 -6L9 4L12.500 18L0 10.500L-12.500 18L-9 4L-20 -6L-5.900 -7Z" fill="#ffd21f" stroke="#1c1235" stroke-width="5" stroke-linejoin="round"/></svg><b id="stars"></b></span><span class="got" id="beerbox" hidden><svg viewBox="-22 -50 52 54"><path d="M12 -26h12v20h-12" fill="none" stroke="#1c1235" stroke-width="6"/><path d="M-14 -30H14V0H-14Z" fill="#ffb52e" stroke="#1c1235" stroke-width="5" stroke-linejoin="round"/><path d="M-17 -28C-22 -42 -8 -46 -4 -40C2 -48 14 -46 14 -38C22 -38 20 -26 16 -26Z" fill="#fff" stroke="#1c1235" stroke-width="5" stroke-linejoin="round"/></svg><b id="beers"></b></span></div></div>
@@ -34,6 +34,7 @@
     <div id="her"><button id="switch"><canvas width="128" height="128"></canvas><span>Switch</span></button></div>
     <div id="choose"><p>Who is skiing?</p><button data-who="her" aria-label="Play as her"><canvas></canvas></button><button data-who="him" aria-label="Play as him"><canvas></canvas></button></div>
     <div id="how">
+      <div><b>Hold</b><span>to go fast</span></div>
       <div><b>Drag</b><span>to steer</span></div>
       <div><b>Release</b><span>to jump</span></div>
       <p>Jump to dodge hidden paparazzi</p>

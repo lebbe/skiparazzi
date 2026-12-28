@@ -4,6 +4,7 @@ import { restart } from './tutorial.js';
 
 export const DT = 1 / 60, FINISH = 20000, EDGE = 300;
 export const HOP = .66, REST = .25, AIR = 1.15, POP = 1.35;
+export const STAND = .84; // standing up, the wind takes some of the speed. Crouching gives the full speed, and that is what the courses are tested with
 export const CRASH = 1.35, COVER = .42; // seconds on the ground, and when the snow comes down
 export const HEAT = 15; // seconds in a row at x5 to be on fire
 export const SPEEDING = 10000; // from here on, crashing at full speed is a matter for the police
@@ -17,7 +18,7 @@ export const hopLength = y => speedAt(y) * HOP;
 
 export function create(course) {
   return {
-    course: { hazards: [], ...course }, tick: 0, time: 0, mode: 'ski', x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, vx: 0, vy: 0, sp: 150, steer: 0, sway: 0,
+    course: { hazards: [], ...course }, tick: 0, time: 0, mode: 'ski', x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, vx: 0, vy: 0, sp: 150, steer: 0, sway: 0, tuck: 0, // tuck: 0 standing, 1 crouching
     at: 0, airT: 0, airH: 0, rest: 0, want: 0, hold: 0, safe: 0, crashY: 0, crashX: 0,
     chaser: -START_LEAD, over: 0, finished: false, score: 0, combo: 0, comboT: 0, by: '', crashes: 0, hit: null, felled: '', did: {}, sums: {}, haz: {}, dog: null, wind: 0, flat: false, nextHaz: 0, shed: [], snowed: false, lastFlash: -9, lurker: null, stars: 0, beers: 0, heat: 0, hot: false, clean: false, fast: false,
     trail: [], events: [], next: 0, nextRamp: 0, nextGap: 0
@@ -36,7 +37,7 @@ function award(s, type, pts, label, stunt, name = label) {
 }
 function crash(s, type, past, hit = null, felled = 'snow') {
   s.fast = type === 'crash' && s.y >= SPEEDING && s.sp >= speedAt(s.y) * .9;
-  s.mode = type === 'fall' ? 'fall' : 'crash'; s.hold = type === 'fall' ? 1.05 : CRASH; s.z = 0; s.hit = hit; s.felled = felled; s.flat = felled === 'groomer'; s.snowed = false; s.sp = 0;
+  s.mode = type === 'fall' ? 'fall' : 'crash'; s.hold = type === 'fall' ? 1.05 : CRASH; s.z = 0; s.hit = hit; s.felled = felled; s.flat = felled === 'groomer'; s.snowed = false; s.sp = 0; s.tuck = 0;
   s.crashY = past; s.crashX = s.x; s.combo = 0; s.crashes++; s.events.push({ type, x: s.x, y: s.y, z: 0 });
 }
 function launch(s, T, H) {
@@ -51,7 +52,7 @@ function caught(s, by) {
   s.by = by; s.lastMode = s.mode; s.mode = 'caught'; s.events.push({ type: 'caught', by, x: s.x, y: s.y, z: s.z }); return s;
 }
 
-// input: aim -1..1, jump (finger released)
+// input: aim -1..1, jump (finger released), hold (finger down; left out means yes)
 export function step(s, input) {
   s.events.length = 0; if (s.mode === 'caught') return s;
   s.tick++; s.time += DT; s.px = s.x; s.py = s.y; s.pz = s.z;
@@ -80,7 +81,8 @@ export function step(s, input) {
     }
   } else {
     s.steer += (Math.max(-1, Math.min(1, input.aim)) - s.steer) * Math.min(1, DT * 10);
-    s.sp += (V * (1 - .4 * s.steer * s.steer) - s.sp) * DT * 2.4;
+    const up = input.hold === false; s.tuck += ((up ? 0 : 1) - s.tuck) * Math.min(1, DT * (up ? 7 : 11));
+    s.sp += (V * (up ? STAND : 1) * (1 - .4 * s.steer * s.steer) - s.sp) * DT * 2.4;
     const a = s.steer * 1.15; s.x += Math.sin(a) * s.sp * DT; s.y += (s.y < 0 ? Math.min(200, s.sp * 1.7) : Math.cos(a) * s.sp) * DT; /* an even pace while learning, so the countdown is even too */
   }
   const side = s.y < 0 ? 215 : EDGE; if (Math.abs(s.x) > side) { s.x = Math.sign(s.x) * side; s.sp *= .985; }

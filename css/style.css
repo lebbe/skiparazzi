@@ -134,3 +134,4 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 @media (max-height:700px){#start{padding-top:calc(22px + var(--top));padding-bottom:calc(28px + env(safe-area-inset-bottom))}#start h1{font-size:clamp(42px,14vw,64px)}#start .day{margin-top:8px}#how{padding:8px 14px;gap:1px;font-size:15px}#how b{font-size:17px}#go{margin-top:8px;font-size:20px}}
 @media (max-height:560px){#today,#dare{font-size:14px;margin-top:4px}#open{margin-top:6px}#how div{display:none}#how{padding:5px 14px}#her{min-height:120px}}
 @media (prefers-reduced-motion:reduce){#photo{animation:none}#mult{transition:none}#press i,#press svg,#say svg{animation:none!important}}
+@media (max-width:345px){#how p{font-size:14px}}

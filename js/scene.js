@@ -6,7 +6,7 @@ import { influencer } from './starlets.js';
 import { HAZARDS, WIND, VIEW, blowing } from './hazards.js';
 import { drawFlag } from './flags.js';
 import { snowwoman, buried } from './snowwoman.js';
-import { FINISH, EDGE, LURK, CRASH, COVER } from './sim.js';
+import { FINISH, EDGE, LURK, CRASH, COVER, REST } from './sim.js';
 
 export const SIZE = 92;            // her height in world units
 const K = SIZE / 237, INK = '#1c1235';
@@ -97,8 +97,8 @@ export function skierPose(s, v, extra = {}) {
   if (s.mode === 'drag') return { ...Skier.POSES.crash, gear: 1, puff: 0, stars: 0, skiL: -8, skiR: 8, pitchL: 20, pitchR: 16, footLx: -14, footRx: 14, footLy: 26, footRy: 30, kneeUp: 0, hip: 50, rot: Math.sin(s.time * 16) * 7, hairUp: 62, mouth: 'open', handLx: -58, handLy: -110, handRx: 58, handRy: -106 };
   if (s.mode === 'lick') return { ...Skier.POSES.crash, gear: 1, puff: 0, stars: 0, mouth: 'open', head: 10 };
   if (s.mode === 'crash' || (s.mode === 'caught' && (s.lastMode === 'crash' || s.lastMode === 'fall'))) { const o = { ...Skier.POSES.crash, gear: 0 }; o.hip += Math.sin(s.time * 30) * Math.max(0, s.hold - .9) * 8; return o; }
-  const o = Skier.live({ steer: s.steer, air: s.mode === 'air' ? Math.min(1, v.z / 26) : 0, time: s.time, sway: s.sway });
-  if (s.mode === 'air' && s.airT > .8) { const t = Math.min(1, v.z / 70) * .8, q = Skier.mix(o, { ...Skier.POSES.trick, heading: o.heading }, t); q.mouth = 'open'; Object.assign(o, q); }
+  const o = Skier.live({ steer: s.steer, tuck: s.tuck, at: s.mode === 'air' ? s.at : -1, airT: s.airT, landed: s.mode === 'ski' ? Math.max(0, s.rest) / REST : 0, time: s.time, sway: s.sway });
+  if (s.mode === 'air' && s.airT > .8) { const t = Math.min(1, v.z / 70) * .8, q = Skier.mix(o, { ...Skier.POSES.trick, heading: o.heading * .15, flex: .5 }, t); q.mouth = 'open'; Object.assign(o, q); }
   return Object.assign(o, extra);
 }
 

@@ -2,7 +2,7 @@
 
 Called Paparaski for a while (v0.19 to v0.27). The storage key and the course seed never changed.
 
-A mobile ski game with a new mountain every day. Drag to steer, release to jump, and stay ahead of the paparazzo for as long as you can. One clear photo and the run is over. The run ends in a Polaroid you can share.
+A mobile ski game with a new mountain every day. Hold to go fast, drag to steer, release to jump, and stay ahead of the paparazzo for as long as you can. One clear photo and the run is over. The run ends in a Polaroid you can share.
 
 Plain JavaScript and canvas. No build step, no dependencies, no server, no tracking. Scores stay in the player's own browser.
 
@@ -73,6 +73,16 @@ Course #1 is 22 December 2026, and the course changes at local midnight.
 ## Her and him
 
 Both are drawn by the same rig in `js/skier.js` with the same poses. `Skier.star.who` says who is on, and everything drawn follows it: the game, the Polaroid and the whole album. Photos are earned once and shared. Texts are written and stored as if it were her; `js/who.js` holds the ones that change with him, and a test finds new ones that are missing. In a photo, check both when you add something that touches the head or the hands: he is a little taller and wider.
+
+## How they ski
+
+`STANCE` in `js/skier.js` holds the poses for skiing, and `live()` moves between them. `POSES` are for the photos.
+
+- Finger down: a racing crouch and full speed. Finger up: standing, at 84 % (`STAND` in `js/sim.js`). On a keyboard, the left, right and down arrows count as finger down.
+- In a turn the hips go in and the shoulders stay out over the outer ski: long outer leg, bent inner leg, chest down the hill.
+- A jump goes from the crouch into a push, knees up in the air, legs down to meet the snow, and knees that give way on landing.
+
+`python3 tools/og.py` draws `og.png` and `og-christmas.png` again. Run it when the characters change.
 
 ## Hazards and photos
 

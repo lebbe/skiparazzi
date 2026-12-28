@@ -23,7 +23,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, num = n => M
 const WIDE = 390, HIGH = .32; // world units across the screen, and how far down it she stands
 let day, course, store = moved, s, fx = new Effects(), state = 'start', W = 1, H = 1, scale = 1, cx = 0, cy = 0;
 let last = 0, acc = 0, forced = null, caughtT = 0, shake = 0, glare = 0, camX = 0, photo = null, endAt = 0;
-const input = { aim: 0, jump: false };
+const input = { aim: 0, jump: false, hold: false };
 const COUNTED = new Set(FOR_STUNTS.map(e => e.stunt)); // the stunts there are photos for
 let flags = []; // where earlier runs, and a friend's, came to an end
 // lesson: where in the tutorial the next run starts, or null for an ordinary run. Anyone who has played before has learned it.
@@ -77,7 +77,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (menuOpen()) history.back(); else openMenu(); return; }
   if (menuOpen()) return;
   if (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return;
-  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' '].includes(e.key)) e.preventDefault(); if (e.repeat) return; keys[e.key] = 1;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault(); if (e.repeat) return; keys[e.key] = 1;
   if (e.key === ' ' || e.key === 'ArrowUp') { sound.unlock(); if (choosing) return; if (state === 'start') begin(); else if (state === 'end') again(); else if (state === 'pause') { $('pause').hidden = true; state = 'run'; last = 0; } else input.jump = true; }
 });
 addEventListener('keyup', e => { keys[e.key] = 0; if (e.key.startsWith('Arrow') && !keys.ArrowLeft && !keys.ArrowRight) input.aim = 0; });
@@ -130,7 +130,7 @@ function again() { if (performance.now() - endAt < 450) return; if (lesson !== n
 function guide() {
   if (lesson !== null && s.y > -300 && s.mode !== 'fall' && !store.learned) { store.learned = true; save(store); }
   if (lesson !== null && s.y >= 0) { lesson = null; flags = rivals(store, challenge()); store.tries++; save(store); $('hud').hidden = false; }
-  const q = s.course.lesson && say(s, !!finger || keys.ArrowLeft || keys.ArrowRight) || (ringTip ? { text: 'Jump when the ring closes!' } : null), box = $('say'); box.hidden = !q; if (!q) return;
+  const q = s.course.lesson && say(s, input.hold) || (ringTip ? { text: 'Jump when the ring closes!' } : null), box = $('say'); box.hidden = !q; if (!q) return;
   const cls = q.arrow ? (q.arrow < 0 ? 'l' : 'r') : q.now ? 'now' : ''; if (box.className !== cls) box.className = cls; const [b, n] = [box.querySelector('b'), box.querySelector('strong')], c = q.count ? String(q.count) : ''; if (b.textContent !== q.text) b.textContent = q.text; if (n.textContent !== c) { n.textContent = c; if (c) sound.play({ type: 'count' }); }
 }
 
@@ -233,6 +233,7 @@ function frame(now) {
   if (state === 'run') {
     intro = calm ? 0 : Math.max(0, intro - dt / .7);
     if (keys.ArrowLeft || keys.ArrowRight) input.aim += ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0) - input.aim) * Math.min(1, dt * 9);
+    input.hold = !!finger || !!(keys.ArrowLeft || keys.ArrowRight || keys.ArrowDown); // finger down: she crouches and goes faster. The down key does the same
     acc += dt; while (acc >= DT && state === 'run') {
       acc -= DT; step(s, input); input.jump = false; for (const e of s.events) react(e);
       if (s.mode === 'ski' && Math.abs(s.steer) > .45 && s.tick % 3 === 0) fx.snow(s.x - s.steer * 14, s.y + 2, 1, 70, -s.steer * 90);

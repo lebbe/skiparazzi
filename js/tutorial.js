@@ -20,10 +20,10 @@ export function say(s, holding) {
   const y = s.y; if (y > 500) return null;
   if (s.mode === 'crash') return { text: 'Oops! Once more' };
   if (s.mode === 'fall') return { text: 'Too late!' };
-  if (y > EDGE_Y + GAP) return y < 0 ? { text: s.mode === 'air' ? 'Perfect!' : holding ? 'Perfect!' : 'Press again to steer' } : { text: 'Now outrun the paparazzo!' };
+  if (y > EDGE_Y + GAP) return y < 0 ? { text: s.mode === 'air' ? 'Perfect!' : holding ? 'Perfect!' : 'Hold again for speed' } : { text: 'Now outrun the paparazzo!' };
   if (s.mode === 'air') return { text: y > EDGE_Y - 90 ? 'Perfect!' : 'Hold on, not yet!' };
   if (!holding) return { text: 'Press and hold again' };
-  if (y < LEFT) return { text: 'Good! Keep holding' };
+  if (y < LEFT) return { text: 'Holding is faster!' };
   if (y < WALL[1] + 60) return s.x < -62 ? { text: 'Nice! Stay there' } : { text: 'Drag your finger left', arrow: -1 };
   if (y < RIGHT) return { text: 'Nice!' };
   if (y < GROOMERS + 90) return s.x > 44 ? { text: 'Great! Stay there' } : { text: 'Drag your finger right', arrow: 1 };
