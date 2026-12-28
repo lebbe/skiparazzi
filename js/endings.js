@@ -86,7 +86,12 @@ const CORE = [
  } },
   { id: 'boss', cause: 'boarders', name: 'The new leader', hint: 'They needed someone in charge.', heads: ['Under new management', 'Nobody messes with the Powder Posse'], draw(c, scene) {
     scene(); gangWall(c); put(c, 250, 830, 1.8, 0, () => cast.person(c, { ...cast.GANG[1], arms: [[-46, -100], [20, -126]] })); put(c, 775, 830, 1.8, 0, () => cast.person(c, { ...cast.GANG[0], arms: [[-20, -126], [46, -100]] })); put(c, 885, 965, 1.9, 5, () => cast.person(c, { ...cast.GANG[2], hip: [0, -60], arms: [[-52, -74], [62, -150]] }));
-    put(c, 150, 965, 2, 0, () => cast.boombox(c)); her(c, { ...Skier.POSES.glide, gear: 0, hat: 0, handLx: 14, handLy: -46, handRx: -14, handRy: -38, mouth: 'grit', head: -5, stance: 24, hairUp: 6 }, 515, 985, 850); put(c, isHim() ? 509 : 515, 985 - 850 * (isHim() ? 1.036 : .985), 1, -8, () => { shape(c, 'M-104 96C-112 -34 104 -34 102 96Q0 60 -104 96Z', '#c6ff2e', 13); shape(c, 'M92 80C160 66 196 96 188 118C150 126 120 116 90 114Z', '#c6ff2e', 12); words(c, 'BOSS', -72, 58, 58, '#ff3fa4'); }); } },
+    put(c, 150, 965, 2, 0, () => cast.boombox(c));
+    const he = isHim();
+    const [x, y, sx, sy] = he ? [502, 66, 1.24, 1.15] : [507, 110, 1.26, 1.04];
+    c.save(); put(c, x, y, 1, -5, () => { c.scale(sx, sy); c.beginPath(); c.moveTo(-600, 94); c.lineTo(-104, 94); c.bezierCurveTo(-112, -34, 104, -34, 102, 94); c.lineTo(600, 94); c.lineTo(600, 1100); c.lineTo(-600, 1100); c.closePath(); }); c.clip(); // the cap presses the hair flat
+    her(c, { ...Skier.POSES.glide, gear: 0, hat: 0, handLx: 14, handLy: -46, handRx: -14, handRy: -38, mouth: 'grit', head: -5, stance: 24, hairUp: 6 }, 515, 985, 850); c.restore();
+    put(c, x, y, 1, -5, () => { c.scale(sx, sy); shape(c, 'M70 56C140 38 194 62 190 88C160 99 128 97 70 82Z', '#c6ff2e', 11); shape(c, 'M-104 96C-112 -34 104 -34 102 96Q0 60 -104 96Z', '#c6ff2e', 11); words(c, 'BOSS', -66, 56, 53, '#ff3fa4'); }); } },
 
   { id: 'treesuit', cause: 'disguise', name: 'Branch manager', hint: 'That tree has feet.', heads: ['Local tree arrested', 'His bark was worse'], draw(c, scene) {
     scene(); put(c, 690, 940, 3.3, 5, () => cast.costume(c, 1, .01, 0, 0, 1)); her(c, { ...Skier.POSES.glide, gear: 0, mouth: 'open', look: .8, handLx: -44, handLy: -8, handRx: 78, handRy: -66, head: 4 }, 265, 950, 740); words(c, '?!', 380, 210, 150, '#ffe14d'); } },
