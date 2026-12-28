@@ -17,7 +17,7 @@ const Skier = (() => {
     footLx: 0, footLy: 0, footRx: 0, footRy: 0, stance: 16, skiL: 0, skiR: 0, pitchL: 0, pitchR: 0, knee: 5, kneeUp: 0,
     handLx: -64, handLy: -9, handRx: 64, handRy: -9, poleL: -20, poleR: 20,
     hairX: 0, hairUp: 0, glasses: 0, mouth: 'smile', stars: 0, puff: 0, gear: 1, mohawk: 0, poles: 1, hat: 1, vest: 0, tail: 1,
-    fold: 0, flex: 0, edge: 0, arm: 0, back: 0 // how real skiers move, see STANCE below. All 0 in the photos
+    fold: 0, flex: 0, edge: 0, arm: 0, back: 0, quiet: 0 // how real skiers move, see STANCE below. All 0 in the photos
     // tail: 0 tucks the loose hair away, inside a helmet; hat: 0 when something else sits on her head; vest: { a, b, whistle }, its two colours
   };
   const P = o => Object.assign({}, BASE, o);
@@ -35,6 +35,7 @@ const Skier = (() => {
   // - fold: she bends forward at the hips, so the back gets short and the head comes down in front of the chest
   // - flex: ankles and knees bend forwards over the skis, with thighs and shins that keep their length
   // - edge: both skis are tipped on the same side, 1 = towards screen right
+  // - quiet: relaxed arms, measured from the shoulders, so that his hang as loosely as hers
   // - arm: the arms reach towards us; back: the poles point back, under the arms
   // In a turn the hips go in and the shoulders stay out over the outer ski, which takes the weight: long outer leg, bent inner leg,
   // level head, chest down the hill. The inner ski is a little ahead.
@@ -48,9 +49,9 @@ const Skier = (() => {
     carve: S({ heading: 42, hip: 64, hipX: 26, lean: -7, head: 4, look: .5, fold: .6, edge: .4, stance: 21, footRx: 8, footRy: 4, arm: .35, handLx: -58, handLy: -6, handRx: 46, handRy: -26, poleL: -76, poleR: 48, hairX: -20, hairUp: 22 }),
     skid: S({ heading: 74, hip: 62, hipX: 26, lean: -9, head: 5, look: .3, fold: .55, edge: .5, stance: 19, footRx: 10, footRy: 2, arm: .3, handLx: -62, handLy: -10, handRx: 46, handRy: -30, poleL: -80, poleR: 44, hairX: -20, hairUp: 22, mouth: 'grit' }),
     push: S({ hip: 106, stance: 14, fold: 0, handLx: -72, handLy: -78, handRx: 72, handRy: -78, poleL: -50, poleR: 50, hairUp: 0, mouth: 'open' }), // the legs straighten and the arms swing up
-    fly: S({ hip: 68, stance: 14, fold: .5, arm: .15, handLx: -68, handLy: -14, handRx: 68, handRy: -14, poleL: -64, poleR: 64, pitchL: 8, pitchR: 8, hairUp: 58, mouth: 'open' }), // knees up under her
-    reach: S({ hip: 92, stance: 17, fold: .25, handLx: -76, handLy: -26, handRx: 76, handRy: -26, poleL: -50, poleR: 50, hairUp: 48, mouth: 'open' }), // legs down to meet the snow
-    land: S({ hip: 57, stance: 22, fold: .7, arm: .15, handLx: -70, handLy: -6, handRx: 70, handRy: -6, poleL: -66, poleR: 66, hairUp: 4, mouth: 'grit' }) // and they give way as she lands
+    fly: S({ hip: 68, stance: 14, fold: .5, quiet: 1, arm: .5, handLx: -56, handLy: -2, handRx: 56, handRy: -2, poleL: -64, poleR: 64, pitchL: 8, pitchR: 8, hairUp: 58, mouth: 'open' }), // knees up under her
+    reach: S({ hip: 92, stance: 17, fold: .25, quiet: 1, arm: .5, handLx: -58, handLy: -8, handRx: 58, handRy: -8, poleL: -50, poleR: 50, hairUp: 48, mouth: 'open' }), // legs down to meet the snow
+    land: S({ hip: 57, stance: 22, fold: .7, quiet: 1, arm: .72, handLx: -54, handLy: -1, handRx: 54, handRy: -1, poleL: -66, poleR: 66, hairUp: 4, mouth: 'grit' }) // and they give way as she lands
   };
   function mix(a, b, t) {
     const o = {};
@@ -68,8 +69,8 @@ const Skier = (() => {
   // The arms do not take part in the steering. The hands are held in front, a little out to the sides, at the same place and height
   // from the shoulders in every turn, and only the poles give the side away. low: 0 standing, 1 as deep as in a carved turn
   const quiet = (o, low, steer) => {
-    const k = o.lean * R, y = -58 * (1 - .5 * o.fold), x0 = -y * Math.sin(k), y0 = y * Math.cos(k), w = 60 - 5 * low, h = 46 - 14 * low, turn = 6 * steer, back = 28 + 34 * low;
-    return Object.assign(o, { arm: .08 + .24 * low, handLx: x0 - w, handRx: x0 + w, handLy: y0 + h, handRy: y0 + h, poleL: -back - turn, poleR: back - turn });
+    const k = o.lean * R, y = -58 * (1 - .5 * o.fold), x0 = -y * Math.sin(k), y0 = y * Math.cos(k), w = 43 + 3 * low, h = 48 - 11 * low, turn = 6 * steer, back = 28 + 34 * low;
+    return Object.assign(o, { quiet: 1, arm: .52 + .3 * low, handLx: x0 - w, handRx: x0 + w, handLy: y0 + h, handRy: y0 + h, poleL: -back - turn, poleR: back - turn });
   };
   // One call per frame. steer -1..1, tuck 0..1 (finger down), low 0..1 (straight ahead long enough for the racing crouch), time in seconds, sway = lagging sideways speed,
   // at and airT: seconds since take-off and in the air altogether, landed: 1 as she touches down, falling to 0
@@ -142,8 +143,8 @@ const Skier = (() => {
 
       const T = (x, y) => { const k = p.lean * R; y *= short; return [px + x * Math.cos(k) - y * Math.sin(k), py + x * Math.sin(k) + y * Math.cos(k)]; };
       const arms = [-1, 1].map(s => {
-        const L = s < 0, [x0, y0] = T(s * (he ? 32.5 : 20), he ? -56 : -60.5), near = 1 - .42 * p.arm, A = 38 * near, B = (he ? 46 : 39) * near, far = 76 * near; // far: how far a hand can be from the shoulder. His forearm is longer, so his elbow is always a little bent
-        let x2 = px + (L ? p.handLx : p.handRx), y2 = py + (L ? p.handLy : p.handRy), dx = x2 - x0, dy = y2 - y0, d = Math.hypot(dx, dy);
+        const L = s < 0, [x0, y0] = T(s * (he ? 32.5 : 20), he ? -56 : -60.5), near = 1 - .42 * p.arm, A = 38 * near, B = (he ? 46 - 7 * p.quiet : 39) * near, far = 76 * near; // far: how far a hand can be from the shoulder. His forearm is longer, so his elbow is always a little bent
+        let x2 = px + (L ? p.handLx : p.handRx) + (he ? s * 11 * p.quiet : 0), y2 = py + (L ? p.handLy : p.handRy), dx = x2 - x0, dy = y2 - y0, d = Math.hypot(dx, dy);
         if (d > far) { const q = far / d; dx *= q; dy *= q; x2 = x0 + dx; y2 = y0 + dy; d = far; }
         const bend = he ? Math.max(-1, Math.min(1, (dy + 17) / 13)) : 1; // hands up: his elbows go out and down, to show off
         const e = Math.atan2(dy, dx) - s * bend * Math.acos(Math.max(-1, Math.min(1, (A * A + d * d - B * B) / (2 * A * d))));
