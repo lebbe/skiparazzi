@@ -24,7 +24,7 @@ test('the swimwear stays on the hips, in every pose there is between standing, t
   assert.ok(most <= 30, `out on the thigh: ${most}`); assert.ok(least > 18, `short of the hip: ${least}`); assert.ok(jump < 10, `it jumps: ${jump}`);
 });
 
-test('the swimwear stays level on the hips when only the body leans far over, as in the limbo', () => {
+test('the swimwear stays level on the hips when only the body leans far over, as in the snowball war', () => {
   for (const who of ['her', 'him']) for (const lean of [-33, -30, 30, 33]) {
     const { hem, tilt } = Skier.build({ ...Skier.POSES.pose, gear: 0, heading: 0, hip: 74, hipX: 0, twist: 0, stance: 36, footLx: -8, footRx: 8, knee: 16, kneeUp: 8, lean }, { who });
     assert.ok(Math.abs(tilt) < 5, `${who} leans ${lean}, and the swimwear ${tilt}`);

@@ -306,7 +306,7 @@ const Skier = (() => {
         for (const o of [l, r]) if (o.crease || o.edge) ink(o.crease || o.edge, W * .5);
         for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5 && !hug) ink(`M${q * 16.4} -17Q${q * 18} -13 ${n(q * 17.4)} -9`, W * .5); // the crease goes on up to the hip
       }));
-      if (he && Math.abs(bend) > 9) at(px, py, p.lean, () => fill(circ(Math.sign(bend) * 21, -73, 6), C.skin)); // the corner between his neck and the lower shoulder
+      if (he && Math.abs(p.lean) > 20) at(px, py, p.lean, () => fill(circ(Math.sign(p.lean) * 21, -73, 6), C.skin)); // the corner between his neck and the lower shoulder
       if (!he) bent(() => at(px, py, p.lean, () => {
         const t = p.twist * 4;
         // bust: skin first, then cups that follow the full outer and lower curve, with a band round the ribs
@@ -326,7 +326,7 @@ const Skier = (() => {
         // straps: from the cups up along the neck and round behind it. The upper half turns with the neck, so they always meet.
         const turn = (p.lean * -.6 + p.head) * R, nk = (x, y) => `${n(x * Math.cos(turn) - y * Math.sin(turn))} ${n(-76 + x * Math.sin(turn) + y * Math.cos(turn))}`;
         fill(`M${nk(-9.5, -6)}L${nk(9.5, -6)}L${nk(11, 7)}L${nk(-11, 7)}Z`, C.skin); // covers the shoulder outline where the neck begins
-        if (Math.abs(bend) > 9) fill(circ(Math.sign(bend) * 11, -71, 5), C.skin); // and the corner between the neck and the lower shoulder
+        if (Math.abs(p.lean) > 20) fill(circ(Math.sign(p.lean) * 11, -71, 5), C.skin); // and the corner between the neck and the lower shoulder
         for (const [w, c] of [[7, C.line], [3.6, C.red]]) ink([-1, 1].map(q => `M${n(q * 17.4 + t)} -59Q${nk(q * 13, 8)} ${nk(q * 10.6, 2)}Q${nk(q * 8.4, -3.5)} ${nk(q * 5, -8)}`).join(''), w, c);
       }));
 

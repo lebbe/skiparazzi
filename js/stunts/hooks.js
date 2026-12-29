@@ -28,7 +28,7 @@ function liftCable(c, y1, y2) { bar(c, `M-30 ${y1}L1030 ${y2}`, '#8b92b5', 8); }
 function limboBar(c, x, y, top) {
   bar(c, `M${x} ${top}V${y}`, '#c5cbe0', 24); line(c, `M${x} ${top + 30}V${y - 40}`, '#ffe14d', 11);
   shape(c, `M${x - 30} ${top - 22}H${x + 30}V${top + 20}H${x - 30}Z`, '#6b6a8c', 9); oval(c, x, top - 24, 20, 20, '#c5cbe0', 9);
-  put(c, x, y, 1, -3, () => { bar(c, 'M-270 0H270', RED, 44); for (let i = -230; i <= 230; i += 98) flat(c, `M${i} -22h40l-20 44h-40z`, '#ffffff'); line(c, 'M-265 -10H265', '#ff8d92', 6); for (const u of [-270, 270]) oval(c, u, 0, 30, 30, '#3b3a55', 10); });
+  put(c, x, y, 1, -3, () => { bar(c, 'M-236 0H236', RED, 44); for (let i = -206; i <= 206; i += 94) flat(c, `M${i} -22h40l-20 44h-40z`, '#ffffff'); line(c, 'M-231 -10H231', '#ff8d92', 6); for (const u of [-236, 236]) oval(c, u, 0, 30, 30, '#3b3a55', 10); });
 }
 function measure(c, x, y) {
   shade(c, x, y, 90);
@@ -137,14 +137,15 @@ function banner(c) {
 export default [
   { id: 'hooks1', name: 'Limbo', hint: 'How low can you go?', heads: ['How low? This low.', 'The lift wants a rematch'], draw(c) {
     slope(c, 0); fir(c, 960, 800, 1.3); fir(c, 70, 790, .9); fir(c, 310, 766, .7);
-    liftCable(c, 70, 40); limboBar(c, 612, 322, 55);
+    liftCable(c, 70, 40); limboBar(c, 552, 540, 57);
     measure(c, 240, 880);
     fan(c, 148, 952, 1.85, { suit: '#12c4c9', suit2: '#ffe14d', hat: 'beanie', hatC: '#ff7a1a', tash: 1, mouth: 'open' }, [[-42, -168], [48, -112]], '#ff7a1a');
-    fan(c, 875, 940, 1.85, { suit: '#c6ff2e', suit2: '#ff3fa4', pants: '#5b2a86', hair: '#b4442a', mullet: 1, mouth: 'grin' }, [[-46, -110], [42, -170]], '#12c4c9');
-    const h = isHim(), x = 450, y = 935, H = 650, k = H / 237;
-    shade(c, 480, 935, 200, 32);
-    her(c, { ...Skier.POSES.pose, gear: 0, heading: 0, hip: 74, hipX: 0, lean: 33, head: -18, look: -.3, twist: 0, stance: 36, footLx: -8, footRx: 8, knee: 16, kneeUp: 8, handLx: h ? -68 : -54, handLy: -66, handRx: h ? 112 : 106, handRy: -38, mouth: 'open', hairUp: 0, hairX: 14 }, x, y, H);
-    for (const [u, v, a] of [[400, 440, -30], [800, 450, 20]]) put(c, u, v, 1, a, () => line(c, 'M0 0v-30M26 8l12 -26', INK, 8));
+    fan(c, 902, 925, 1.8, { suit: '#c6ff2e', suit2: '#ff3fa4', pants: '#5b2a86', hair: '#b4442a', mullet: 1, mouth: 'grin' }, [[-46, -206], [42, -170]], '#12c4c9');
+    // knees forward, back almost level with the snow, face up: the bar of the lift hangs right over her
+    const H = isHim() ? 580 : 600, x = 402, y = 924;
+    shade(c, 510, 926, 250, 30);
+    her(c, { ...Skier.POSES.pose, gear: 0, heading: -55, hip: 58, hipX: 22, lean: 76, head: 20, look: -.5, twist: 0, stance: 24, flex: 1, handLx: -30, handLy: -45, handRx: 70, handRy: 40, mouth: 'open', hairX: 0, hairUp: -20 }, x, y, H);
+    for (const [u, v, a] of [[318, 494, -30], [668, 480, 20]]) put(c, u, v, 1, a, () => line(c, 'M0 0v-30M26 8l12 -26', INK, 8));
   } },
   { id: 'hooks2', name: 'Catch of the day', hint: 'Something bit. It wore a hat.', heads: ['Medium size. Throw him back.', 'He took the bait. Then the hook.'], draw(c) {
     slope(c, 0); fir(c, 945, 799, 1.35); fir(c, 560, 762, .75); fir(c, 60, 791, .9);
