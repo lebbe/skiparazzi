@@ -306,7 +306,7 @@ const Skier = (() => {
         for (const o of [l, r]) if (o.crease || o.edge) ink(o.crease || o.edge, W * .5);
         for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5 && !hug) ink(`M${q * 16.4} -17Q${q * 18} -13 ${n(q * 17.4)} -9`, W * .5); // the crease goes on up to the hip
       }));
-      if (he && Math.abs(p.lean) > 20) at(px, py, p.lean, () => fill(circ(Math.sign(p.lean) * 21, -73, 6), C.skin)); // the corner between his neck and the lower shoulder
+      if (he && Math.abs(p.lean) > 20) at(px, py, p.lean, () => fill(circ(Math.sign(p.lean) * 21, -73, 6) + circ(Math.sign(p.lean) * 27, -75, 4.5), C.skin)); // the corner between his neck and the lower shoulder
       if (!he) bent(() => at(px, py, p.lean, () => {
         const t = p.twist * 4;
         // bust: skin first, then cups that follow the full outer and lower curve, with a band round the ribs

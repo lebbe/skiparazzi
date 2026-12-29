@@ -59,7 +59,7 @@ function slowmo(c) {
   // time has stopped round the boots
   for (const [rx, ry, al] of [[170, 36, .8], [245, 56, .55], [325, 80, .3]]) { c.globalAlpha = al; c.beginPath(); c.ellipse(548, 922, rx, ry, 0, 0, 7); c.lineWidth = 8; c.strokeStyle = '#1f7f8c'; c.stroke(); }
   c.globalAlpha = 1; shadow(c, 548, 930, 150, 30);
-  her(c, { gear: 0, poles: 0, heading: 0, hip: 88, hipX: 14, lean: -30, head: 10, look: .5, stance: 25, knee: 17, handLx: -116, handLy: -14, handRx: 52, handRy: -92, mouth: 'smile', hairX: 16, hairUp: 10 }, 530, 925, 690);
+  her(c, { heading: 75, footLx: -14, footRx: 12, poleL: -14, poleR: 172, hip: 88, hipX: 14, lean: -30, head: 10, look: .5, stance: 25, knee: 17, handLx: -116, handLy: -14, handRx: 52, handRy: -92, mouth: 'smile', hairX: 16, hairUp: 10 }, 530, 902, 670);
 }
 
 // ---- friendly fire ----
