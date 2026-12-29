@@ -139,12 +139,12 @@ export default [
     slope(c, 0); fir(c, 960, 800, 1.3); fir(c, 70, 790, .9); fir(c, 310, 766, .7);
     liftCable(c, 70, 40); limboBar(c, 552, 518, 57);
     measure(c, 240, 880);
-    fan(c, 148, 952, 1.85, { suit: '#12c4c9', suit2: '#ffe14d', hat: 'beanie', hatC: '#ff7a1a', tash: 1, mouth: 'open' }, [[-42, -168], [48, -186]], '#ff7a1a');
+    fan(c, 134, 896, 1.75, { suit: '#12c4c9', suit2: '#ffe14d', hat: 'beanie', hatC: '#ff7a1a', tash: 1, mouth: 'open' }, [[-42, -168], [48, -186]], '#ff7a1a');
     fan(c, 902, 925, 1.8, { suit: '#c6ff2e', suit2: '#ff3fa4', pants: '#5b2a86', hair: '#b4442a', mullet: 1, mouth: 'grin' }, [[-46, -206], [42, -170]], '#12c4c9');
     // knees forward, back almost level with the snow, face up: the bar of the lift hangs right over her
     const H = isHim() ? 550 : 565, x = 396, y = 930;
     shade(c, 510, 926, 250, 30);
-    her(c, { ...Skier.POSES.pose, heading: -78, poleL: -70, poleR: 58, hip: 74, hipX: 46, lean: 76, head: 20, look: -.5, twist: 0, stance: 18, footLx: -24, footRx: 8, flex: 1, handLx: -30, handLy: -45, handRx: 70, handRy: 40, mouth: 'open', hairX: 0, hairUp: -20 }, x, y, H);
+    her(c, { ...Skier.POSES.pose, heading: -78, skiL: 26, skiR: 26, poleL: -70, poleR: 58, hip: 74, hipX: 46, lean: 76, head: 20, look: -.5, twist: 0, stance: 18, footLx: -24, footRx: 8, flex: 1, handLx: -30, handLy: -45, handRx: 70, handRy: 40, mouth: 'open', hairX: 0, hairUp: -20 }, x, y, H);
     for (const [u, v, a] of [[318, 472, -30], [668, 458, 20]]) put(c, u, v, 1, a, () => line(c, 'M0 0v-30M26 8l12 -26', INK, 8));
   } },
   { id: 'hooks2', name: 'Catch of the day', hint: 'Something bit. It wore a hat.', heads: ['Medium size. Throw him back.', 'He took the bait. Then the hook.'], draw(c) {
