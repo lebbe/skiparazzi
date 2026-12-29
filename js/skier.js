@@ -256,7 +256,12 @@ const Skier = (() => {
       }
       // How far out her side is at height y, seen from the hips: the body or the thigh, whichever sticks out more.
       // The thighs do not lean with the body, so the swimwear can't have a fixed width: it has to reach the edge on both sides.
-      const thighs = legs.map(l => { const k = -p.lean * R, to = (x, y) => [(x - px) * Math.cos(k) - (y - py) * Math.sin(k), (x - px) * Math.sin(k) + (y - py) * Math.cos(k)]; return he ? [...to(l.qx + l.f.side * 1.5, l.qy), 17.5, ...to(l.kx + l.f.side, l.ky), 13] : [...to(l.qx, l.qy), 14.5, ...to(l.kx, l.ky), 9.6]; });
+      // The swimwear sits on the pelvis, and the pelvis goes with the legs. When she leans far over on standing legs only the body bends, so the
+      // swimwear stays level on them. It comes gradually, from 18 to 28 degrees. bend: what is left for the waist
+      const knee = q => { const l = legs.find(k => k.f.side === q); return Math.max(0, Math.min(1, 1 - (l.ky - l.qy) / 16)); };
+      const axis = Math.atan2(px - (legs[0].kx + legs[1].kx) / 2, (legs[0].ky + legs[1].ky) / 2 - py) / R, off = p.lean - axis;
+      const far = Math.max(0, Math.min(1, (Math.abs(p.lean) - 18) / 10)), bend = off * far * far * (3 - 2 * far) * (1 - Math.min(1, p.flex)) * (1 - Math.max(knee(-1), knee(1))), tilt = p.lean - bend, hug = p.flex || Math.abs(bend) > 9; // hug: keep to the hip bone, also when a thigh goes further out
+      const thighs = legs.map(l => { const k = -tilt * R, to = (x, y) => [(x - px) * Math.cos(k) - (y - py) * Math.sin(k), (x - px) * Math.sin(k) + (y - py) * Math.cos(k)]; return he ? [...to(l.qx + l.f.side * 1.5, l.qy), 17.5, ...to(l.kx + l.f.side, l.ky), 13] : [...to(l.qx, l.qy), 14.5, ...to(l.kx, l.ky), 9.6]; });
       const body = y => he ? (y < -19 ? 24.4 + (-19 - y) * .6 : y < -1 ? Math.max(24.4, 28 - (-1 - y) * .5) : 28.3) : (y < 1 ? 27 - (1 - y) * .35 : 27);
       const reach = (q, y) => {
         let m = body(y);
@@ -273,34 +278,37 @@ const Skier = (() => {
       // past that the thigh lies in front of the stomach, and its edge goes on up to the notch.
       const hem = (q, a, b, o) => {
         const { up, y } = notch(q), top = Math.max(y, -11 / short), t = a + (top - a) * up, u = b + (top + 5 / short - b) * up, l = seam(q, 0, t, u, 0);
-        const wide = 30, xa = q * Math.min(wide, q * l.xa), xb = q * Math.min(wide, q * l.xb), over = q * l.xa - wide, inside = xa !== l.xa || xb !== l.xb;
-        return { xa, xb, xm: inside ? (xa + xb) / 2 : l.xm, m: l.m, a: t, b: u, cx: o.cx, cy: low(o.cy), e: o.e, over, crease: over > 3 && y < t - 3 && `M${n(q * (body(y) - 2))} ${n(y + 1)}Q${n(q * (wide + 1))} ${n((y + t) / 2)} ${n(xa)} ${n(t)}` };
+        const wide = p.flex ? 30 : 36, xa = q * Math.min(wide, q * l.xa), xb = q * Math.min(wide, q * l.xb), over = q * l.xa - wide, inside = xa !== l.xa || xb !== l.xb;
+        return { xa, xb, xm: inside ? (xa + xb) / 2 : l.xm, m: l.m, a: t, b: u, cx: o.cx, cy: low(o.cy), e: o.e, over, edge: !p.flex && inside && `M${n(xa)} ${n(t)}L${n(xb)} ${n(u)}`, crease: p.flex && over > 3 && y < t - 3 && `M${n(q * (body(y) - 2))} ${n(y + 1)}Q${n(q * (wide + 1))} ${n((y + t) / 2)} ${n(xa)} ${n(t)}` };
       };
-      const knee = q => { const l = legs.find(k => k.f.side === q); return Math.max(0, Math.min(1, 1 - (l.ky - l.qy) / 16)); };
-      bent(() => at(px, py, p.lean, () => {
+      bent(() => at(px, py, tilt, () => {
         const t = p.twist * 4;
         if (he) { // swimming trunks, small ones
-          const ul = knee(-1), ur = knee(1), side = (q, u) => ({ ...seam(q, u, -4 - 3 * u, 6.500 - 13.500 * u, 18.1), a: -4 - 3 * u, b: 6.500 - 13.500 * u, cx: q * (15 - 2.500 * u), cy: 10 - 4 * u, e: q * (7 + 1.4 * u) }), l = p.flex ? hem(-1, -4, 6.5, { cx: -15, cy: 10, e: -7 }) : side(-1, ul), r = p.flex ? hem(1, -4, 6.5, { cx: 15, cy: 10, e: 7 }) : side(1, ur);
-          if (p.flex) out.hem = [l, r];
-          const mid = p.flex ? 3 - (l.a + r.a + 8) * .3 : 3 - 3 * Math.max(ul, ur), tie = p.flex ? n(((l.a + r.a) / 2 + mid + 1) / 2 + 2.5) : '2.500';
+          const ul = knee(-1), ur = knee(1), side = (q, u) => ({ ...seam(q, u, -4 - 3 * u, 6.500 - 13.500 * u, 18.1), a: -4 - 3 * u, b: 6.500 - 13.500 * u, cx: q * (15 - 2.500 * u), cy: 10 - 4 * u, e: q * (7 + 1.4 * u) }), l = hug ? hem(-1, -4, 6.5, { cx: -15, cy: 10, e: -7 }) : side(-1, ul), r = hug ? hem(1, -4, 6.5, { cx: 15, cy: 10, e: 7 }) : side(1, ur);
+          if (hug) { out.hem = [l, r]; out.tilt = tilt; }
+          const mid = hug ? 3 - (l.a + r.a + 8) * .3 : 3 - 3 * Math.max(ul, ur), tie = hug ? n(((l.a + r.a) / 2 + mid + 1) / 2 + 2.5) : '2.500';
           const band = `M${n(l.xa)} ${n(l.a)}Q${n(t)} ${n(mid)} ${n(r.xa)} ${n(r.a)}`, cut = `${n(r.xb)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} ${low(19)}Q${n(t)} ${low(22)} ${n(l.e + t)} ${low(19)}Q${n(l.cx)} ${n(l.cy)} ${n(l.xb)} ${n(l.b)}`;
           fill(`${band}Q${n(r.xm)} ${n(r.m)} ${cut}Q${n(l.xm)} ${n(l.m)} ${n(l.xa)} ${n(l.a)}Z`, C.red); det(`M${n(10 + t)} ${low(13)}L${n(r.e + t)} ${low(19)}Q${n(t)} ${low(22)} ${n(l.e + t)} ${low(19)}L${n(-10 + t)} ${low(13)}Q${n(t)} ${low(17)} ${n(10 + t)} ${low(13)}Z`, C.redShade);
           det(`M${n(l.xa + 3)} ${n(l.a + 3.600)}Q${n(t)} ${n(mid + 3.6)} ${n(r.xa - 3)} ${n(r.a + 3.600)}`, null, '#ff8d92', 2.2); ink(`${band}M${cut}`, W * .5); det(`M${n(t)} ${tie}l-3.500 6M${n(t)} ${tie}l3.500 5.500`, null, C.white, 2.2);
-          for (const o of [l, r]) if (o.crease) ink(o.crease, W * .5);
-          for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5 && !p.flex) ink(`M${q * 21} -15Q${q * 20} -10 ${n(q * 17.6)} -6`, W * .5);
+          for (const o of [l, r]) if (o.crease || o.edge) ink(o.crease || o.edge, W * .5);
+          for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5 && !hug) ink(`M${q * 21} -15Q${q * 20} -10 ${n(q * 17.6)} -6`, W * .5);
           return;
         }
         // bikini
         // Sitting down with her knees up, the thighs lie in front of it: only the part between the two creases shows
-        const ul = knee(-1), ur = knee(1), side = (q, u) => ({ ...seam(q, u, -5 - 4 * u, 4 - 13 * u, 17.4), a: -5 - 4 * u, b: 4 - 13 * u, cx: q * (13 - 1.6 * u), cy: 8 - 3 * u, e: q * (4.6 + 3.2 * u) }), l = p.flex ? hem(-1, -5, 4, { cx: -13, cy: 8, e: -4.6 }) : side(-1, ul), r = p.flex ? hem(1, -5, 4, { cx: 13, cy: 8, e: 4.6 }) : side(1, ur);
-        if (p.flex) out.hem = [l, r]; // for the tests
-        const mid = p.flex ? 6 - (l.a + r.a + 10) * .3 : 6 - 5 * Math.max(ul, ur);
+        const ul = knee(-1), ur = knee(1), side = (q, u) => ({ ...seam(q, u, -5 - 4 * u, 4 - 13 * u, 17.4), a: -5 - 4 * u, b: 4 - 13 * u, cx: q * (13 - 1.6 * u), cy: 8 - 3 * u, e: q * (4.6 + 3.2 * u) }), l = hug ? hem(-1, -5, 4, { cx: -13, cy: 8, e: -4.6 }) : side(-1, ul), r = hug ? hem(1, -5, 4, { cx: 13, cy: 8, e: 4.6 }) : side(1, ur);
+        if (hug) { out.hem = [l, r]; out.tilt = tilt; } // for the tests
+        const mid = hug ? 6 - (l.a + r.a + 10) * .3 : 6 - 5 * Math.max(ul, ur);
         const band = `M${n(l.xa)} ${n(l.a)}Q${n(t)} ${n(mid)} ${n(r.xa)} ${n(r.a)}`, cut = `${n(r.xb)} ${n(r.b)}Q${n(r.cx)} ${n(r.cy)} ${n(r.e + t)} ${low(19.5)}Q${n(t)} ${low(23)} ${n(l.e + t)} ${low(19.5)}Q${n(l.cx)} ${n(l.cy)} ${n(l.xb)} ${n(l.b)}`;
         fill(`${band}Q${n(r.xm)} ${n(r.m)} ${cut}Q${n(l.xm)} ${n(l.m)} ${n(l.xa)} ${n(l.a)}Z`, C.red);
         det(`M${n(9 + t * .5 + .2 * ur)} ${low(13.6)}L${n(r.e + t)} ${low(19.5)}Q${n(t)} ${low(23)} ${n(l.e + t)} ${low(19.5)}L${n(-9 + t * .5 - .2 * ul)} ${low(13.6)}Q${n(t)} ${low(18)} ${n(9 + t * .5 + .2 * ur)} ${low(13.6)}Z`, C.redShade);
         ink(`${band}M${cut}`, W * .5);
-        for (const o of [l, r]) if (o.crease) ink(o.crease, W * .5);
-        for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5 && !p.flex) ink(`M${q * 16.4} -17Q${q * 18} -13 ${n(q * 17.4)} -9`, W * .5); // the crease goes on up to the hip
+        for (const o of [l, r]) if (o.crease || o.edge) ink(o.crease || o.edge, W * .5);
+        for (const [q, u] of [[-1, ul], [1, ur]]) if (u > .5 && !hug) ink(`M${q * 16.4} -17Q${q * 18} -13 ${n(q * 17.4)} -9`, W * .5); // the crease goes on up to the hip
+      }));
+      if (he && Math.abs(bend) > 9) at(px, py, p.lean, () => fill(circ(Math.sign(bend) * 21, -73, 6), C.skin)); // the corner between his neck and the lower shoulder
+      if (!he) bent(() => at(px, py, p.lean, () => {
+        const t = p.twist * 4;
         // bust: skin first, then cups that follow the full outer and lower curve, with a band round the ribs
         for (const q of [-1, 1]) fill(breast(q, t), C.skin);
         det(`M${n(-7 + t)} -58Q${n(t - .5)} -53 ${n(t)} -38Q${n(t + 1)} -53 ${n(8 + t)} -58Q${n(6 + t)} -45 ${n(t + 1)} -38H${n(t - 1)}Q${n(-5 + t)} -45 ${n(-7 + t)} -58Z`, C.skinShade);
@@ -318,6 +326,7 @@ const Skier = (() => {
         // straps: from the cups up along the neck and round behind it. The upper half turns with the neck, so they always meet.
         const turn = (p.lean * -.6 + p.head) * R, nk = (x, y) => `${n(x * Math.cos(turn) - y * Math.sin(turn))} ${n(-76 + x * Math.sin(turn) + y * Math.cos(turn))}`;
         fill(`M${nk(-9.5, -6)}L${nk(9.5, -6)}L${nk(11, 7)}L${nk(-11, 7)}Z`, C.skin); // covers the shoulder outline where the neck begins
+        if (Math.abs(bend) > 9) fill(circ(Math.sign(bend) * 11, -71, 5), C.skin); // and the corner between the neck and the lower shoulder
         for (const [w, c] of [[7, C.line], [3.6, C.red]]) ink([-1, 1].map(q => `M${n(q * 17.4 + t)} -59Q${nk(q * 13, 8)} ${nk(q * 10.6, 2)}Q${nk(q * 8.4, -3.5)} ${nk(q * 5, -8)}`).join(''), w, c);
       }));
 
