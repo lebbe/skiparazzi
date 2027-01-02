@@ -1,8 +1,7 @@
 // Flags on the mountain: where she fell last, how far she has come today, and how far a friend came.
 //
 // A mark is where a run ended: { x, y, score }, in world units. A rival is a mark with a flag to plant.
-// Ghosts: when runs are kept on a server, a rival can also carry the run itself (say `track`, her place over time) and be
-// drawn moving. The link has room for it: whatever follows the place is ignored today, so an id can be added at the end.
+// A link can also end with the id of the run itself, as blurt.trade keeps it. Then the friend is there as a ghost too (see tape.js).
 import { EDGE } from './sim.js';
 
 const INK = '#1c1235', KINDS = {
@@ -27,11 +26,12 @@ export function rivals(store, friend) {
   return l.filter(q => q.y > FAR).sort((a, b) => a.y - b.y).map(q => ({ ...q, ...KINDS[q.kind], passed: 0 }));
 }
 
-// #beat-10688-day-3-at-17380-288: the score, the course and the place (x counted from the left edge). The first links had no place.
-export const beat = (day, { score, x, y }) => `#beat-${Math.floor(score)}-day-${day}` + (y > 0 ? `-at-${Math.round(y)}-${Math.round(x) + EDGE}` : '');
+// #beat-10688-day-3-at-17380-288-run-0123456789abcdef01: the score, the course, the place (x counted from the left edge) and the run.
+// The first links had no place, and a run is only kept for those who are logged in.
+export const beat = (day, { score, x, y, run }) => `#beat-${Math.floor(score)}-day-${day}` + (y > 0 ? `-at-${Math.round(y)}-${Math.round(x) + EDGE}` : '') + (run ? `-run-${run}` : '');
 export function dare(hash, day) {
-  const m = hash.match(/^#beat-(\d{1,9})-day-(\d{1,6})(?:-at-(\d{1,5})-(\d{1,3}))?(?:-[\w-]*)?$/); if (!m || +m[2] !== day) return null;
-  const y = +m[3] || 0, x = +m[4] - EDGE; return { score: +m[1], ...(y > 0 && Math.abs(x) <= EDGE ? { x, y } : {}) };
+  const m = hash.match(/^#beat-(\d{1,9})-day-(\d{1,6})(?:-at-(\d{1,5})-(\d{1,3}))?(?:-run-([0-9a-f]{18}))?(?:-[\w-]*)?$/); if (!m || +m[2] !== day) return null;
+  const y = +m[3] || 0, x = +m[4] - EDGE; return { score: +m[1], ...(y > 0 && Math.abs(x) <= EDGE ? { x, y } : {}), ...(m[5] && { run: m[5] }) };
 }
 
 // Drawn among everything else that stands up, but nothing to steer around: she skis straight through.

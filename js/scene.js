@@ -102,6 +102,16 @@ export function skierPose(s, v, extra = {}) {
   return Object.assign(o, extra);
 }
 
+// Someone who was here before: see-through, with the name above, and nothing to steer around
+const sheet = globalThis.document?.createElement('canvas');
+function drawGhost(c, g, now, scale) {
+  const o = g.mode === 'down' ? { ...Skier.POSES.crash, gear: 0 } : Skier.live({ steer: g.steer, tuck: g.tuck, low: 0, at: g.mode === 'air' ? .3 : -1, airT: .66, landed: 0, time: now, sway: g.steer });
+  const size = Math.ceil(SIZE * 1.9 * scale), q = sheet.getContext('2d'); if (sheet.width !== size) sheet.width = sheet.height = size; else q.clearRect(0, 0, size, size); // drawn apart first, or every limb would show through the next
+  Skier.draw(q, o, size / 2, size * .78, SIZE * scale); c.save(); c.translate(g.x, g.y); blob(c, 0, 2, 20, 4.4, 'rgba(90,110,190,.35)');
+  c.globalAlpha = .5; c.drawImage(sheet, -size / 2 / scale, -size * .78 / scale - g.z, size / scale, size / scale); c.globalAlpha = .9;
+  c.font = '15px "Lilita One",sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = INK; c.strokeText(g.name, 0, -SIZE - 10 - g.z); c.fillStyle = g.colour; c.fillText(g.name, 0, -SIZE - 10 - g.z); c.restore();
+}
+
 // view: {x, y, scale, cx, cy, w, h}: world x,y sits at pixel cx,cy
 export function drawScene(c, s, view, opt = {}) {
   const { scale, cx, cy, w, h } = view, th = THEMES[s.course.theme], now = s.time, big = opt.photo;
@@ -190,6 +200,7 @@ export function drawScene(c, s, view, opt = {}) {
   });
   // flags where runs have ended
   if (!big) for (const q of opt.flags || []) if (q.y > T - 10 && q.y < B + 100) add(q.y > px.y && q.y < px.y + 90 ? px.y : q.y, () => drawFlag(c, q, now, th.shade));
+  if (!big) for (const q of opt.ghosts || []) if (q.y > T - 10 && q.y < B + 100) add(q.y, () => drawGhost(c, q, now, scale));
   // solid forest along both sides
   for (let j = Math.floor(T / 38); j < B / 38 + 3; j++) for (const d of [-1, 1]) { const q = Math.abs(Math.sin(j * 91.7 + d) * 9973) % 1, x = d * (EDGE + 42 + q * 26 + (j % 2) * 34), y = j * 38; if (x > L - 50 && x < R + 50) add(y, () => drawTree(c, { x, y, s: .8 + q * .2, look: j & 3 }, th)); }
 

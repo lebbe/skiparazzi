@@ -2,6 +2,7 @@
 import { SALTS } from './salts.js';
 import { HAZARDS, hazardsFor } from './hazards.js';
 import { FINISH, untilFlash, AIR, POP, hopLength, speedAt, create, step } from './sim.js';
+import { sin, cos, atan2 } from './exact.js';
 
 export const END = FINISH + 15000, STARS = 40; // every course has this many stars, all of them before the finish
 function rng(seed) { // mulberry32
@@ -41,8 +42,8 @@ export function generate(day, salt = 0) {
     knots.push([ky + dy, Math.max(-205, Math.min(205, kx + R(-.4, .4) * dy))]);
   }
   let k = 0;
-  const waves = zones.filter(z => z.kind === 'stars'), wave = py => { for (const z of waves) if (py > z.a && py < z.a + 400) return Math.sin((py - z.a) / 400 * Math.PI) * z.amp; return 0; };
-  const path = py => { while (k > 0 && knots[k][0] > py) k--; while (k < knots.length - 2 && knots[k + 1][0] < py) k++; const [a, ax] = knots[k], [b, bx] = knots[k + 1], t = Math.min(1, Math.max(0, (py - a) / (b - a))); return ax + (bx - ax) * (1 - Math.cos(t * Math.PI)) / 2 + wave(py); };
+  const waves = zones.filter(z => z.kind === 'stars'), wave = py => { for (const z of waves) if (py > z.a && py < z.a + 400) return sin((py - z.a) / 400 * Math.PI) * z.amp; return 0; };
+  const path = py => { while (k > 0 && knots[k][0] > py) k--; while (k < knots.length - 2 && knots[k + 1][0] < py) k++; const [a, ax] = knots[k], [b, bx] = knots[k + 1], t = Math.min(1, Math.max(0, (py - a) / (b - a))); return ax + (bx - ax) * (1 - cos(t * Math.PI)) / 2 + wave(py); };
 
   // 3. place things, never on the route and never where a jump can land
   for (const r of ramps) r.x = path(r.y);
@@ -111,7 +112,7 @@ export function generate(day, salt = 0) {
 const quiet = { length: 0, push() {} }, TRIES = [0, -.35, .35, -.75, .75, -1.2, 1.2];
 function habit(s, out) {
   const ahead = 62, dx = s.course.path(s.y + ahead) - s.x, g = s.course.gaps[s.nextGap];
-  out.aim = Math.max(-1, Math.min(1, Math.atan2(dx, ahead) / 1.15));
+  out.aim = Math.max(-1, Math.min(1, atan2(dx, ahead) / 1.15));
   out.jump = s.mode === 'ski' && ((!!g && g.y - s.y < 9 && g.y - s.y > -8) || untilFlash(s) < .3); return out;
 }
 function copy(s) { const q = { ...s, events: [], trail: quiet, shed: [], did: {}, sums: {}, haz: { ...s.haz } }; if (s.dog) q.dog = { ...s.dog }; if (s.lurker) q.lurker = { ...s.lurker }; return q; }

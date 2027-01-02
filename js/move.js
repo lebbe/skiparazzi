@@ -22,7 +22,7 @@ function flags(k) { const o = tidy({ last: mark(k?.last), far: mark(k?.far) }); 
 function photo(i) {
   const o = {}; for (const k of ['day', 'tries', 'score', 'm', 'stars', 'of', 'beers', 'ofBeers', 'seen']) o[k] = num(i[k]);
   if (mark(i)) o.x = i.x, o.y = i.y;
-  return tidy({ ...o, theme: Number.isInteger(i.theme) && i.theme >= 0 && i.theme < COLOURS ? i.theme : undefined, on: /^\d{4}-\d\d-\d\d$/.test(short(i.on, 10)) ? i.on : undefined, head: short(i.head, 100) });
+  return tidy({ ...o, theme: Number.isInteger(i.theme) && i.theme >= 0 && i.theme < COLOURS ? i.theme : undefined, run: /^[0-9a-f]{18}$/.test(short(i.run, 18)) ? i.run : undefined, on: /^\d{4}-\d\d-\d\d$/.test(short(i.on, 10)) ? i.on : undefined, head: short(i.head, 100) });
 }
 
 // Adds an old store to this one. Doing it twice changes nothing, and nothing already here is lost.
@@ -46,7 +46,7 @@ export function merge(mine, theirs) {
   }
   if (newer >= 0) out.allTime = Math.max(newer ? 0 : mine.allTime || 0, num(theirs.allTime) || 0);
   for (const [id, n] of Object.entries(theirs.stunts || {})) if (Object.hasOwn(STUNTS, id) && num(n)) (out.stunts = { ...out.stunts })[id] = Math.max(out.stunts[id] || 0, n);
-  for (const k of ['learned', 'ring']) if (theirs[k] === true || theirs[k] === false && out[k] === undefined) out[k] = theirs[k]; // false counts: the tutorial is not done
+  for (const k of ['learned', 'ring', 'race']) if (theirs[k] === true || theirs[k] === false && out[k] === undefined) out[k] = theirs[k]; // false counts: the tutorial is not done
   if (!out.who && ['her', 'him'].includes(theirs.who)) out.who = theirs.who;
   if (!out.sound && ['all', 'fx', 'off'].includes(theirs.sound)) out.sound = theirs.sound;
   if (!out.lastPhoto && Object.hasOwn(byId, theirs.lastPhoto)) out.lastPhoto = theirs.lastPhoto;

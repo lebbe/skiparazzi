@@ -60,6 +60,8 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/share.js` | Polaroid, share text and challenge links. |
 | `js/flags.js` | Flags where runs ended, and the challenge link. |
 | `js/daily.js` | Day number, attempts, best score and streak. |
+| `js/tape.js` | Records a run, plays it again, and shows others' runs as ghosts. |
+| `js/exact.js` | Sines and the like that are the same in every browser. |
 | `js/sound.js` | Synthesised sound effects and a eurodance tune. |
 | `js/christmas.js`, `christmas/` | The Christmas link: its own page and share image, and hats in December. |
 | `js/blurt.js` | Loads accounts and high scores from blurt.trade, where they are kept. |
@@ -107,7 +109,15 @@ There are sixty-three photos, and more for stunts (see below): three for each ha
 
 ## Known limits
 
-Scores are not verified, so a challenge link can be faked. A global leaderboard needs a server that replays the run.
+The score in a challenge link can be faked. The run in it, and the lists at blurt.trade, can't be: see Recordings.
+
+## Recordings
+
+`js/tape.js` takes down what the thumb does, step by step. The recording goes to blurt.trade with the score, where the run is played again with a copy of the rules. So the rules must give exactly the same on every machine: `js/exact.js` has sines and the like that do, and a test stops `Math.sin` and its friends from coming back.
+
+**After any change to `sim.js`, `course.js`, `hazards.js`, `tutorial.js`, `salts.js`, `exact.js` or `tape.js`:** raise `RULES` in `js/daily.js`, put the new fingerprint in `test/rules.test.js`, run `npm run game-rules` in blurt.trade, and deploy blurt.trade before this is pushed.
+
+Ghosts: a challenge link from someone who was logged in ends with `-run-<id>`, and then the friend skis along, half see-through. "Race the leader" on the start screen does the same with whoever has the most points today. blurt.trade only hands out where they were, never the recording.
 
 Fonts: Lilita One, Nunito and Permanent Marker, licences in `fonts/`.
 
@@ -125,7 +135,7 @@ In the drawing code, whatever stands behind her must be drawn before `her(...)`,
 
 `js/flags.js` plants a flag where she fell last, one at the furthest place today, and one where a friend's run ended. They live in `store.marks` and are cleared with the day's best. They are nothing to steer around and give no points, so they change neither courses nor scores.
 
-A shared link looks like `#beat-10688-day-3-at-17380-288`: score, course and place. Anything after the place is ignored, so a later version can add the id of a run kept on a server. A rival in `rivals()` can then carry the run itself and be drawn as a ghost instead of a flag. Runs are not recorded yet.
+A shared link looks like `#beat-10688-day-3-at-17380-288`: score, course and place, and then the id of the run if blurt.trade has it. See Recordings.
 
 ## Stunt photos
 

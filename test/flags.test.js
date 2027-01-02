@@ -10,7 +10,10 @@ test('a link carries the score and the place, and old links still work', () => {
   assert.deepEqual(dare('#beat-900-day-3', 3), { score: 900 });
   assert.equal(dare(beat(3, { x: 0, y: 900, score: 1 }), 4), null, 'yesterday is over');
 });
-test('a link may one day carry the id of a run, and today\'s game copes with that', () => assert.deepEqual(dare('#beat-900-day-3-at-4920-300-run-a8F_2', 3), { score: 900, x: 0, y: 4920 }));
+test('a link can carry the id of the run, and an id that makes no sense is left out', () => {
+  const run = '0123456789abcdef01'; assert.deepEqual(dare(beat(3, { score: 900, x: 0, y: 4920, run }), 3), { score: 900, x: 0, y: 4920, run });
+  assert.deepEqual(dare('#beat-900-day-3-at-4920-300-run-a8F_2', 3), { score: 900, x: 0, y: 4920 });
+});
 test('nonsense in a link is ignored', () => {
   for (const h of ['', '#', '#beat-x-day-3', '#beat-9-day-3<b>', '#beat-9999999999-day-3']) assert.equal(dare(h, 3), null);
   assert.deepEqual(dare('#beat-9-day-3-at-500-999', 3), { score: 9 });

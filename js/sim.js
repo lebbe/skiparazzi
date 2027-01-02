@@ -1,6 +1,7 @@
 // The rules. No drawing and no clock here: step() advances exactly 1/60 s, so a run is the same on every phone.
 import { HAZARDS, WIND, blowing, filmed } from './hazards.js';
 import { restart } from './tutorial.js';
+import { sin, cos, hypot } from './exact.js';
 
 export const DT = 1 / 60, FINISH = 20000, EDGE = 300;
 export const HOP = .66, REST = .25, AIR = 1.15, POP = 1.35;
@@ -27,7 +28,7 @@ export function create(course) {
 export const mult = s => Math.min(5, 1 + Math.floor(s.combo / 4));
 export const lead = s => s.y - s.chaser;
 // seconds until the ring closes, at her present speed
-export const untilFlash = s => s.lurker && s.lurker.d === Infinity ? (s.lurker.at - s.y) / Math.max(40, Math.cos(s.steer * 1.15) * s.sp) : 9;
+export const untilFlash = s => s.lurker && s.lurker.d === Infinity ? (s.lurker.at - s.y) / Math.max(40, cos(s.steer * 1.15) * s.sp) : 9;
 export const metres = s => Math.max(0, Math.floor(s.y / 10));
 
 function award(s, type, pts, label, stunt, name = label) {
@@ -42,7 +43,7 @@ function crash(s, type, past, hit = null, felled = 'snow') {
 }
 function launch(s, T, H) {
   const a = s.steer * 1.15, v = T > HOP ? Math.max(s.sp, speedAt(s.y) * .85) : s.sp;
-  s.sp = v; s.vx = Math.sin(a) * v; s.vy = s.y < 0 ? 200 : Math.cos(a) * v; s.mode = 'air'; s.at = 0; s.airT = T; s.airH = H;
+  s.sp = v; s.vx = sin(a) * v; s.vy = s.y < 0 ? 200 : cos(a) * v; s.mode = 'air'; s.at = 0; s.airT = T; s.airH = H;
 }
 
 // If he comes while the snow is still on its way down from the tree, it lands at once: the photo is always the finished snowwoman.
@@ -84,7 +85,7 @@ export function step(s, input) {
     const up = input.hold === false; s.tuck += ((up ? 0 : 1) - s.tuck) * Math.min(1, DT * (up ? 7 : 11));
     s.still = Math.abs(s.steer) > .2 ? 0 : s.still + DT; s.low += ((s.still > .5 ? 1 : 0) - s.low) * DT * (s.still > .5 ? 6 : 9);
     s.sp += (V * (up ? STAND : 1) * (1 - .4 * s.steer * s.steer) - s.sp) * DT * 2.4;
-    const a = s.steer * 1.15; s.x += Math.sin(a) * s.sp * DT; s.y += (s.y < 0 ? Math.min(200, s.sp * 1.7) : Math.cos(a) * s.sp) * DT; /* an even pace while learning, so the countdown is even too */
+    const a = s.steer * 1.15; s.x += sin(a) * s.sp * DT; s.y += (s.y < 0 ? Math.min(200, s.sp * 1.7) : cos(a) * s.sp) * DT; /* an even pace while learning, so the countdown is even too */
   }
   const side = s.y < 0 ? 215 : EDGE; if (Math.abs(s.x) > side) { s.x = Math.sign(s.x) * side; s.sp *= .985; }
   s.sway += (s.steer - s.sway) * DT * 4;
@@ -126,8 +127,8 @@ export function step(s, input) {
     }
   }
   if (s.dog && !s.dog.done) {
-    const d = s.dog, ahead = s.y + 30, dx = s.x - d.x, dy = ahead - d.y, l = Math.hypot(dx, dy) || 1, v = V * .92; d.t += DT; if (d.t < 4.5) { d.x += dx / l * v * DT; d.y += dy / l * v * DT; d.dir = Math.sign(dx) || 1; } else d.done = 1;
-    if (Math.hypot(s.x - d.x, s.y - d.y) < 34 && s.mode === 'ski') { d.done = 2; d.met = 1; s.mode = 'lick'; s.hold = .7; s.sp = 0; s.felled = 'dog'; s.dragSide = 0; s.chaser = Math.min(s.chaser, s.y - MAX_LEAD - 120); award(s, 'dog', 100, 'GOOD BOY! BIG LEAD!', 'dog'); }
+    const d = s.dog, ahead = s.y + 30, dx = s.x - d.x, dy = ahead - d.y, l = hypot(dx, dy) || 1, v = V * .92; d.t += DT; if (d.t < 4.5) { d.x += dx / l * v * DT; d.y += dy / l * v * DT; d.dir = Math.sign(dx) || 1; } else d.done = 1;
+    if (hypot(s.x - d.x, s.y - d.y) < 34 && s.mode === 'ski') { d.done = 2; d.met = 1; s.mode = 'lick'; s.hold = .7; s.sp = 0; s.felled = 'dog'; s.dragSide = 0; s.chaser = Math.min(s.chaser, s.y - MAX_LEAD - 120); award(s, 'dog', 100, 'GOOD BOY! BIG LEAD!', 'dog'); }
   }
 
   // trees, rocks, stars
@@ -156,7 +157,7 @@ export function step(s, input) {
     // The ring closes with the distance, not the clock. However fast or slow she comes, he shoots as she crosses the line `at`.
     const l = s.lurker, was = l.t; l.t += DT; l.p = Math.max(l.p, Math.min(1, (s.y - l.from) / (l.at - l.from)));
     if (l.d === Infinity && l.p >= 1) {
-      l.d = l.t; const far = Math.hypot(l.o.x - s.x, l.o.y - s.y); s.lastFlash = s.time; s.events.push({ type: 'flash', x: l.o.x, y: l.o.y, far });
+      l.d = l.t; const far = hypot(l.o.x - s.x, l.o.y - s.y); s.lastFlash = s.time; s.events.push({ type: 'flash', x: l.o.x, y: l.o.y, far });
       if (far < LURK.range) {
         if (s.mode === 'air') { award(s, 'blur', 250, 'BLURRED!', 'blur'); l.miss = true; }
         else if (s.mode !== 'fall') { if (l.o.disguise) s.felled = 'disguise'; return caught(s, 'flash'); }

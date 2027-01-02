@@ -84,7 +84,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 #photo{display:block;width:auto;max-width:min(100%,430px);height:auto;max-height:calc(100dvh - 372px);background:#fffdf8;box-shadow:0 10px 0 -2px #0b8f97;transform:rotate(-2deg);animation:drop .45s cubic-bezier(.2,1.5,.5,1);-webkit-touch-callout:default}
 @keyframes drop{from{transform:translateY(-60px) rotate(9deg) scale(1.15);opacity:0}}
 #album{margin:2px 0 -6px;background:var(--ink);color:#fff;border-radius:99px;min-height:36px;padding:4px 16px;font:800 14px Nunito,sans-serif}
-#extra,#more{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}#extra{margin-top:12px}#ranks1{pointer-events:auto;background:var(--sun);border:3px solid var(--ink);min-height:44px;font-size:18px;padding:0 14px;transform:rotate(1.5deg)}.first #extra{display:none}
+#extra,#more{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}#extra{margin-top:12px}#race{pointer-events:auto;background:#fffdf8;border:3px solid var(--ink);min-height:44px;font-size:16px;padding:0 14px}#race[aria-pressed=true]{background:var(--ink);color:#fff}#ranks1{pointer-events:auto;background:var(--sun);border:3px solid var(--ink);min-height:44px;font-size:18px;padding:0 14px;transform:rotate(1.5deg)}.first #extra{display:none}
 #open{pointer-events:auto;background:#fffdf8;border:3px solid var(--ink);min-height:44px;font-size:18px;transform:rotate(-1.5deg)}
 
 #gallery{position:absolute;inset:0;z-index:6;background:#3b2a86;color:#fff;display:flex;flex-direction:column;touch-action:pan-y}
