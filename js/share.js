@@ -1,7 +1,7 @@
 import { beat, dare, markOf } from './flags.js';
 import { drawScene } from './scene.js';
 import { metres } from './sim.js';
-import { dayNumber } from './daily.js';
+import { dayNumber, courseNo } from './daily.js';
 import { mug } from './cast.js';
 import { flat } from './art.js';
 import { tell } from './who.js';
@@ -70,7 +70,7 @@ export function print(x, top, s, info, ending) {
   top.save(); top.translate(B, B); develop(top, A, info.on); top.restore(); top.strokeStyle = 'rgba(28,18,53,.25)'; top.lineWidth = 2; top.strokeRect(B, B, A, A);
   const fit = (t, size, font, max) => { do x.font = `${size}px ${font}`; while (x.measureText(t).width > max && (size -= 2) > 20); };
   x.textBaseline = 'alphabetic'; x.fillStyle = '#1c1235'; const head = tell(info.head); fit(head, 66, '"Permanent Marker","Lilita One",sans-serif', A); x.fillText(head, B, B + A + 84);
-  if (info.day) { const line = `#${info.day}   ${num(info.score)} pts   ${num(info.m)} m   ${info.tries ? `try ${info.tries}` : 'warm-up'}`; const took = info.tries ? loot(x, info, W - B, B + A + 152) : 0; x.fillStyle = '#5a4d78'; fit(line, 44, '"Permanent Marker","Lilita One",sans-serif', A - took - 10); x.fillText(line, B, B + A + 152); }
+  if (info.day) { const line = `${courseNo(info.day) && `${courseNo(info.day).trim()}   `}${num(info.score)} pts   ${num(info.m)} m   ${info.tries ? `try ${info.tries}` : 'warm-up'}`; const took = info.tries ? loot(x, info, W - B, B + A + 152) : 0; x.fillStyle = '#5a4d78'; fit(line, 44, '"Permanent Marker","Lilita One",sans-serif', A - took - 10); x.fillText(line, B, B + A + 152); }
   x.fillStyle = '#ee1c36'; x.font = '800 40px Nunito,sans-serif'; x.fillText(niceURL(), B, H - 48);
   x.textAlign = 'right'; x.fillStyle = '#1c1235'; x.font = '44px "Lilita One",sans-serif'; x.fillText('Skiparazzi', W - B, H - 46);
   return snap(s, ending, A, null);
@@ -86,7 +86,7 @@ function loot(x, i, right, y) {
 
 export const link = (day, run) => siteURL() + beat(day, run); // run: { score, x, y }, so a friend can see how far it went
 // Short on purpose: the headline and the rest are on the picture
-export const text = i => i.tries === 0 ? 'I didn\'t even make it to the start line in Skiparazzi. Can you?' : i.day ? `${num(i.score)} points${i.of ? `, ${i.stars}/${i.of} ⭐` : ''}${i.ofBeers ? ` ${i.beers}/${i.ofBeers} 🍺` : ''} in Skiparazzi #${i.day}. ${i.day === dayNumber() ? 'Can you beat me?' : 'Try today\'s course:'}` : 'Skiparazzi, a new mountain every day:';
+export const text = i => i.tries === 0 ? 'I didn\'t even make it to the start line in Skiparazzi. Can you?' : i.day ? `${num(i.score)} points${i.of ? `, ${i.stars}/${i.of} ⭐` : ''}${i.ofBeers ? ` ${i.beers}/${i.ofBeers} 🍺` : ''} in Skiparazzi${courseNo(i.day)}. ${i.day === dayNumber() ? 'Can you beat me?' : 'Try today\'s course:'}` : 'Skiparazzi, a new mountain every day:';
 
 // Some browsers can only pass on text. There the button says so, and holding the photo does the rest.
 const files = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();

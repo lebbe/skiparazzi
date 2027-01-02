@@ -1,6 +1,10 @@
 // Which course is it today, and what has this player done on it? Everything lives in this browser.
-const EPOCH = Date.UTC(2026, 11, 22); // course #1
+const EPOCH = Date.UTC(2026, 11, 22); // day 1. It decides which mountain comes when, and is stored with scores and photos, so it never moves
 export const dayNumber = (d = new Date()) => Math.max(1, Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5) + 1);
+// What the players see. They count from 2 January 2027 (day 12), when the high score lists began; the days before that have no number.
+const BEFORE = 11;
+export const numberOf = day => Math.max(0, day - BEFORE);
+export const courseNo = day => numberOf(day) ? ` #${String(numberOf(day)).padStart(2, '0')}` : '';
 export const msToNext = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d;
 
 // The key and the course seed have been the same through every name the game has had. Change it, and everyone loses their album.

@@ -2,7 +2,7 @@
 import { ENDINGS, TOTAL } from './endings.js';
 import { create } from './sim.js';
 import { snap, polaroid, show, share, shareLabel, holdTip, text, link, siteURL } from './share.js';
-import { dayNumber } from './daily.js';
+import { dayNumber, courseNo } from './daily.js';
 import { layers, turn } from './leap.js';
 import { howTo, RULES_OF_ALBUM } from './guide.js';
 import { tell, setWho, other, onSwitch, portrait } from './who.js';
@@ -53,7 +53,7 @@ function ready(e) { // have the neighbours at hand, and forget the others
 }
 function caption(e) {
   const i = infoOf(e); here = e; album[e.id].seen = 1; keep(); layer(true, e); $('cap').hidden = false; $('prev').hidden = $('nextone').hidden = owned().length < 2; img.alt = `Polaroid: ${tell(e.name)}`;
-  $('big').querySelector('p').textContent = i.day ? `${tell(e.name)}. Course #${i.day}, ${num(i.score)} points` : tell(e.name);
+  $('big').querySelector('p').textContent = i.day ? `${tell(e.name)}. ${courseNo(i.day) && `Course${courseNo(i.day)}, `}${num(i.score)} points` : tell(e.name);
   $('ask').onclick = () => { if ($('howto').hidden) explain('How to get it', howTo(e, album, dayNumber(), records)); else { $('howto').hidden = true; $('big').classList.remove('asking'); } };
 }
 async function develop(e) { // the real photo, the one to save and share

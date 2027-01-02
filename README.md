@@ -67,7 +67,7 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/version.js` | The version shown on screen, and the update button. |
 | `js/main.js` | Touch input, game loop and screens. |
 
-Course #1 is 22 December 2026, and the course changes at local midnight.
+Day 1 is 22 December 2026, and the course changes at local midnight. The day number picks the mountain and is stored with scores, photos, links and the lists at blurt.trade (`day-12`), so never move it. Players see another number: course #01 is day 12, 2 January 2027, when the lists began (`courseNo` in `daily.js`). Older photos show no number.
 
 **Changing `course.js` or the speeds in `sim.js` changes every course, including today's.** Raise `RULES` in `daily.js` if old scores no longer compare. Release such changes at midnight, or give the generator a new version from a given day.
 

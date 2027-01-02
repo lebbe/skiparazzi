@@ -1,7 +1,7 @@
 import { courseFor } from './course.js';
 import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD, HEAT } from './sim.js';
 import { drawScene, Effects } from './scene.js';
-import { dayNumber, msToNext, load, save, today, record, albumOf, RULES } from './daily.js';
+import { dayNumber, numberOf, courseNo, msToNext, load, save, today, record, albumOf, RULES } from './daily.js';
 import { ENDINGS, FOR_STUNTS, pick, TOTAL } from './endings.js';
 import { tally, bill, best as bestStunts } from './stunts.js';
 import { HAZARDS } from './hazards.js';
@@ -14,7 +14,7 @@ import Skier from './skier.js';
 import { remember, rivals } from './flags.js';
 import { arrived, season } from './christmas.js';
 import { arrive, leave } from './move.js';
-import { join, standing } from './blurt.js';
+import { join } from './blurt.js';
 import { christmasURL, fonts, details, polaroid, show, share, shareLabel, holdTip, text, link, siteURL, challenge } from './share.js';
 
 const moved = arrive(load(), save); // first of all: it puts back what the link carried, such as #christmas
@@ -139,12 +139,12 @@ function guide() {
 function passing(dt) {
   for (const q of flags) if (q.passed) q.passed += dt; else if (s.y > q.y && s.mode !== 'crash' && s.mode !== 'fall') { q.passed = dt; fx.word(q.past, 0, 0, q.kind === 'friend' ? '#ff8d92' : q.kind === 'far' ? '#ffe14d' : '#ffffff', q.kind === 'last' ? 20 : 25); if (q.kind !== 'last') { sound.play({ type: 'pop' }); buzz(30); } }
 }
-// ---- high scores, kept by blurt.trade: one list for each day, and one for all days ----
-let blurt = null; const lists = d => [{ id: `day-${d}`, label: 'Today' }, { id: 'all', label: 'All time' }];
-function rank(places) { $('ranks2').hidden = !blurt || lesson !== null; $('ranks2').textContent = standing(blurt?.user, places); }
-function enlist(score, d) { rank(); blurt?.submit({ [`day-${d}`]: score, all: score }); }
+// ---- high scores, kept by blurt.trade: a new list every day, since the course is new ----
+let blurt = null;
+const lists = d => Array.from({ length: Math.max(1, numberOf(d)) }, (_, ago) => ({ id: `day-${d - ago}`, label: `Course${courseNo(d - ago)}, ${['today', 'yesterday'][ago] || `${ago} days ago`}` }));
+function rank(label = blurt?.label) { $('ranks2').hidden = !blurt || lesson !== null; $('ranks2').textContent = label; $('ranks2').classList.toggle('hot', /!$/.test(label)); }
+function enlist(score, d) { rank(); blurt?.submit({ [`day-${d}`]: score }); }
 $('ranks1').onclick = $('ranks2').onclick = () => blurt.scores(lists(day));
-join('skiparazzi', { rules: RULES, onUser: () => rank(), onPlaces: rank }).then(b => { blurt = b; $('ranks1').hidden = !b; });
 const buzz = p => { if (!calm && !store.muted) navigator.vibrate?.(p); };
 function react(e) {
   sound.play(e);
@@ -181,7 +181,7 @@ async function finish() {
 function headline() { // what the start screen says about today
   const d = challenge(); $('dare').hidden = !d; if (d) $('dare').textContent = `Can you beat me? ${num(d.score)} pts${d.y ? `, ${num(d.y / 10)} m` : ''}`;
   $('today').textContent = `Today: ${course.today.map(k => HAZARDS[k].name).join(', ')}`;
-  $('day').textContent = `Course #${day}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
+  $('day').textContent = `Course${courseNo(day)}, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${store.best ? `. Best ${num(store.best)}` : ''}`;
 }
 // What the points came from, on the end screen
 $('tricks').onclick = () => {
@@ -191,7 +191,7 @@ $('tricks').onclick = () => {
   $('bill').querySelector('tfoot').replaceChildren(line('td', ['Total', '', num(plain), num(total)])); $('bill').hidden = false; $('bill').scrollTop = 0; history.pushState({ play: 1, bill: 1 }, '');
 };
 $('bill').onclick = e => { if (e.target === $('bill') || e.target.closest('button')) history.back(); };
-function clock() { if (state !== 'end') return; const m = msToNext(), p = n => String(Math.floor(n)).padStart(2, '0'); $('next').textContent = `Course #${day}${store.streak > 1 ? `, day ${store.streak} in a row` : ''}. Next one in ${p(m / 36e5)}:${p(m / 6e4 % 60)}:${p(m / 1e3 % 60)}`; }
+function clock() { if (state !== 'end') return; const m = msToNext(), p = n => String(Math.floor(n)).padStart(2, '0'); $('next').textContent = `Course${courseNo(day)}${store.streak > 1 ? `, day ${store.streak} in a row` : ''}. Next one in ${p(m / 36e5)}:${p(m / 6e4 % 60)}:${p(m / 1e3 % 60)}`; }
 setInterval(clock, 1000);
 const albumButton = () => { $('open').textContent = `Photo album ${Object.keys(albumOf(store)).length}/${TOTAL}`; };
 $('open').onclick = $('album').onclick = () => { sound.unlock(); gallery.open(albumOf(store), () => save(store), store.stunts); };
@@ -264,5 +264,6 @@ stage.classList.toggle('first', lesson !== null); stage.classList.toggle('choosi
 fonts(); /* have them ready long before the first photo */ headline(); if (history.state) history.replaceState(null, '');
 addEventListener('hashchange', () => { if (state === 'start' && lesson === null) { reset(); headline(); place(); } }); // a friend's link, opened while the game is open
 new ResizeObserver(resize).observe(stage); resize(); new ResizeObserver(place).observe($('her')); place(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);
+join('skiparazzi', { rules: RULES, onLabel: rank, known: { [`day-${day}`]: store.best } }).then(b => { blurt = b; $('ranks1').hidden = !b; });
 leave(() => store, () => state === 'start' && !$('start').hidden && $('gallery').hidden);
 if (new URLSearchParams(location.search).has('debug')) window.skiparazzi = { set ending(id) { forced = ENDINGS.find(e => e.id === id); }, get s() { return s; }, get fx() { return fx; }, input, get state() { return state; } };

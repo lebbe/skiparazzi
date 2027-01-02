@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { beat, dare, markOf, remember, rivals } from '../js/flags.js';
-import { today } from '../js/daily.js';
+import { today, dayNumber, numberOf, courseNo } from '../js/daily.js';
 
 const run = (y, x = 10, more = {}) => ({ x, y, score: 900.7, by: 'chaser', course: { gaps: [{ y: 5000, len: 80 }] }, ...more });
 
@@ -21,4 +21,8 @@ test('the flags show the last fall and the furthest place, and a new day clears 
   remember(s, run(4000), false); assert.deepEqual(rivals(s, { score: 1, x: 0, y: 3500 }).map(q => [q.kind, q.y]), [['last', 1500], ['friend', 3500], ['far', 4000]], 'leaving halfway counts for distance only');
   remember(s, run(4500)); assert.deepEqual(rivals(s).map(q => q.kind), ['far'], 'one flag is enough when both are the same place');
   today(s, 2); assert.deepEqual(rivals(s), []);
+});
+test('players count the courses from 2 January 2027, and the days themselves have not moved', () => {
+  assert.equal(dayNumber(new Date(2027, 0, 2)), 12); assert.equal(courseNo(12), ' #01'); assert.equal(courseNo(21), ' #10'); assert.equal(courseNo(111), ' #100'); assert.equal(numberOf(12), 1);
+  for (const before of [11, 1]) { assert.equal(courseNo(before), ''); assert.equal(numberOf(before), 0); }
 });
