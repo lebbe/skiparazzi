@@ -34,14 +34,14 @@
     <div id="her"><button id="switch"><canvas width="128" height="128"></canvas><span>Switch</span></button></div>
     <div id="choose"><p>Who is skiing?</p><button data-who="her" aria-label="Play as her"><canvas></canvas></button><button data-who="him" aria-label="Play as him"><canvas></canvas></button></div>
     <div id="how">
-      <div><b>Hold</b><span>to go fast</span></div>
-      <div><b>Drag</b><span>to steer</span></div>
+      <div><b data-pc="Click">Hold</b><span data-pc="and hold to go fast">to go fast</span></div>
+      <div><b data-pc="Move">Drag</b><span data-pc="the mouse to steer">to steer</span></div>
       <div><b>Release</b><span>to jump</span></div>
       <p>Jump to dodge hidden paparazzi</p>
       <button id="learn">Retry tutorial</button>
     </div>
-    <p id="go">Touch and hold to start</p>
-    <div id="press"><p>Press and hold</p><i></i><svg viewBox="0 0 90 150" aria-hidden="true"><path d="M20 150V62C20 40 14 34 17 20C20 4 34 2 44 4C62 8 68 24 66 44L70 150Z" fill="#f2b48c" stroke="#1c1235" stroke-width="7" stroke-linejoin="round"/><path d="M26 26C27 12 38 10 45 12C55 15 57 24 56 34C48 30 36 30 27 34Z" fill="#ffd9c2" stroke="#1c1235" stroke-width="4" stroke-linejoin="round"/><path d="M28 74Q42 80 58 74" fill="none" stroke="#d98d6a" stroke-width="5" stroke-linecap="round"/></svg></div>
+    <p id="go" data-pc="Click and hold to start">Touch and hold to start</p>
+    <div id="press"><p data-pc="Click and hold">Press and hold</p><i></i><svg class="cursor" viewBox="0 0 90 150" aria-hidden="true"><path d="M20 14V98L40 80L54 110L70 103L56 73H83Z" fill="#fff" stroke="#1c1235" stroke-width="7" stroke-linejoin="round"/></svg><svg class="finger" viewBox="0 0 90 150" aria-hidden="true"><path d="M20 150V62C20 40 14 34 17 20C20 4 34 2 44 4C62 8 68 24 66 44L70 150Z" fill="#f2b48c" stroke="#1c1235" stroke-width="7" stroke-linejoin="round"/><path d="M26 26C27 12 38 10 45 12C55 15 57 24 56 34C48 30 36 30 27 34Z" fill="#ffd9c2" stroke="#1c1235" stroke-width="4" stroke-linejoin="round"/><path d="M28 74Q42 80 58 74" fill="none" stroke="#d98d6a" stroke-width="5" stroke-linecap="round"/></svg></div>
   </section>
   <div id="say" aria-live="polite" hidden><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M22 4L5 20L22 36V26H55V14H22Z" fill="#ee1c36" stroke="#1c1235" stroke-width="5" stroke-linejoin="round"/></svg><b></b><strong></strong></div>
   <section id="end" hidden>
@@ -60,7 +60,7 @@
     <div id="big" hidden><img alt="" draggable="false"><i class="unknown" hidden>?</i><div id="cap"><button id="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button><p></p><button id="nextone" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20"/></svg></button></div><p class="tip" hidden>Hold the photo to save or share it</p><div id="howto" hidden><b></b><ul></ul></div><div class="acts"><button id="reshare">Share photo</button><button id="ask">How?</button><button id="back">Back</button></div></div>
   </section>
   <canvas id="leap" hidden></canvas>
-  <div id="pause" hidden>Touch to continue</div>
+  <div id="pause" data-pc="Click to continue" hidden>Touch to continue</div>
   <button id="stop" aria-label="Pause and menu" hidden><svg viewBox="0 0 28 28"><path d="M9 6V22M19 6V22" stroke="#1c1235" stroke-width="6" stroke-linecap="round"/></svg></button>
   <section id="menu" hidden aria-label="Menu"><div>
     <h2>Paused</h2>

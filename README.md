@@ -67,6 +67,7 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/blurt.js` | Loads accounts and high scores from blurt.trade, where they are kept. |
 | `js/move.js` | Hands the album over from the old address to the new one. |
 | `js/version.js` | The version shown on screen, and the update button. |
+| `js/device.js` | Phone or computer, and the words that speak of a mouse instead of a finger. In doubt it is a phone. |
 | `js/main.js` | Touch input, game loop and screens. |
 
 Day 1 is 22 December 2026, and the course changes at local midnight. The day number picks the mountain and is stored with scores, photos, links and the lists at blurt.trade (`day-12`), so never move it. Players see another number: course #01 is day 12, 2 January 2027, when the lists began (`courseNo` in `daily.js`). Older photos show no number.

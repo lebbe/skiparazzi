@@ -16,6 +16,7 @@ import { Tape, Ghost, begin as starting } from './tape.js';
 import { arrived, season } from './christmas.js';
 import { arrive, leave } from './move.js';
 import { join } from './blurt.js';
+import { computer, words, dress } from './device.js';
 import { christmasURL, fonts, details, polaroid, show, share, shareLabel, holdTip, text, link, siteURL, challenge } from './share.js';
 
 const moved = arrive(load(), save); // first of all: it puts back what the link carried, such as #christmas
@@ -134,7 +135,7 @@ function guide() {
   if (lesson !== null && s.y > -300 && s.mode !== 'fall' && !store.learned) { store.learned = true; save(store); }
   if (lesson !== null && s.y >= 0) { lesson = null; line = s.tick; flags = rivals(store, challenge()); store.tries++; save(store); $('hud').hidden = false; }
   const q = s.course.lesson && say(s, input.hold) || (ringTip ? { text: 'Jump when the ring closes!' } : null), box = $('say'); box.hidden = !q; if (!q) return;
-  const cls = q.arrow ? (q.arrow < 0 ? 'l' : 'r') : q.now ? 'now' : ''; if (box.className !== cls) box.className = cls; const [b, n] = [box.querySelector('b'), box.querySelector('strong')], c = q.count ? String(q.count) : ''; if (b.textContent !== q.text) b.textContent = q.text; if (n.textContent !== c) { n.textContent = c; if (c) sound.play({ type: 'count' }); }
+  const cls = q.arrow ? (q.arrow < 0 ? 'l' : 'r') : q.now ? 'now' : ''; if (box.className !== cls) box.className = cls; const [b, n] = [box.querySelector('b'), box.querySelector('strong')], c = q.count ? String(q.count) : ''; const t = words(q.text); if (b.textContent !== t) b.textContent = t; if (n.textContent !== c) { n.textContent = c; if (c) sound.play({ type: 'count' }); }
 }
 
 // Passing a flag is worth a cheer, but no points: the same run must give everyone the same score
@@ -241,7 +242,7 @@ function twins(time) { // the two of them, waiting to be picked
 }
 $('learn').onclick = () => { sound.unlock(); teach(TOP); };
 $('again').onclick = () => { sound.unlock(); again(); };
-$('share').onclick = async e => { const b = e.currentTarget, r = await share(photo, photo.words, photo.url); if (r !== 'cancelled') { b.textContent = { shared: 'Shared!', copied: 'Text copied', failed: 'Hold the photo to save' }[r]; setTimeout(() => { b.textContent = shareLabel; }, 2200); } };
+$('share').onclick = async e => { const b = e.currentTarget, r = await share(photo, photo.words, photo.url); if (r !== 'cancelled') { b.textContent = { shared: 'Shared!', copied: 'Text copied', failed: computer ? 'Right-click the photo to save' : 'Hold the photo to save' }[r]; setTimeout(() => { b.textContent = shareLabel; }, 2200); } };
 // the button goes round: everything, no music, silence
 if (!store.sound) store.sound = store.muted ? 'off' : 'all';
 const speaker = () => {
@@ -294,7 +295,7 @@ async function check() { const v = await newer(); if (v && (state === 'start' ||
 $('update').onclick = e => { e.currentTarget.textContent = 'Updating'; update(); };
 
 $('share').textContent = $('reshare').textContent = shareLabel; for (const t of document.querySelectorAll('.tip')) t.hidden = !holdTip;
-stage.classList.toggle('first', lesson !== null); stage.classList.toggle('choosing', choosing); if (!choosing) setWho(store.who); reset(); albumButton(); speaker(); check();
+dress(stage); stage.classList.toggle('first', lesson !== null); stage.classList.toggle('choosing', choosing); if (!choosing) setWho(store.who); reset(); albumButton(); speaker(); check();
 fonts(); /* have them ready long before the first photo */ headline(); if (history.state) history.replaceState(null, '');
 addEventListener('hashchange', () => { if (state === 'start' && lesson === null) { reset(); headline(); place(); } }); // a friend's link, opened while the game is open
 new ResizeObserver(resize).observe(stage); resize(); new ResizeObserver(place).observe($('her')); place(); document.fonts?.ready.then(() => paint(1)); requestAnimationFrame(frame);

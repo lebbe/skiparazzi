@@ -60,6 +60,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
 #press p{margin:0;font:400 28px/1 "Lilita One",sans-serif;-webkit-text-stroke:7px #fff;paint-order:stroke fill}
 #press i{position:absolute;left:50px;top:44px;width:100px;height:100px;border:7px solid var(--red);border-radius:50%;background:#fff;animation:ring 1.8s infinite}
 #press svg{position:absolute;left:58px;top:70px;width:84px;animation:thumb 1.8s infinite}
+#press .cursor,.computer #press .finger{display:none}.computer #press .cursor{display:block}
 @keyframes thumb{0%,12%{transform:translate(26px,54px) rotate(9deg)}38%,78%{transform:translate(0,0)}100%{transform:translate(26px,54px) rotate(9deg)}}
 @keyframes ring{0%,34%{transform:scale(1);background:#fff}44%,76%{transform:scale(.86);background:var(--sun)}90%,100%{transform:scale(1);background:#fff}}
 #say{position:absolute;left:0;right:0;text-align:center;pointer-events:none;display:grid;justify-items:center;gap:2px;padding:0 14px}
