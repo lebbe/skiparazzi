@@ -1,7 +1,7 @@
 import { courseFor } from './course.js';
 import { create, step, mult, lead, metres, speedAt, DT, MAX_LEAD, HEAT } from './sim.js';
 import { drawScene, Effects } from './scene.js';
-import { dayNumber, msToNext, load, save, today, record, albumOf } from './daily.js';
+import { dayNumber, msToNext, load, save, today, record, albumOf, RULES } from './daily.js';
 import { ENDINGS, FOR_STUNTS, pick, TOTAL } from './endings.js';
 import { tally, bill, best as bestStunts } from './stunts.js';
 import { HAZARDS } from './hazards.js';
@@ -14,6 +14,7 @@ import Skier from './skier.js';
 import { remember, rivals } from './flags.js';
 import { arrived, season } from './christmas.js';
 import { arrive, leave } from './move.js';
+import { join, standing } from './blurt.js';
 import { christmasURL, fonts, details, polaroid, show, share, shareLabel, holdTip, text, link, siteURL, challenge } from './share.js';
 
 const moved = arrive(load(), save); // first of all: it puts back what the link carried, such as #christmas
@@ -108,11 +109,11 @@ function menuText() {
   b('sound').textContent = { all: 'Sound and music on', fx: 'Sound on, music off', off: 'Sound off' }[store.sound];
 }
 // Leaving a run halfway gives no photo, but the points she has are hers
-const quit = act => back(1, () => { if (lesson === null) { remember(store, s, false); bestStunts(store, s); record(store, Math.floor(s.score)); save(store); } act(); });
+const quit = act => back(1, () => { if (lesson === null) { remember(store, s, false); bestStunts(store, s); record(store, Math.floor(s.score)); save(store); enlist(Math.floor(s.score), day); } act(); });
 const MENU = {
   xmas: async () => { const b = $('menu').querySelector('[data-do=xmas]'), url = christmasURL(); try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied!'; } catch { prompt('Copy the link:', url); } },
   go: () => history.back(), album: () => gallery.open(albumOf(store), () => save(store), store.stunts), who: () => { setWho(other()); menuText(); }, sound: () => { $('mute').onclick(); menuText(); },
-  restart: () => quit(() => lesson === null ? begin() : teach(TOP)), learn: () => quit(() => teach(TOP)), home: () => { const run = lesson === null && s; back(2, () => { if (run) { remember(store, run, false); bestStunts(store, run); record(store, Math.floor(run.score)); save(store); } home(); }); }
+  restart: () => quit(() => lesson === null ? begin() : teach(TOP)), learn: () => quit(() => teach(TOP)), home: () => { const run = lesson === null && s; back(2, () => { if (run) { remember(store, run, false); bestStunts(store, run); record(store, Math.floor(run.score)); save(store); enlist(Math.floor(run.score), day); } home(); }); }
 };
 $('menu').onclick = e => { const b = e.target.closest('button'); if (b) MENU[b.dataset.do](); };
 $('stop').onclick = openMenu;
@@ -138,6 +139,12 @@ function guide() {
 function passing(dt) {
   for (const q of flags) if (q.passed) q.passed += dt; else if (s.y > q.y && s.mode !== 'crash' && s.mode !== 'fall') { q.passed = dt; fx.word(q.past, 0, 0, q.kind === 'friend' ? '#ff8d92' : q.kind === 'far' ? '#ffe14d' : '#ffffff', q.kind === 'last' ? 20 : 25); if (q.kind !== 'last') { sound.play({ type: 'pop' }); buzz(30); } }
 }
+// ---- high scores, kept by blurt.trade: one list for each day, and one for all days ----
+let blurt = null; const lists = d => [{ id: `day-${d}`, label: 'Today' }, { id: 'all', label: 'All time' }];
+function rank(places) { $('ranks2').hidden = !blurt || lesson !== null; $('ranks2').textContent = standing(blurt?.user, places); }
+function enlist(score, d) { rank(); blurt?.submit({ [`day-${d}`]: score, all: score }); }
+$('ranks1').onclick = $('ranks2').onclick = () => blurt.scores(lists(day));
+join('skiparazzi', { rules: RULES, onUser: () => rank(), onPlaces: rank }).then(b => { blurt = b; $('ranks1').hidden = !b; });
 const buzz = p => { if (!calm && !store.muted) navigator.vibrate?.(p); };
 function react(e) {
   sound.play(e);
@@ -160,7 +167,7 @@ async function finish() {
   $('say').hidden = $('stop').hidden = true; $('mute').hidden = false; const missed = lesson !== null; $('again').textContent = missed ? 'Try again' : 'Ski again';
   const run = s, tries = missed ? 0 : store.tries, old = store.best, score = Math.floor(run.score), best = !missed && record(store, score); if (!missed) { remember(store, run); bestStunts(store, run); }
   const album = albumOf(store), ending = forced || missed && ENDINGS.find(e => e.cause === 'tutorial') || pick(run, album, store.lastPhoto), fresh = !album[ending.id], info = details(run, day, tries, ending);
-  if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; if (!missed) store.lastPhoto = ending.id; save(store);
+  if (fresh || score > (album[ending.id].score || 0)) album[ending.id] = info; album[ending.id].seen = fresh ? 0 : 1; if (!missed) store.lastPhoto = ending.id; save(store); if (missed) rank(); else enlist(score, day);
   const c = await polaroid(run, info, ending); if (s !== run) return;
   retake = async () => { const d = await polaroid(run, info, ending); if (s !== run) return; d.words = photo.words; d.url = photo.url; photo = d; show($('photo'), d); $('album').textContent = $('album').textContent.replace(/(^|! )[^!]*\. See all/, `$1${tell(ending.name)}. See all`); };
   photo = c; photo.words = text(info); photo.url = missed ? siteURL() : link(day, info); show($('photo'), c); const count = Object.keys(album).length;

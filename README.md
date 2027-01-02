@@ -4,7 +4,7 @@ Called Paparaski for a while (v0.19 to v0.27). The storage key and the course se
 
 A mobile ski game with a new mountain every day. Hold to go fast, drag to steer, release to jump, and stay ahead of the paparazzo for as long as you can. One clear photo and the run is over. The run ends in a Polaroid you can share.
 
-Plain JavaScript and canvas. No build step, no dependencies, no server, no tracking. Scores stay in the player's own browser.
+Plain JavaScript and canvas. No build step, no dependencies, no tracking. Scores stay in the player's own browser, and for players who log in also on the high score lists at [blurt.trade](https://blurt.trade). The game works without them.
 
 ## Run it
 
@@ -62,6 +62,7 @@ For every release, raise the version in both `package.json` and `js/version.js`.
 | `js/daily.js` | Day number, attempts, best score and streak. |
 | `js/sound.js` | Synthesised sound effects and a eurodance tune. |
 | `js/christmas.js`, `christmas/` | The Christmas link: its own page and share image, and hats in December. |
+| `js/blurt.js` | Loads accounts and high scores from blurt.trade, where they are kept. |
 | `js/move.js` | Hands the album over from the old address to the new one. |
 | `js/version.js` | The version shown on screen, and the update button. |
 | `js/main.js` | Touch input, game loop and screens. |
